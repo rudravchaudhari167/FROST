@@ -46,7 +46,7 @@ export function DisplayHeading({
               </span>
             ) : (
               <>
-                <span className="font-script relative z-10 mr-[0.02em] inline-block text-[1.42em] font-normal leading-[0] text-brass [vertical-align:-0.05em]">
+                <span className="font-script relative z-10 mr-[0.02em] inline-block text-[1.48em] font-normal leading-[0] [vertical-align:-0.06em]">
                   {word[0]}
                 </span>
                 <span className="uppercase">{word.slice(1)}</span>

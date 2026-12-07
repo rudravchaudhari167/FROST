@@ -187,29 +187,29 @@ function GiftBoxCardArt({ active }: { active: boolean }) {
         )}
       </AnimatePresence>
 
-      <div className="absolute bottom-0 left-1/2 h-[104px] w-[150px] -translate-x-1/2 rounded-b-[4px] bg-cranberry shadow-[0_22px_28px_-14px_rgba(0,0,0,0.75)]">
-        <div className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-brass" />
+      <div className="absolute bottom-0 left-1/2 h-[104px] w-[150px] -translate-x-1/2 rounded-b-[4px] bg-[#143d1b] shadow-[0_22px_28px_-14px_rgba(0,0,0,0.65)]">
+        <div className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-[#fffbf7]" />
         <div className="absolute inset-x-0 top-0 h-2.5 bg-black/20" />
-        <div className="absolute bottom-3 right-2 rotate-[-6deg] rounded-sm bg-parchment px-2.5 py-0.5 shadow">
-          <span className="font-script text-lg leading-none text-glacier">for you</span>
+        <div className="absolute bottom-3 right-2 rotate-[-6deg] rounded-sm bg-[#f5efe6] px-2.5 py-0.5 shadow">
+          <span className="font-script text-lg leading-none text-[#7d0a00]">for you</span>
         </div>
       </div>
 
       <motion.div
-        className="absolute bottom-[96px] left-1/2 h-8 w-[166px] rounded-[4px] bg-crimson shadow-md"
+        className="absolute bottom-[96px] left-1/2 h-8 w-[166px] rounded-[4px] bg-[#184821] shadow-md"
         style={{ x: "-50%", originX: 0.96, originY: 1 }}
         animate={isOpen ? { y: -4, rotate: 32, x: "-44%" } : { y: 0, rotate: 0, x: "-50%" }}
         transition={{ type: "spring", stiffness: 200, damping: 14 }}
       >
-        <div className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-brass" />
+        <div className="absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 bg-[#fffbf7]" />
         <svg
           viewBox="0 0 80 40"
           className="absolute -top-8 left-1/2 w-20 -translate-x-1/2"
           aria-hidden="true"
         >
-          <path d="M40 34 C20 6 4 10 8 24 C11 34 28 34 40 34z" fill="#e8b86d" stroke="#f8fbff" strokeWidth="1.2" />
-          <path d="M40 34 C60 6 76 10 72 24 C69 34 52 34 40 34z" fill="#d9a452" stroke="#f8fbff" strokeWidth="1.2" />
-          <circle cx="40" cy="33" r="6" fill="#fef3c7" stroke="#b45309" strokeWidth="1.2" />
+          <path d="M40 34 C20 6 4 10 8 24 C11 34 28 34 40 34z" fill="#fffbf7" stroke="#d8c3a8" strokeWidth="1.2" />
+          <path d="M40 34 C60 6 76 10 72 24 C69 34 52 34 40 34z" fill="#efe6da" stroke="#d8c3a8" strokeWidth="1.2" />
+          <circle cx="40" cy="33" r="6" fill="#fffbf7" stroke="#d8c3a8" strokeWidth="1.2" />
         </svg>
       </motion.div>
     </button>
@@ -238,59 +238,59 @@ interface ExperienceCardData {
 const EXPERIENCES: ExperienceCardData[] = [
   {
     id: "playground",
-    number: "01",
+    number: "1",
     place: "The Frost Village",
     title: "Winter Playground",
     audience: "Come and play",
-    tagline: "A snow-draped alpine village bursting with workshops.",
+    tagline: "A little snowy village full of things to make.",
     description:
-      "Wander between lantern-lit chalets to sculpt a snowman, trim a towering pine, ice a gingerbread house, colour winter line-art, build a model town, or pose in Santa's photo booth.",
+      "Wander between glowing shop windows and build a snowman, decorate a tree, ice a gingerbread house, colour, make a model village or try on antlers in Santa's photo booth.",
     features: ["snowmen", "trees", "gingerbread", "colouring", "photo booth"],
     cta: "Enter the village",
-    hint: "tap the snowman to wave",
+    hint: "wave at the snowman",
     to: "/playground",
     curtainLabel: "into the frost village",
-    cardClass: "bg-gradient-to-b from-fjord via-midnight to-glacier text-snow",
-    frameClass: "border-aurora/30",
-    accentClass: "text-aurora",
+    cardClass: "bg-[#9b0e14] text-snow",
+    frameClass: "border-snow/35",
+    accentClass: "text-[#f5e7d6]",
     buttonVariant: "ice",
   },
   {
     id: "globe",
-    number: "02",
-    place: "The Crystal Atelier",
+    number: "2",
+    place: "The Glass Workshop",
     title: "Your Snow Globe",
-    audience: "Craft a winter keepsake",
-    tagline: "A miniature aurora-lit world encased in crystal glass.",
+    audience: "Make one for yourself",
+    tagline: "A tiny winter wonderland, made entirely by you.",
     description:
-      "Design your own 3D snow globe from scratch: choose the dome silhouette, pedestal, northern lights sky, snowfall, glowing cottages, pines, snowmen and engraved brass plaque.",
-    features: ["3D glass", "aurora skies", "miniatures", "music box"],
+      "Build your own miniature Christmas world: cottages, trees, snowmen, characters and twinkling lights. Arrange every detail, give it a shake and keep it on your shelf.",
+    features: ["houses", "trees", "characters", "lights"],
     cta: "Build your globe",
-    hint: "tap the globe to shake",
+    hint: "give it a shake",
     to: "/globe",
     curtainLabel: "to the crystal atelier",
     cardClass: "frost-stripes-pine text-snow",
-    frameClass: "border-brass/40",
-    accentClass: "text-brass",
-    buttonVariant: "brass",
+    frameClass: "border-[#d8c3a8]/45",
+    accentClass: "text-[#d8c3a8]",
+    buttonVariant: "ice",
   },
   {
     id: "gifts",
-    number: "03",
-    place: "The Winter Post Office",
+    number: "3",
+    place: "The Little Post Office",
     title: "Virtual Gifts",
     audience: "Send someone a surprise",
-    tagline: "A curated holiday parcel wrapped inside a shareable link.",
+    tagline: "Send a little happiness, wrapped in a link.",
     description:
-      "Pack a keepsake gift box with handwritten letters, winter bouquets, playable carols, plush companions, cosy vouchers and mystery fortunes. Seal it and send it anywhere.",
-    features: ["letters", "bouquets", "carols", "vouchers"],
-    cta: "Wrap a gift",
-    hint: "tap the lid to peek inside",
+      "Wrap up a digital gift box with letters, flowers, music, teddy bears, mystery surprises and little experiences. Personalise it, tie the bow and send it off.",
+    features: ["letters", "flowers", "music", "teddies"],
+    cta: "Create a gift",
+    hint: "lift the lid",
     to: "/gifts",
     curtainLabel: "to the winter post office",
-    cardClass: "frost-stripes-cranberry text-snow",
-    frameClass: "border-frost/30",
-    accentClass: "text-parchment",
+    cardClass: "bg-[#9b0e14] text-snow",
+    frameClass: "border-snow/35",
+    accentClass: "text-[#f5e7d6]",
     buttonVariant: "ice",
   },
 ];
@@ -326,8 +326,8 @@ function useChristmasCountdown() {
 function CountdownUnit({ value, label, isLast = false }: { value: number; label: string; isLast?: boolean }) {
   const text = String(value).padStart(2, "0");
   return (
-    <div className={`flex flex-1 flex-col items-center px-2 sm:px-6 ${isLast ? "" : "border-r border-aurora/20"}`}>
-      <div className="relative h-[3.6rem] w-full overflow-hidden sm:h-[5.5rem]">
+    <div className={`flex flex-1 flex-col items-center px-2 sm:px-6 ${isLast ? "" : "border-r border-[#7d0a00]/20"}`}>
+      <div className="relative h-[3.8rem] w-full overflow-hidden sm:h-[6.5rem]">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={text}
@@ -335,13 +335,13 @@ function CountdownUnit({ value, label, isLast = false }: { value: number; label:
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "90%", opacity: 0 }}
             transition={{ duration: 0.42, ease: EASE }}
-            className="font-display absolute inset-0 text-center text-[3rem] font-light leading-none tabular-nums text-snow sm:text-[5rem]"
+            className="font-tall absolute inset-0 text-center text-[3.4rem] font-extralight leading-none tabular-nums text-[#9b0e14] sm:text-[6rem]"
           >
             {text}
           </motion.span>
         </AnimatePresence>
       </div>
-      <span className="caps mt-2 text-[0.58rem] text-aurora">{label}</span>
+      <span className="caps mt-2 text-[0.58rem] text-[#453229]/70">{label}</span>
     </div>
   );
 }
@@ -349,28 +349,28 @@ function CountdownUnit({ value, label, isLast = false }: { value: number; label:
 function VillagePanoramaFooter({ onEnter, motionPaused }: { onEnter: () => void; motionPaused: boolean }) {
   const groundY = 340;
   return (
-    <footer className="relative overflow-hidden bg-glacier">
-      <div className="relative bg-gradient-to-b from-glacier via-midnight to-[#0b2738] pt-28">
-        <SnowCanvas density={0.55} paused={motionPaused} />
+    <footer className="relative overflow-hidden bg-[#0a240e]">
+      <div className="relative bg-gradient-to-b from-[#071a08] via-[#0b270d] to-[#133817] pt-28">
+        <SnowCanvas density={0.6} paused={motionPaused} />
 
         <div className="relative z-10 mx-auto max-w-3xl px-5 text-center">
-          <p className="caps text-[0.68rem] text-brass">Lanterns are lit</p>
+          <p className="caps text-[0.68rem] text-[#d8c3a8]">Pull up a chair</p>
           <DisplayHeading
-            words={["Step", "Inside", "Frost"]}
-            className="mt-5 text-[2.8rem] text-snow sm:text-7xl"
+            words={["See", "You", "Inside"]}
+            className="mt-5 text-[2.8rem] text-[#f4ebe0] sm:text-7xl"
           />
-          <p className="mx-auto mt-5 max-w-md font-display text-xl italic text-frost/80">
-            The hearth is crackling, the northern lights are out, and the village workshops are open all winter long.
+          <p className="mx-auto mt-5 max-w-md font-display text-xl italic text-[#f4ebe0]/75">
+            The fire&apos;s already lit. Come in, make something lovely, and stay as long as you like.
           </p>
           <div className="mt-9 flex justify-center">
-            <FrostButton variant="brass" onClick={onEnter} icon={ArrowRight}>
-              Enter the village
+            <FrostButton variant="ice" onClick={onEnter} className="text-[#7d0a00]">
+              Enter FROST
             </FrostButton>
           </div>
         </div>
 
         {/* Multi-layered SVG Winter Village Panorama */}
-        <div className="pointer-events-none relative mt-12 h-[32vh] min-h-[230px] md:h-[42vh]">
+        <div className="pointer-events-none relative mt-10 h-[34vh] min-h-[240px] md:h-[46vh]">
           <svg
             viewBox="0 0 1440 400"
             preserveAspectRatio="xMidYMax slice"
@@ -379,79 +379,102 @@ function VillagePanoramaFooter({ onEnter, motionPaused }: { onEnter: () => void;
           >
             <defs>
               <linearGradient id="footerSnowGround" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor="#f0f9ff" />
-                <stop offset="100%" stopColor="#bae6fd" />
+                <stop offset="0%" stopColor="#f7faff" />
+                <stop offset="100%" stopColor="#d1dfe6" />
               </linearGradient>
               <radialGradient id="footerLampGlow">
-                <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.8" />
-                <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
+                <stop offset="0%" stopColor="#f6d27a" stopOpacity="0.8" />
+                <stop offset="100%" stopColor="#f6d27a" stopOpacity="0" />
               </radialGradient>
             </defs>
 
-            {/* Distant Alps */}
+            {/* Distant Mountains */}
             <path
-              d="M0 250 L120 175 L220 228 L350 132 L465 212 L590 165 L710 232 L850 142 L980 222 L1110 156 L1240 226 L1350 174 L1440 214 L1440 400 L0 400Z"
-              fill="#0b1f33"
+              d="M0 250 L110 182 L190 226 L330 138 L440 214 L560 168 L690 232 L820 150 L960 222 L1080 160 L1210 228 L1330 176 L1440 214 L1440 400 L0 400Z"
+              fill="#0d2a0a"
             />
             {[
-              [350, 132],
-              [850, 142],
-              [1110, 156],
-              [120, 175],
+              [330, 138],
+              [820, 150],
+              [1080, 160],
+              [110, 182],
+              [560, 168],
+              [1330, 176],
             ].map(([px, py]) => (
               <polygon
                 key={px}
-                points={`${px},${py} ${px - 24},${py + 22} ${px},${py + 16} ${px + 24},${py + 22}`}
-                fill="#dbeafe"
-                opacity="0.65"
+                points={`${px},${py} ${px - 22},${py + 20} ${px - 10},${py + 15} ${px},${py + 24} ${px + 10},${py + 14} ${px + 22},${py + 20}`}
+                fill="#dfe9ee"
+                opacity="0.75"
               />
             ))}
 
             {/* Mid-ground pine hill */}
             <path
-              d="M0 300 C220 238 400 268 580 246 C770 222 920 202 1100 236 C1260 264 1350 236 1440 226 L1440 400 L0 400Z"
-              fill="#0c2d27"
+              d="M0 300 C200 236 380 266 560 246 C760 222 900 200 1080 236 C1240 266 1340 236 1440 226 L1440 400 L0 400Z"
+              fill="#143012"
             />
+
+            {/* Background Christmas Pines with Star */}
+            {[196, 528, 1030, 1360].map((tx, idx) => (
+              <g key={tx} transform={`translate(${tx} ${groundY}) scale(${0.85 + (idx % 3) * 0.2})`}>
+                <rect x="-5" y="-14" width="10" height="16" fill="#3a2418" />
+                <polygon points="0,-118 -30,-66 30,-66" fill="#1a3b16" />
+                <polygon points="0,-92 -40,-38 40,-38" fill="#173514" />
+                <polygon points="0,-64 -50,-10 50,-10" fill="#143012" />
+                <path
+                  d="M0 -134 l4 9 9.5 .7 -7.3 6.2 2.3 9.3 -8.5 -5.1 -8.5 5.1 2.3 -9.3 -7.3 -6.2 9.5 -.7z"
+                  fill="#efe6da"
+                />
+              </g>
+            ))}
 
             {/* Clock Tower Centerpiece */}
             <g>
-              <rect x="615" y={groundY - 115} width="128" height="115" fill="#1e293b" />
-              <polygon points={`605,${groundY - 113} 679,${groundY - 170} 753,${groundY - 113}`} fill="#7f1d1d" />
+              <rect x="584" y={groundY - 112} width="130" height="112" fill="#d9c3a6" />
+              <polygon points={`574,${groundY - 110} 649,${groundY - 168} 724,${groundY - 110}`} fill="#7d0a00" />
               <polyline
-                points={`603,${groundY - 114} 679,${groundY - 172} 755,${groundY - 114}`}
+                points={`572,${groundY - 111} 649,${groundY - 170} 726,${groundY - 111}`}
                 fill="none"
-                stroke="#f8fbff"
-                strokeWidth="7"
+                stroke="#f7faff"
+                strokeWidth="8"
                 strokeLinejoin="round"
               />
-              <rect x="654" y={groundY - 216} width="50" height="216" fill="#334155" />
-              <polygon points={`646,${groundY - 214} 679,${groundY - 294} 712,${groundY - 214}`} fill="#0f3d2e" />
+              <rect x="624" y={groundY - 214} width="50" height="214" fill="#efe6da" />
+              <polygon points={`616,${groundY - 212} 649,${groundY - 292} 682,${groundY - 212}`} fill="#4a0600" />
               <polyline
-                points={`644,${groundY - 215} 679,${groundY - 296} 714,${groundY - 215}`}
+                points={`614,${groundY - 213} 649,${groundY - 294} 684,${groundY - 213}`}
                 fill="none"
-                stroke="#f8fbff"
+                stroke="#f7faff"
                 strokeWidth="6"
                 strokeLinejoin="round"
               />
-              <circle cx="679" cy={groundY - 182} r="15" fill="#fef3c7" className="animate-frost-flicker" />
-              <circle cx="679" cy={groundY - 182} r="15" fill="none" stroke="#e8b86d" strokeWidth="2.5" />
-              <path d={`M679 ${groundY - 182} v-9 M679 ${groundY - 182} l6 4`} stroke="#0f172a" strokeWidth="2" strokeLinecap="round" />
-              <path d={`M631 ${groundY - 40} h22 v-26 a11 11 0 0 0 -22 0z`} fill="#fbbf24" className="animate-frost-flicker" />
-              <path d={`M705 ${groundY - 40} h22 v-26 a11 11 0 0 0 -22 0z`} fill="#fbbf24" className="animate-frost-flicker" />
-              <rect x="667" y={groundY - 46} width="24" height="46" rx="12" fill="#0f172a" />
+              <circle cx="649" cy={groundY - 182} r="15" fill="#fff4d6" className="animate-frost-flicker" />
+              <circle cx="649" cy={groundY - 182} r="15" fill="none" stroke="#bda186" strokeWidth="2.5" />
+              <path d={`M649 ${groundY - 182} v-9 M649 ${groundY - 182} l6 4`} stroke="#4a0600" strokeWidth="2" strokeLinecap="round" />
+              <path d={`M637 ${groundY - 150} h24 v-14 a12 12 0 0 0 -24 0z`} fill="#f6cf72" className="animate-frost-flicker" />
+              <path d={`M600 ${groundY - 40} h22 v-26 a11 11 0 0 0 -22 0z`} fill="#f6cf72" className="animate-frost-flicker" />
+              <path d={`M676 ${groundY - 40} h22 v-26 a11 11 0 0 0 -22 0z`} fill="#f6cf72" className="animate-frost-flicker" />
+              <rect x="637" y={groundY - 46} width="24" height="46" rx="12" fill="#2d1a16" />
+              <circle cx="649" cy={groundY - 34} r="7" fill="none" stroke="#22471d" strokeWidth="4" />
+              <circle cx="649" cy={groundY - 28} r="2" fill="#a10b0b" />
               <path
-                d={`M679 ${groundY - 318} l5 11 12 1 -9 7.5 3 11.5 -11 -6.5 -11 6.5 3 -11.5 -9 -7.5 12 -1z`}
-                fill="#e8b86d"
+                d={`M649 ${groundY - 318} l5 11 12 1 -9 7.5 3 11.5 -11 -6.5 -11 6.5 3 -11.5 -9 -7.5 12 -1z`}
+                fill="#efe6da"
                 className="animate-frost-twinkle"
               />
             </g>
 
-            {/* Left & Right Cottages */}
+            {/* Village Cottages */}
             {[
-              { x: 60, w: 112, h: 92, rh: 56, wall: "#9f1239", roof: "#0f3d2e" },
-              { x: 250, w: 128, h: 118, rh: 68, wall: "#1e3a5f", roof: "#7f1d1d" },
-              { x: 800, w: 120, h: 98, rh: 62, wall: "#7c3f26", roof: "#0f3d2e" },
-              { x: 1120, w: 124, h: 94, rh: 60, wall: "#0f3d2e", roof: "#9f1239" },
+              { x: 40, w: 112, h: 92, rh: 58, wall: "#a10b0b", roof: "#081c06" },
+              { x: 236, w: 132, h: 124, rh: 70, wall: "#efe6da", roof: "#1a3b16" },
+              { x: 392, w: 96, h: 84, rh: 54, wall: "#22471d", roof: "#4a0600" },
+              { x: 740, w: 122, h: 100, rh: 64, wall: "#bda186", roof: "#7d0a00" },
+              { x: 880, w: 100, h: 132, rh: 58, wall: "#7d0a00", roof: "#143012" },
+              { x: 1086, w: 126, h: 96, rh: 64, wall: "#fffbf7", roof: "#a10b0b" },
+              { x: 1232, w: 98, h: 82, rh: 54, wall: "#1a3b16", roof: "#081c06" },
+              { x: 1392, w: 100, h: 110, rh: 60, wall: "#a10b0b", roof: "#143012" },
             ].map((h) => {
               const topY = groundY - h.h;
               return (
@@ -464,54 +487,94 @@ function VillagePanoramaFooter({ onEnter, motionPaused }: { onEnter: () => void;
                   <polyline
                     points={`${h.x - 12},${topY + 1} ${h.x + h.w / 2},${topY - h.rh - 2} ${h.x + h.w + 12},${topY + 1}`}
                     fill="none"
-                    stroke="#f8fbff"
-                    strokeWidth="7"
+                    stroke="#f7faff"
+                    strokeWidth="8"
                     strokeLinejoin="round"
                   />
-                  <rect x={h.x + 18} y={topY + 18} width="16" height="20" rx="2" fill="#fbbf24" className="animate-frost-flicker" />
-                  <rect x={h.x + h.w - 34} y={topY + 18} width="16" height="20" rx="2" fill="#fbbf24" className="animate-frost-flicker" />
-                  <rect x={h.x + h.w / 2 - 10} y={groundY - 34} width="20" height="34" rx="10" fill="#0f172a" />
+                  <rect x={h.x + 16} y={topY + 16} width="14" height="18" rx="1.5" fill="#f6cf72" className="animate-frost-flicker" />
+                  <rect x={h.x + h.w - 30} y={topY + 16} width="14" height="18" rx="1.5" fill="#f6cf72" className="animate-frost-flicker" />
+                  <rect x={h.x + h.w / 2 - 10} y={groundY - 34} width="20" height="34" rx="10" fill="#2d1a16" />
                 </g>
               );
             })}
 
-            {/* Glowing Lamp Post */}
-            <g>
-              <circle cx="1010" cy="274" r="52" fill="url(#footerLampGlow)" className="animate-frost-flicker" />
-              <rect x="1007" y="282" width="6" height="80" fill="#0f172a" />
-              <rect x="996" y="260" width="28" height="24" rx="3" fill="#0f172a" />
-              <rect x="1000" y="264" width="20" height="16" rx="2" fill="#fbbf24" />
-              <rect x="994" y="256" width="32" height="5" rx="2.5" fill="#f8fbff" />
-            </g>
+            {/* Foreground Pines, Lamp, Snowman, Gifts */}
+            <g transform="translate(0 150)">
+              {[
+                { x: 60, base: 250, h: 250 },
+                { x: 170, base: 262, h: 190 },
+                { x: 1290, base: 262, h: 200 },
+                { x: 1390, base: 250, h: 260 },
+              ].map((p) => (
+                <g key={p.x} transform={`translate(${p.x} ${p.base})`}>
+                  <rect x="-6" y="-16" width="12" height="18" fill="#1d120c" />
+                  {[0, 0.28, 0.52].map((off, idx) => {
+                    const top = -p.h + off * p.h;
+                    const bot = -p.h + (off + 0.48) * p.h;
+                    const hw = p.h * 0.42 * (0.55 + idx * 0.25);
+                    return (
+                      <polygon
+                        key={idx}
+                        points={`0,${top} ${-hw},${bot} ${hw},${bot}`}
+                        fill="#081c06"
+                      />
+                    );
+                  })}
+                </g>
+              ))}
 
-            {/* Snowbank */}
-            <path
-              d={`M0 ${groundY - 6} C300 ${groundY - 16} 520 ${groundY + 6} 760 ${groundY - 6} C1000 ${groundY - 16} 1220 ${groundY + 4} 1440 ${groundY - 8} L1440 400 L0 400Z`}
-              fill="url(#footerSnowGround)"
-            />
+              {/* Lamp post with crimson scarf */}
+              <g>
+                <circle cx="1000" cy="132" r="56" fill="url(#footerLampGlow)" className="animate-frost-flicker" />
+                <rect x="997" y="140" width="6" height="110" fill="#14110d" />
+                <rect x="986" y="118" width="28" height="24" rx="3" fill="#14110d" />
+                <rect x="990" y="122" width="20" height="16" rx="2" fill="#f6d27a" />
+                <path d="M984 118 l16 -12 16 12z" fill="#14110d" />
+                <rect x="984" y="114" width="32" height="5" rx="2.5" fill="#f7faff" />
+                <path d="M1003 168 q20 4 22 22" stroke="#7d0a00" strokeWidth="5" fill="none" strokeLinecap="round" />
+              </g>
 
-            {/* Foreground Snowman */}
-            <g transform="translate(470 364)">
-              <circle cx="0" cy="-10" r="24" fill="#ffffff" />
-              <circle cx="0" cy="-46" r="17" fill="#ffffff" />
-              <circle cx="0" cy="-72" r="12.5" fill="#ffffff" />
-              <path d="M-10 -59 q10 7 20 0 l2 5 q-12 5 -24 0z" fill="#be123c" />
-              <rect x="-11" y="-96" width="22" height="15" rx="2" fill="#0f172a" />
-              <rect x="-16" y="-82" width="32" height="4.5" rx="2" fill="#0f172a" />
-              <path d="M0 -72 l10 2.5 -10 2z" fill="#f97316" />
+              {/* Foreground Snowman */}
+              <g transform="translate(470 232)">
+                <ellipse cx="0" cy="12" rx="38" ry="6" fill="#b9cbd6" opacity="0.6" />
+                <circle cx="0" cy="-6" r="26" fill="#f7faff" />
+                <circle cx="0" cy="-46" r="19" fill="#f7faff" />
+                <circle cx="0" cy="-76" r="14" fill="#f7faff" />
+                <path d="M-12 -62 q12 8 24 0 l2 6 q-14 6 -28 0z" fill="#7d0a00" />
+                <path d="M8 -60 l6 18 -9 -2z" fill="#a10b0b" />
+                <rect x="-13" y="-104" width="26" height="18" rx="2" fill="#081c06" />
+                <rect x="-19" y="-88" width="38" height="5" rx="2" fill="#081c06" />
+                <rect x="-13" y="-94" width="26" height="4" fill="#7d0a00" />
+                <circle cx="-5" cy="-79" r="1.8" fill="#14110d" />
+                <circle cx="5" cy="-79" r="1.8" fill="#14110d" />
+                <path d="M0 -75 l12 3 -12 2z" fill="#ffc56b" />
+              </g>
+
+              {/* Tiny Gifts */}
+              <g transform="translate(780 238)">
+                <rect x="-30" y="-24" width="30" height="24" fill="#7d0a00" />
+                <rect x="-17" y="-24" width="5" height="24" fill="#bda186" />
+                <rect x="2" y="-34" width="26" height="34" fill="#1a3b16" />
+                <rect x="12.5" y="-34" width="5" height="34" fill="#bda186" />
+              </g>
+
+              <path
+                d="M0 214 C220 178 420 232 700 212 C960 192 1180 226 1440 200 L1440 300 L0 300Z"
+                fill="url(#footerSnowGround)"
+              />
             </g>
           </svg>
         </div>
       </div>
 
-      <div className="border-t border-aurora/20 bg-snow px-6 py-6 text-glacier">
+      <div className="bg-[#fffbf7] px-6 py-6 text-[#0f172a]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-sm sm:flex-row">
-          <FrostWordmark className="text-base text-glacier" />
-          <p className="font-display text-lg italic text-glacier/75">
-            crafted with starlight, spruce &amp; warm cocoa
+          <FrostWordmark className="text-base text-[#7d0a00]" />
+          <p className="font-display text-lg italic text-[#0f172a]/70">
+            made with cocoa &amp; fairy lights
           </p>
-          <p className="caps text-[0.58rem] text-glacier/65">
-            © {new Date().getFullYear()} FROST Atelier
+          <p className="caps text-[0.58rem] text-[#0f172a]/60">
+            © {new Date().getFullYear()} FROST
           </p>
         </div>
       </div>
@@ -527,20 +590,31 @@ export function HomePage() {
 
   const handleReady = useCallback(() => setReady(true), []);
 
-  const enterVillage = useCallback(() => {
+  const enterFrost = useCallback(() => {
     frostAudio.playTone("chime");
-    navigate("/playground", { curtain: true, label: "into the frost village" });
+    navigate("/#experiences", { curtain: true, label: "welcome inside" });
+    window.setTimeout(() => {
+      document.getElementById("experiences")?.scrollIntoView({ behavior: "auto" });
+    }, 560);
   }, []);
 
   const scrollToExperiences = useCallback(() => {
     document.getElementById("experiences")?.scrollIntoView({ behavior: "smooth" });
   }, []);
 
+  useEffect(() => {
+    if (window.location.hash === "#experiences") {
+      window.setTimeout(() => {
+        document.getElementById("experiences")?.scrollIntoView({ behavior: "smooth" });
+      }, 200);
+    }
+  }, []);
+
   return (
     <>
       <InvitationGate onEnter={handleReady} />
       <FrostHeader
-        onEnter={enterVillage}
+        onEnter={enterFrost}
         motionPaused={motionPaused}
         onToggleMotion={() => setMotionPaused((p) => !p)}
       />
@@ -598,7 +672,7 @@ export function HomePage() {
                   A glowing digital Christmas playground to sculpt snowmen, craft 3D snow globes, and wrap heartfelt virtual gifts.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
-                  <FrostButton variant="brass" onClick={enterVillage} icon={ArrowRight}>
+                  <FrostButton variant="brass" onClick={enterFrost} icon={ArrowRight}>
                     Enter FROST
                   </FrostButton>
                 </div>
@@ -652,16 +726,16 @@ export function HomePage() {
         {/* THREE FROZEN DOORS */}
         <section
           id="experiences"
-          className="frost-grain relative scroll-mt-16 bg-snow px-5 pb-28 pt-28 text-glacier sm:pt-36"
+          className="frost-grain relative scroll-mt-16 bg-[#fbf7f2] px-5 pb-28 pt-24 text-[#1d1411] sm:pt-32"
         >
           <div className="mx-auto max-w-2xl text-center">
-            <p className="caps text-[0.68rem] text-cranberry">Pick a destination</p>
+            <p className="caps text-[0.68rem] text-[#7d0a00]">Pick a destination</p>
             <DisplayHeading
               words={["Three", "Frozen", "Doors"]}
-              className="mt-5 text-[2.9rem] text-glacier sm:text-7xl"
+              className="mt-5 text-[2.9rem] text-[#7d0a00] sm:text-7xl"
             />
-            <p className="mx-auto mt-5 max-w-md font-display text-xl italic leading-relaxed text-glacier/75">
-              Behind every frost-rimmed arch awaits a winter workshop — some creations stay on your mantelpiece, others travel wrapped in a link.
+            <p className="mx-auto mt-5 max-w-md font-display text-xl italic leading-relaxed text-[#1d1411]/75">
+              Every door in FROST leads somewhere different. Some things you make for the people you love, and some you make just for you.
             </p>
           </div>
 
@@ -678,33 +752,33 @@ export function HomePage() {
                   whileHover={{ y: -6 }}
                   onPointerEnter={(e) => e.pointerType === "mouse" && setActiveCard(exp.id)}
                   onPointerLeave={() => setActiveCard(null)}
-                  className={`frost-grain relative flex h-full flex-col rounded-b-[8px] rounded-t-[999px] px-7 pb-9 pt-14 shadow-[0_32px_44px_-28px_rgba(6,14,26,0.55)] sm:px-8 ${exp.cardClass}`}
+                  className={`frost-grain relative flex h-full flex-col rounded-b-[4px] rounded-t-[999px] px-7 pb-9 pt-14 shadow-[0_30px_40px_-30px_rgba(8,28,6,0.6)] sm:px-9 ${exp.cardClass}`}
                 >
                   <div
-                    className={`pointer-events-none absolute inset-2.5 rounded-b-[5px] rounded-t-[999px] border ${exp.frameClass}`}
+                    className={`pointer-events-none absolute inset-2.5 rounded-b-[2px] rounded-t-[999px] border ${exp.frameClass}`}
                   />
-                  <p className="font-script text-center text-[2.4rem] leading-none text-brass">
+                  <p className="font-script text-center text-[2.6rem] leading-none text-[#f4ebe0]">
                     No. {exp.number}
                   </p>
-                  <p className="caps mt-2 text-center text-[0.6rem] opacity-75">{exp.place}</p>
+                  <p className="caps mt-2 text-center text-[0.62rem] opacity-75">{exp.place}</p>
 
                   <div className="relative mt-4 flex h-[280px] items-center justify-center">
                     {exp.id === "playground" && <SnowmanCardArt active={isHover} />}
-                    {exp.id === "globe" && <SnowGlobeSvgFallback />}
+                    {exp.id === "globe" && <SnowGlobeSvgFallback showBadge />}
                     {exp.id === "gifts" && <GiftBoxCardArt active={isHover} />}
                   </div>
 
                   <p className="text-center font-display text-sm italic opacity-65">{exp.hint}</p>
-                  <div className="mx-auto mt-5 h-px w-16 bg-current opacity-25" />
+                  <div className="mx-auto mt-5 h-px w-16 bg-current opacity-30" />
 
-                  <p className="caps mt-5 text-center text-[0.6rem] opacity-80">{exp.audience}</p>
-                  <h3 className="font-display mt-2.5 text-center text-[2.15rem] font-medium leading-none">
+                  <p className="caps mt-5 text-center text-[0.62rem] opacity-80">{exp.audience}</p>
+                  <h3 className="font-display mt-2.5 text-center text-[2.2rem] font-medium leading-none">
                     {exp.title}
                   </h3>
                   <p className={`font-display mt-3.5 text-center text-[1.15rem] italic leading-snug ${exp.accentClass}`}>
                     {exp.tagline}
                   </p>
-                  <p className="mt-4 text-center text-[0.95rem] leading-relaxed text-frost/85">
+                  <p className="mt-4 text-center text-[0.98rem] leading-relaxed text-snow/85">
                     {exp.description}
                   </p>
                   <p className="mt-4 text-center font-display text-sm italic opacity-65">
@@ -715,6 +789,7 @@ export function HomePage() {
                     <FrostButton
                       variant={exp.buttonVariant}
                       icon={ArrowRight}
+                      className="text-[#7d0a00]"
                       onClick={() => {
                         frostAudio.playTone("chime");
                         navigate(exp.to, { curtain: true, label: exp.curtainLabel });
@@ -730,15 +805,15 @@ export function HomePage() {
         </section>
 
         {/* HOW IT WORKS + COUNTDOWN */}
-        <div className="frost-stripes-midnight frost-grain relative overflow-hidden">
-          <SnowCanvas density={0.35} paused={motionPaused} />
+        <div className="frost-stripes-pine frost-grain relative overflow-hidden">
+          <SnowCanvas density={0.4} paused={motionPaused} />
 
-          <section id="how-it-works" className="relative scroll-mt-16 px-5 pb-20 pt-28 text-snow">
+          <section id="how-it-works" className="relative scroll-mt-16 px-5 pb-20 pt-28 text-[#f4ebe0]">
             <div className="mx-auto max-w-3xl text-center">
-              <p className="caps text-[0.68rem] text-brass">How it works</p>
+              <p className="caps text-[0.68rem] text-[#d8c3a8]">How it works</p>
               <DisplayHeading
                 words={["Three", "Small", "Steps"]}
-                className="mt-5 text-[2.7rem] text-snow sm:text-7xl"
+                className="mt-5 text-[2.7rem] text-[#f4ebe0] sm:text-7xl"
               />
             </div>
 
@@ -747,30 +822,30 @@ export function HomePage() {
                 {
                   numeral: "I",
                   title: "Choose a destination",
-                  body: "Step into the Frost Village, the Crystal Snow Globe Atelier, or the Winter Post Office.",
+                  body: "Wander into the Winter Playground, the Glass Workshop or the Little Post Office.",
                 },
                 {
                   numeral: "II",
                   title: "Make it yours",
-                  body: "Sculpt snowmen, hang shimmering baubles, ice gingerbread, paint art, or arrange a miniature 3D globe.",
+                  body: "Build a snowman, hang the baubles, ice the gingerbread, colour, try on antlers: every little detail is yours.",
                 },
                 {
                   numeral: "III",
-                  title: "Keep or share it",
-                  body: "Save creations to your mantelpiece, export crisp PNG keepsakes, or send a sealed virtual gift link.",
+                  title: "Keep it or send it",
+                  body: "Keep your creations on the mantelpiece, download them, or wrap a gift in a link for someone you love.",
                 },
               ].map((step, i) => (
                 <li
                   key={step.numeral}
                   className={`px-8 py-8 text-center md:py-2 ${
-                    i > 0 ? "border-t border-aurora/20 md:border-l md:border-t-0" : ""
+                    i > 0 ? "border-t border-[#d8c3a8]/30 md:border-l md:border-t-0" : ""
                   }`}
                 >
-                  <span className="font-display block text-5xl italic text-brass">
+                  <span className="font-display block text-5xl italic text-[#d8c3a8]">
                     {step.numeral}.
                   </span>
                   <h3 className="caps mt-5 text-[0.78rem] text-snow">{step.title}</h3>
-                  <p className="mx-auto mt-3.5 max-w-[17rem] text-[0.98rem] leading-relaxed text-frost/80">
+                  <p className="mx-auto mt-3.5 max-w-[16rem] text-[1.02rem] leading-relaxed text-[#f4ebe0]/80">
                     {step.body}
                   </p>
                 </li>
@@ -778,56 +853,56 @@ export function HomePage() {
             </ol>
           </section>
 
-          {/* CHRISTMAS COUNTDOWN */}
-          <section id="countdown" className="relative scroll-mt-16 px-5 pb-32 pt-8">
+          {/* CHRISTMAS COUNTDOWN GIFT TAG */}
+          <section id="countdown" className="relative scroll-mt-16 px-5 pb-32 pt-10">
             <div className="relative mx-auto max-w-3xl">
               <svg
                 viewBox="0 0 200 60"
-                className="mx-auto -mb-2 h-12 w-36"
+                className="mx-auto -mb-3 h-14 w-40"
                 aria-hidden="true"
               >
                 <path
                   d="M100 58 C 92 30, 60 20, 20 2 M100 58 C 108 30, 140 20, 180 2"
                   fill="none"
-                  stroke="#e8b86d"
+                  stroke="#d8c3a8"
                   strokeWidth="1.5"
                 />
               </svg>
 
               <div
-                className="frost-glass relative rounded-2xl px-6 pb-12 pt-14 text-center shadow-[0_30px_60px_-20px_rgba(0,0,0,0.65)] sm:px-12"
+                className="frost-grain relative bg-[#f3ebe0] px-6 pb-12 pt-16 text-center text-[#1d1411] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.65)] sm:px-14"
                 style={{
-                  clipPath: "polygon(10% 0, 90% 0, 100% 11%, 100% 100%, 0 100%, 0 11%)",
+                  clipPath: "polygon(14% 0, 86% 0, 100% 12%, 100% 100%, 0 100%, 0 12%)",
                 }}
               >
                 <span
                   aria-hidden="true"
-                  className="absolute left-1/2 top-5 h-4 w-4 -translate-x-1/2 rounded-full border border-brass bg-cranberry"
+                  className="absolute left-1/2 top-5 h-4 w-4 -translate-x-1/2 rounded-full border border-[#bda186] bg-[#103818]"
                 />
-                <p className="caps text-[0.65rem] text-brass">The frost observatory</p>
+                <p className="caps text-[0.65rem] text-[#7d0a00]">The frost clock</p>
 
                 {countdown.isChristmas ? (
-                  <h2 className="font-display mt-5 text-4xl italic text-snow sm:text-6xl">
-                    It&apos;s Christmas Morning. Merry everything!
+                  <h2 className="font-display mt-5 text-4xl italic text-[#7d0a00] sm:text-6xl">
+                    It&apos;s Christmas. Merry everything.
                   </h2>
                 ) : (
                   <>
-                    <h2 className="font-display mt-4 text-[1.85rem] font-medium leading-tight text-snow sm:text-5xl">
+                    <h2 className="font-display mt-5 text-[1.9rem] font-medium leading-tight text-[#7d0a00] sm:text-5xl">
                       Until Christmas morning,{" "}
-                      <span className="italic text-brass">{countdown.year}</span>
+                      <span className="italic">{countdown.year}</span>
                     </h2>
 
-                    <div className="mx-auto mt-10 flex max-w-xl border-y border-aurora/25 py-6">
+                    <div className="mx-auto mt-10 flex max-w-xl border-y border-[#7d0a00]/25 py-6">
                       <CountdownUnit value={countdown.days} label="Days" />
                       <CountdownUnit value={countdown.hours} label="Hours" />
                       <CountdownUnit value={countdown.minutes} label="Minutes" />
                       <CountdownUnit value={countdown.seconds} label="Seconds" isLast />
                     </div>
 
-                    <p className="font-script mx-auto mt-8 max-w-md text-[2rem] leading-tight text-aurora">
+                    <p className="font-script mx-auto mt-8 max-w-md text-[1.9rem] leading-tight text-[#143d1b]">
                       {countdown.days > 24
-                        ? "plenty of winter nights to build a village or two"
-                        : "nearly time to place the final star on the pine"}
+                        ? "plenty of time to build a snowman or two"
+                        : "nearly time to hang the last bauble"}
                     </p>
                   </>
                 )}
@@ -837,7 +912,7 @@ export function HomePage() {
         </div>
       </main>
 
-      <VillagePanoramaFooter onEnter={enterVillage} motionPaused={motionPaused} />
+      <VillagePanoramaFooter onEnter={enterFrost} motionPaused={motionPaused} />
     </>
   );
 }

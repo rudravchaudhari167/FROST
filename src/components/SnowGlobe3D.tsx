@@ -76,9 +76,11 @@ class GlobeErrorBoundary extends React.Component<
 export function SnowGlobeSvgFallback({
   config = DEFAULT_HERO_GLOBE,
   onShake,
+  showBadge = false,
 }: {
   config?: SnowGlobeConfig;
   onShake?: () => void;
+  showBadge?: boolean;
 }) {
   const [shakeCount, setShakeCount] = useState(0);
   const controls = useAnimationControls();
@@ -201,6 +203,11 @@ export function SnowGlobeSvgFallback({
           {config.plaque.slice(0, 14)}
         </text>
       </motion.svg>
+      {showBadge && (
+        <span className="absolute -right-2 top-4 rotate-6 bg-[#fffbf7] px-3 pb-1 pt-0.5 font-script text-2xl leading-none text-[#7d0a00] shadow-md transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-110">
+          shake me!
+        </span>
+      )}
     </button>
   );
 }
