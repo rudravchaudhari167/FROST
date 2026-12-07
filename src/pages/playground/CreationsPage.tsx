@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Award, Download, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Download, Pencil, Star, Trash2 } from "lucide-react";
 import { StudioHeader } from "../../components/StudioHeader";
 import { FrostButton } from "../../components/FrostButton";
 import { navigate } from "../../lib/router";
 import {
+  ALL_CHALLENGES,
   ALL_STICKERS,
   deleteCreation,
+  listCompletedChallenges,
   listCreations,
   listUnlockedStickers,
   type CreationKind,
@@ -13,195 +15,301 @@ import {
 } from "../../lib/storage";
 import { triggerDownload } from "../../lib/exportCanvas";
 
-const KIND_LABELS: Record<CreationKind, { label: string; route: string; place: string }> = {
-  snowman: { label: "Snowman", route: "/playground/snowman", place: "Snowy Park" },
-  tree: { label: "Christmas Tree", route: "/playground/tree", place: "Christmas Square" },
-  gingerbread: { label: "Gingerbread", route: "/playground/gingerbread", place: "Gingerbread Bakery" },
-  village: { label: "Mini Village", route: "/playground/village", place: "Model Village" },
-  colouring: { label: "Colouring", route: "/playground/colouring", place: "Art Studio" },
-  photobooth: { label: "Photo Booth", route: "/playground/photobooth", place: "Santa's Photo Booth" },
+const KIND_LABELS: Record<CreationKind, { label: string; one: string; route: string }> = {
+  snowman: { label: "Snowmen", one: "Snowman", route: "/playground/snowman" },
+  tree: { label: "Trees", one: "Christmas tree", route: "/playground/tree" },
+  gingerbread: { label: "Gingerbread", one: "Gingerbread house", route: "/playground/gingerbread" },
+  village: { label: "Villages", one: "Mini village", route: "/playground/village" },
+  colouring: { label: "Colouring", one: "Colouring", route: "/playground/colouring" },
+  photobooth: { label: "Photos", one: "Photo booth", route: "/playground/photobooth" },
 };
 
 export function CreationsPage() {
   const [creations, setCreations] = useState<SavedCreation[]>(() => listCreations());
   const [filter, setFilter] = useState<"all" | CreationKind>("all");
-  const unlocked = listUnlockedStickers();
+  const [showAllChallenges, setShowAllChallenges] = useState(false);
+
+  const unlockedStickers = listUnlockedStickers();
+  const completedChallenges = listCompletedChallenges();
 
   useEffect(() => {
-    document.title = "My Creations & Sticker Book · FROST";
+    document.title = "My Creations · FROST";
   }, []);
 
   const filtered = filter === "all" ? creations : creations.filter((c) => c.kind === filter);
+  const counts = creations.reduce<Record<string, number>>((acc, item) => {
+    acc[item.kind] = (acc[item.kind] || 0) + 1;
+    return acc;
+  }, {});
+
+  const shelves: SavedCreation[][] = [];
+  for (let i = 0; i < filtered.length; i += 4) {
+    shelves.push(filtered.slice(i, i + 4));
+  }
 
   return (
-    <div className="min-h-[100dvh] bg-glacier text-snow">
-      <StudioHeader back="/playground" backLabel="Frost Village" title="Cosy Cottage Mantelpiece" />
+    <div className="min-h-[100dvh] bg-[#3a1d14] text-snow">
+      <StudioHeader back="/playground" backLabel="The village" title="My Creations" />
 
-      <main className="mx-auto max-w-[1300px] px-4 py-8 sm:px-8">
-        {/* Sticker Book */}
-        <section aria-label="Winter Sticker Book" className="frost-glass rounded-3xl p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="caps text-[0.62rem] text-brass">Achievement Album</p>
-              <h2 className="font-display mt-1 text-3xl text-snow">
-                Winter Sticker Book ({unlocked.length}/{ALL_STICKERS.length})
-              </h2>
-            </div>
-            <div className="flex items-center gap-2 rounded-full border border-brass/40 bg-brass/15 px-4 py-2 text-xs font-semibold text-brass">
-              <Award className="h-4 w-4" />
-              {unlocked.length === ALL_STICKERS.length
-                ? "Master of FROST!"
-                : "Save creations to collect them all"}
-            </div>
-          </div>
+      <main className="frost-stripes-cranberry frost-grain relative overflow-hidden pb-24">
+        <div className="mx-auto max-w-5xl px-4 pt-10 text-center">
+          <p className="caps text-[0.62rem] text-[#d8c3a8]">The Cosy Cottage</p>
+          <h2 className="font-display mt-3 text-4xl sm:text-6xl">
+            On the <em className="font-script text-[1.25em] font-normal">mantelpiece</em>
+          </h2>
+          <p className="mx-auto mt-3 max-w-md italic text-snow/80">
+            Everything you&apos;ve saved in the playground. It lives in this browser, just for you.
+          </p>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {ALL_STICKERS.map((s) => {
-              const has = unlocked.includes(s.id);
-              return (
-                <div
-                  key={s.id}
-                  className={`flex items-start gap-3 rounded-2xl border p-3.5 transition-colors ${
-                    has
-                      ? "border-brass/50 bg-brass/10 text-snow"
-                      : "border-aurora/15 bg-glacier/50 text-frost/45"
-                  }`}
-                >
-                  <span
-                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-2xl ${
-                      has ? "bg-brass/25" : "bg-midnight/60 grayscale opacity-40"
-                    }`}
-                  >
-                    {s.icon}
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold">{s.title}</p>
-                    <p className="text-xs opacity-75">{s.description}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Mantelpiece Creations */}
-        <section aria-label="Saved Creations" className="mt-12">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="caps text-[0.62rem] text-aurora">Saved Keepsakes</p>
-              <h2 className="font-display mt-1 text-3xl text-snow">My Mantelpiece</h2>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
+          <div className="mt-7 flex flex-wrap justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setFilter("all")}
+              aria-pressed={filter === "all"}
+              className={`caps rounded-full px-4 py-2 text-[0.55rem] ${
+                filter === "all" ? "bg-snow text-[#7d0a00]" : "bg-black/30 text-snow/85 hover:bg-black/45"
+              }`}
+            >
+              Everything
+            </button>
+            {(Object.keys(KIND_LABELS) as CreationKind[]).map((k) => (
               <button
+                key={k}
                 type="button"
-                onClick={() => setFilter("all")}
-                className={`caps rounded-full px-3.5 py-2 text-[0.58rem] ${
-                  filter === "all" ? "bg-brass text-glacier" : "border border-aurora/25 text-frost/75"
+                onClick={() => setFilter(k)}
+                aria-pressed={filter === k}
+                className={`caps rounded-full px-4 py-2 text-[0.55rem] ${
+                  filter === k ? "bg-snow text-[#7d0a00]" : "bg-black/30 text-snow/85 hover:bg-black/45"
                 }`}
               >
-                All ({creations.length})
+                {KIND_LABELS[k].label}
+                {counts[k] ? ` · ${counts[k]}` : ""}
               </button>
-              {(Object.keys(KIND_LABELS) as CreationKind[]).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => setFilter(k)}
-                  className={`caps rounded-full px-3.5 py-2 text-[0.58rem] ${
-                    filter === k ? "bg-brass text-glacier" : "border border-aurora/25 text-frost/75"
-                  }`}
-                >
-                  {KIND_LABELS[k].label}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
+        </div>
 
+        {/* Wooden Mantelpiece Shelves */}
+        <div className="mx-auto mt-10 max-w-5xl px-3">
           {filtered.length === 0 ? (
-            <div className="frost-glass mt-8 rounded-3xl p-12 text-center">
-              <p className="font-display text-2xl italic text-frost/80">
-                Your mantelpiece is waiting for its first winter keepsake.
+            <div className="py-10 text-center">
+              <div className="mx-auto h-4 max-w-xl rounded-sm bg-[#8a5a32] shadow-[0_10px_14px_-6px_rgba(0,0,0,0.6)]" />
+              <p className="font-display mt-8 text-2xl">
+                The shelves are waiting for your first creation.
               </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <FrostButton
-                  variant="brass"
-                  icon={Sparkles}
-                  onClick={() => navigate("/playground/snowman", { curtain: true, label: "snowy park" })}
-                >
-                  Build a snowman
-                </FrostButton>
-                <FrostButton
-                  variant="outline"
-                  onClick={() => navigate("/playground/tree", { curtain: true, label: "christmas square" })}
-                >
-                  Design a tree
-                </FrostButton>
-              </div>
+              <p className="mt-2 italic text-snow/75">
+                Build a snowman, decorate a tree or snap a photo, then press Save.
+              </p>
+              <FrostButton
+                variant="ice"
+                className="mt-6 text-[#7d0a00]"
+                onClick={() => navigate("/playground", { curtain: true, label: "back to the village" })}
+              >
+                Back to the village
+              </FrostButton>
             </div>
           ) : (
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map((item) => {
-                const meta = KIND_LABELS[item.kind];
-                return (
-                  <article key={item.id} className="frost-glass flex flex-col overflow-hidden rounded-2xl">
-                    <div className="grid aspect-[4/3] place-items-center bg-midnight/80 p-3">
-                      {item.thumbnail ? (
-                        <img
-                          src={item.thumbnail}
-                          alt={item.title}
-                          className="h-full w-full rounded-xl object-contain"
-                        />
-                      ) : (
-                        <span className="font-display text-xl italic text-frost/50">{meta.label}</span>
-                      )}
-                    </div>
-                    <div className="flex flex-1 flex-col p-4">
-                      <p className="caps text-[0.55rem] text-brass">{meta.place}</p>
-                      <h3 className="font-display mt-1 text-2xl text-snow">{item.title}</h3>
-                      <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate(`${meta.route}/${item.id}`, { curtain: true, label: item.title })
-                          }
-                          className="caps inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-aurora/30 bg-midnight px-3 text-[0.58rem] text-snow hover:border-brass"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                          Edit
-                        </button>
-                        {item.thumbnail && (
+            shelves.map((row, idx) => (
+              <div key={idx} className="mb-10">
+                <div className="flex flex-wrap items-end justify-center gap-4 px-2 sm:gap-7">
+                  {row.map((item) => {
+                    const meta = KIND_LABELS[item.kind];
+                    return (
+                      <article
+                        key={item.id}
+                        className="group relative flex w-[11.5rem] shrink-0 flex-col items-center sm:w-[13rem]"
+                      >
+                        <div className="w-full rotate-[-1.5deg] rounded-[3px] border-[7px] border-[#8a5a32] bg-snow p-1.5 shadow-[0_14px_20px_-10px_rgba(0,0,0,0.6)] transition-transform group-even:rotate-[1.5deg] group-hover:-translate-y-1">
+                          {item.thumbnail ? (
+                            <img
+                              src={item.thumbnail}
+                              alt={item.title}
+                              className="aspect-[4/3] w-full object-cover"
+                            />
+                          ) : (
+                            <div className="grid aspect-[4/3] w-full place-items-center bg-midnight text-xs text-snow">
+                              {meta.one}
+                            </div>
+                          )}
+                        </div>
+                        <p className="font-display mt-2 max-w-full truncate text-center text-[1.05rem] text-snow">
+                          {item.title}
+                        </p>
+                        <p className="caps text-[0.5rem] text-[#d8c3a8]">
+                          {meta.one} ·{" "}
+                          {new Date(item.updatedAt).toLocaleDateString(undefined, {
+                            day: "numeric",
+                            month: "short",
+                          })}
+                        </p>
+                        <div className="mt-2 flex gap-1.5">
                           <button
                             type="button"
                             onClick={() =>
-                              triggerDownload(
-                                item.thumbnail!,
-                                `${item.title.toLowerCase().replace(/\s+/g, "-")}.png`
-                              )
+                              navigate(`${meta.route}/${item.id}`, { curtain: true, label: "back to work" })
                             }
-                            aria-label={`Download ${item.title}`}
-                            className="grid h-9 w-9 place-items-center rounded-lg border border-aurora/30 bg-midnight text-aurora hover:border-aurora"
+                            aria-label={`Edit ${item.title}`}
+                            className="grid h-9 w-9 place-items-center rounded-full bg-snow text-[#7d0a00] shadow hover:bg-[#f6d27a]"
                           >
-                            <Download className="h-3.5 w-3.5" />
+                            <Pencil className="h-4 w-4" />
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          aria-label={`Delete ${item.title}`}
-                          onClick={() => {
-                            deleteCreation(item.id);
-                            setCreations(listCreations());
-                          }}
-                          className="grid h-9 w-9 place-items-center rounded-lg border border-cranberry/40 text-cranberry hover:bg-cranberry/15"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </article>
+                          {item.thumbnail && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                triggerDownload(
+                                  item.thumbnail!,
+                                  `${item.title.toLowerCase().replace(/\s+/g, "-")}.png`
+                                )
+                              }
+                              aria-label={`Download ${item.title}`}
+                              className="grid h-9 w-9 place-items-center rounded-full bg-snow text-[#7d0a00] shadow hover:bg-[#f6d27a]"
+                            >
+                              <Download className="h-4 w-4" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm(`Delete “${item.title}” for good?`)) {
+                                deleteCreation(item.id);
+                                setCreations(listCreations());
+                              }
+                            }}
+                            aria-label={`Delete ${item.title}`}
+                            className="grid h-9 w-9 place-items-center rounded-full bg-black/45 text-snow shadow hover:bg-[#7d0a00]"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+                <div className="relative mx-auto mt-3 h-4 max-w-4xl rounded-sm bg-[#8a5a32] shadow-[0_12px_16px_-6px_rgba(0,0,0,0.6)]">
+                  <div className="absolute inset-x-0 top-0 h-1 rounded-sm bg-[#a8784a]" />
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Parchment Sticker Book: 6 Workshop Badges + 18 Challenge Stars */}
+        <section aria-label="My Sticker Book" className="mx-auto mt-6 max-w-4xl px-4">
+          <div className="frost-grain rounded-[10px] bg-[#f3ebe0] p-6 text-[#1d1411] shadow-2xl sm:p-8">
+            <p className="caps text-center text-[0.6rem] text-[#7d0a00]">My sticker book</p>
+            <h3 className="font-display mt-2 text-center text-3xl text-[#7d0a00] sm:text-4xl">
+              Badges &amp; challenge stars
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-center text-sm italic text-[#1d1411]/65">
+              A badge for the first thing you save in each place, and a star for every challenge. Nothing is ever locked: these are just for fun.
+            </p>
+
+            {/* 6 Circular Star Badges */}
+            <div className="mt-7 grid grid-cols-3 gap-4 sm:grid-cols-6">
+              {ALL_STICKERS.map((s) => {
+                const earned = unlockedStickers.includes(s.id);
+                return (
+                  <div key={s.id} className="flex flex-col items-center text-center">
+                    <svg
+                      viewBox="0 0 80 80"
+                      className={`h-16 w-16 transition-all ${earned ? "drop-shadow-md" : "opacity-25 grayscale"}`}
+                      role="img"
+                      aria-label={`${s.title} badge ${earned ? "unlocked" : "not yet earned"}`}
+                    >
+                      <circle cx="40" cy="40" r="34" fill={s.color} stroke="#fffbf7" strokeWidth="5" />
+                      <circle
+                        cx="40"
+                        cy="40"
+                        r="26"
+                        fill="none"
+                        stroke="#fffbf7"
+                        strokeWidth="1.5"
+                        strokeDasharray="3 3"
+                      />
+                      <path
+                        d="M40 22 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1Z"
+                        fill="#fffbf7"
+                      />
+                    </svg>
+                    <span className="mt-1.5 text-[0.75rem] font-medium leading-tight text-[#1d1411]/75">
+                      {s.title}
+                    </span>
+                  </div>
                 );
               })}
             </div>
-          )}
+
+            {/* 18 Challenge Stars */}
+            <div
+              className="mt-7 flex flex-wrap items-center justify-center gap-1.5"
+              aria-label={`${completedChallenges.length} of ${ALL_CHALLENGES.length} challenge stars`}
+            >
+              {ALL_CHALLENGES.map((ch, idx) => {
+                const filled = idx < completedChallenges.length;
+                return (
+                  <Star
+                    key={ch.id}
+                    className={`h-6 w-6 ${
+                      filled ? "fill-[#e9b949] text-[#b8862a]" : "text-[#1d1411]/20"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            <p className="mt-2 text-center text-sm text-[#1d1411]/65">
+              {completedChallenges.length} of {ALL_CHALLENGES.length} challenge stars
+            </p>
+
+            <div className="mt-4 text-center">
+              <button
+                type="button"
+                onClick={() => setShowAllChallenges((v) => !v)}
+                className="caps inline-flex items-center gap-1.5 text-[0.58rem] text-[#7d0a00] underline underline-offset-4"
+              >
+                {showAllChallenges ? (
+                  <>
+                    Hide challenge list <ChevronUp className="h-3.5 w-3.5" />
+                  </>
+                ) : (
+                  <>
+                    View all 18 challenges <ChevronDown className="h-3.5 w-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
+
+            {showAllChallenges && (
+              <div className="mt-5 grid gap-2 border-t border-[#7d0a00]/15 pt-5 text-left sm:grid-cols-2">
+                {ALL_CHALLENGES.map((ch) => {
+                  const done = completedChallenges.includes(ch.id);
+                  return (
+                    <div
+                      key={ch.id}
+                      className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs ${
+                        done
+                          ? "border-[#2a7d4a]/40 bg-[#2a7d4a]/10 text-[#1d1411]"
+                          : "border-[#7d0a00]/15 bg-white/50 text-[#1d1411]/75"
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border ${
+                          done ? "border-[#2a7d4a] bg-[#2a7d4a] text-white" : "border-[#1d1411]/30"
+                        }`}
+                      >
+                        {done && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+                      </span>
+                      <div>
+                        <span className="caps block text-[0.48rem] text-[#7d0a00]">{ch.workshop}</span>
+                        <span className={done ? "line-through opacity-75" : ""}>{ch.text}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </section>
       </main>
     </div>

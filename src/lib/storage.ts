@@ -77,6 +77,8 @@ export interface VirtualGift {
 const KEYS = {
   creations: "frost:creations:v1",
   stickers: "frost:stickers:v1",
+  challenges: "frost:challenges:v1",
+  photoSnaps: "frost:photo_snaps:v1",
   globes: "frost:globes:v1",
   gifts: "frost:gifts:v1",
 };
@@ -136,24 +138,56 @@ export function deleteCreation(id: string) {
   );
 }
 
-// Stickers
+// Stickers (6 Workshop Badges matching Mistletoe Club Playground)
 export interface StickerDef {
   id: string;
   title: string;
   description: string;
   place: string;
+  color: string;
   icon: string;
 }
 
 export const ALL_STICKERS: StickerDef[] = [
-  { id: "first-snowman", title: "Snow Sculptor", description: "Built and saved your first snowman in Snowy Park.", place: "Snowy Park", icon: "⛄" },
-  { id: "tree-trimmer", title: "Starlight Trimmer", description: "Decorated a Christmas tree in Christmas Square.", place: "Christmas Square", icon: "🎄" },
-  { id: "sugar-architect", title: "Sugar Architect", description: "Iced a gingerbread chalet in the Bakery.", place: "Gingerbread Bakery", icon: "🏠" },
-  { id: "village-mayor", title: "Winter Mayor", description: "Designed a miniature winter village.", place: "The Model Village", icon: "🏘️" },
-  { id: "frost-painter", title: "Frost Artist", description: "Finished a festive artwork in the Art Studio.", place: "Art Studio", icon: "🎨" },
-  { id: "santa-pose", title: "Reindeer Snapshot", description: "Tried on festive props in Santa's Photo Booth.", place: "Santa's Photo Booth", icon: "📸" },
-  { id: "glass-maker", title: "Crystal Artisan", description: "Crafted a 3D snow globe in the Glass Atelier.", place: "Glass Atelier", icon: "🔮" },
-  { id: "post-courier", title: "Winter Courier", description: "Wrapped and sealed a virtual gift box.", place: "Winter Post Office", icon: "🎁" },
+  { id: "made:snowman", title: "Snowy Park", description: "Saved a snowman in Snowy Park.", place: "Snowy Park", color: "#5ab0ff", icon: "⛄" },
+  { id: "made:tree", title: "Christmas Square", description: "Decorated a Christmas tree in Christmas Square.", place: "Christmas Square", color: "#2a7d4a", icon: "🎄" },
+  { id: "made:gingerbread", title: "Gingerbread Bakery", description: "Baked & iced a house in Gingerbread Bakery.", place: "Gingerbread Bakery", color: "#b9733f", icon: "🏠" },
+  { id: "made:village", title: "Model Village", description: "Built a mini town at The Model Village.", place: "The Model Village", color: "#a10b0b", icon: "🏘️" },
+  { id: "made:colouring", title: "Art Studio", description: "Coloured a picture in the Art Studio.", place: "Art Studio", color: "#6c4a9e", icon: "🎨" },
+  { id: "made:photo", title: "Photo Booth", description: "Snapped a photo in Santa's Photo Booth.", place: "Santa's Photo Booth", color: "#e9b949", icon: "📸" },
+];
+
+export interface ChallengeDef {
+  id: string;
+  workshop: string;
+  text: string;
+}
+
+export const ALL_CHALLENGES: ChallengeDef[] = [
+  // Snowy Park (3)
+  { id: "dapper", workshop: "Snowy Park", text: "Give your snowman a top hat and a bow tie" },
+  { id: "friends", workshop: "Snowy Park", text: "Give your snowman two little friends" },
+  { id: "name", workshop: "Snowy Park", text: "Give your snowman a name" },
+  // Christmas Square (3)
+  { id: "ten", workshop: "Christmas Square", text: "Hang 10 baubles on your tree" },
+  { id: "glow", workshop: "Christmas Square", text: "Turn the lights off and let the tree glow" },
+  { id: "gifts", workshop: "Christmas Square", text: "Put 3 extra presents under the tree" },
+  // Gingerbread Bakery (3)
+  { id: "sweet", workshop: "Gingerbread Bakery", text: "Stick 12 sweets on your house" },
+  { id: "castle", workshop: "Gingerbread Bakery", text: "Build the candy castle with a candy cane door" },
+  { id: "path", workshop: "Gingerbread Bakery", text: "Lay a chocolate path to the door" },
+  // Model Village (3)
+  { id: "high-street", workshop: "Model Village", text: "Build a high street: bakery, toy shop and café" },
+  { id: "folk", workshop: "Model Village", text: "Welcome 5 villagers" },
+  { id: "lamps", workshop: "Model Village", text: "Light the way with 3 lampposts" },
+  // Art Studio (3)
+  { id: "rainbow", workshop: "Art Studio", text: "Use 6 different colours in one picture" },
+  { id: "bucket", workshop: "Art Studio", text: "Fill 15 shapes with the paint bucket" },
+  { id: "keep", workshop: "Art Studio", text: "Save a finished picture to My Creations" },
+  // Photo Booth (3)
+  { id: "reindeer", workshop: "Photo Booth", text: "Become a reindeer: antlers and a Rudolph nose" },
+  { id: "dressup", workshop: "Photo Booth", text: "Wear 5 things at once" },
+  { id: "three", workshop: "Photo Booth", text: "Take 3 photos" },
 ];
 
 export function listUnlockedStickers(): string[] {
@@ -165,6 +199,25 @@ export function unlockSticker(id: string): boolean {
   if (current.includes(id)) return false;
   writeJson(KEYS.stickers, [...current, id]);
   return true;
+}
+
+export function listCompletedChallenges(): string[] {
+  return readJson<string[]>(KEYS.challenges, []);
+}
+
+export function completeChallenges(ids: string[]): string[] {
+  const current = listCompletedChallenges();
+  const newlyCompleted = ids.filter((id) => !current.includes(id));
+  if (newlyCompleted.length > 0) {
+    writeJson(KEYS.challenges, [...current, ...newlyCompleted]);
+  }
+  return newlyCompleted;
+}
+
+export function incrementPhotoSnapCount(): number {
+  const next = readJson<number>(KEYS.photoSnaps, 0) + 1;
+  writeJson(KEYS.photoSnaps, next);
+  return next;
 }
 
 // Snow Globes
@@ -188,7 +241,6 @@ export function saveGlobe(globe: Omit<SnowGlobeConfig, "createdAt" | "updatedAt"
   if (idx >= 0) all[idx] = record;
   else all.unshift(record);
   writeJson(KEYS.globes, all);
-  unlockSticker("glass-maker");
   return record;
 }
 
@@ -214,7 +266,6 @@ export function saveLocalGift(gift: VirtualGift) {
   if (idx >= 0) all[idx] = gift;
   else all.unshift(gift);
   writeJson(KEYS.gifts, all);
-  if (gift.status === "sent") unlockSticker("post-courier");
 }
 
 export function deleteLocalGift(id: string) {

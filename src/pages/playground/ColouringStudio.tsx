@@ -11,9 +11,18 @@ import {
   WandSparkles,
 } from "lucide-react";
 import { StudioHeader } from "../../components/StudioHeader";
+import { ChallengePanel } from "../../components/ChallengePanel";
 import { frostAudio } from "../../lib/audio";
 import { triggerDownload } from "../../lib/exportCanvas";
-import { getCreation, saveCreation, uid, unlockSticker } from "../../lib/storage";
+import {
+  ALL_CHALLENGES,
+  completeChallenges,
+  getCreation,
+  listCompletedChallenges,
+  saveCreation,
+  uid,
+  unlockSticker,
+} from "../../lib/storage";
 
 const PALETTE = [
   "#be123c", "#e11d48", "#f97316", "#eab308",
@@ -240,14 +249,35 @@ export function ColouringStudio({ id }: { id?: string }) {
   const [color, setColor] = useState("#be123c");
   const [brushSize, setBrushSize] = useState(14);
   const [status, setStatus] = useState<string | null>(null);
+  const [usedColors, setUsedColors] = useState<string[]>([]);
+  const [bucketCount, setBucketCount] = useState(0);
+  const [completedChallenges, setCompletedChallenges] = useState<string[]>(() =>
+    listCompletedChallenges()
+  );
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const undoStack = useRef<ImageData[]>([]);
   const drawing = useRef(false);
 
+  const artChallenges = ALL_CHALLENGES.filter((c) => c.workshop === "Art Studio");
+
   useEffect(() => {
     document.title = "Art Studio · Colouring · FROST";
   }, []);
+
+  const checkArtChallenges = (nextColors: string[], nextBucket: number, savedKeep = false) => {
+    const earned: string[] = [];
+    if (nextColors.length >= 6) earned.push("rainbow");
+    if (nextBucket >= 15) earned.push("bucket");
+    if (savedKeep) earned.push("keep");
+    if (earned.length > 0) {
+      const newly = completeChallenges(earned);
+      setCompletedChallenges(listCompletedChallenges());
+      if (newly.length > 0) {
+        frostAudio.playTone("sparkle");
+      }
+    }
+  };
 
   const pushUndo = useCallback(() => {
     const ctx = canvasRef.current?.getContext("2d");
@@ -285,11 +315,18 @@ export function ColouringStudio({ id }: { id?: string }) {
     const { x, y } = getCoords(e);
     pushUndo();
 
+    const nextColors = usedColors.includes(color) ? usedColors : [...usedColors, color];
+    if (nextColors.length !== usedColors.length) setUsedColors(nextColors);
+
     if (tool === "bucket") {
       floodFill(ctx, x, y, color);
+      const nextBucket = bucketCount + 1;
+      setBucketCount(nextBucket);
+      checkArtChallenges(nextColors, nextBucket);
       frostAudio.playTone("pop");
       return;
     }
+    checkArtChallenges(nextColors, bucketCount);
 
     drawing.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -345,9 +382,10 @@ export function ColouringStudio({ id }: { id?: string }) {
       thumbnail: dataUrl,
     });
     setRecordId(saved.id);
-    const unlocked = unlockSticker("frost-painter");
+    const unlocked = unlockSticker("made:colouring");
+    checkArtChallenges(usedColors, bucketCount, true);
     frostAudio.playTone("sparkle");
-    setStatus(unlocked ? "Saved & unlocked Frost Artist sticker!" : "Saved to My Creations!");
+    setStatus(unlocked ? "Saved & unlocked Art Studio badge!" : "Saved to My Creations!");
     window.setTimeout(() => setStatus(null), 3200);
   };
 
@@ -532,6 +570,8 @@ export function ColouringStudio({ id }: { id?: string }) {
               ))}
             </div>
           </div>
+
+          <ChallengePanel challenges={artChallenges} completedIds={completedChallenges} />
         </section>
       </main>
     </div>

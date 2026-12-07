@@ -1,12 +1,22 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Camera, Check, Download, ImagePlus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { StudioHeader } from "../../components/StudioHeader";
+import { ChallengePanel } from "../../components/ChallengePanel";
 import { frostAudio } from "../../lib/audio";
 import { triggerDownload } from "../../lib/exportCanvas";
-import { saveCreation, uid, unlockSticker } from "../../lib/storage";
+import {
+  ALL_CHALLENGES,
+  completeChallenges,
+  incrementPhotoSnapCount,
+  listCompletedChallenges,
+  saveCreation,
+  uid,
+  unlockSticker,
+} from "../../lib/storage";
 
 interface PlacedProp {
   id: string;
+  key: string;
   emoji: string;
   label: string;
   x: number;
@@ -15,14 +25,18 @@ interface PlacedProp {
 }
 
 const PROPS_CATALOG = [
-  { label: "Santa Hat", emoji: "🎅" },
-  { label: "Reindeer Antlers", emoji: "🦌" },
-  { label: "Red Nose", emoji: "🔴" },
-  { label: "Crown", emoji: "👑" },
-  { label: "Snowflake", emoji: "❄️" },
-  { label: "Holly", emoji: "🎄" },
-  { label: "Sparkles", emoji: "✨" },
-  { label: "Gift", emoji: "🎁" },
+  { key: "santa-hat", label: "Santa hat", emoji: "🎅" },
+  { key: "elf-hat", label: "Elf hat", emoji: "🧝" },
+  { key: "antlers", label: "Antlers", emoji: "🦌" },
+  { key: "rudolph-nose", label: "Rudolph nose", emoji: "🔴" },
+  { key: "glasses", label: "Glasses", emoji: "🕶️" },
+  { key: "beard", label: "Santa beard", emoji: "🧔" },
+  { key: "crown", label: "Crown", emoji: "👑" },
+  { key: "cheek-stars", label: "Cheek stars", emoji: "✨" },
+  { key: "rosy-blush", label: "Rosy cheeks", emoji: "🌸" },
+  { key: "pip-friend", label: "Pip the elf", emoji: "🧝‍♂️" },
+  { key: "snowman-friend", label: "Snowman", emoji: "⛄" },
+  { key: "penguin-friend", label: "Penguin", emoji: "🐧" },
 ];
 
 const FILTERS = [
@@ -39,13 +53,18 @@ export function PhotoBoothStudio() {
   const [filterId, setFilterId] = useState("none");
   const [caption, setCaption] = useState("FROST · Winter 2026");
   const [props, setProps] = useState<PlacedProp[]>([
-    { id: "p1", emoji: "❄️", label: "Snowflake", x: 18, y: 18, scale: 1.3 },
-    { id: "p2", emoji: "✨", label: "Sparkles", x: 82, y: 20, scale: 1.2 },
+    { id: "p1", key: "cheek-stars", emoji: "✨", label: "Cheek stars", x: 18, y: 18, scale: 1.3 },
+    { id: "p2", key: "snowman-friend", emoji: "⛄", label: "Snowman", x: 82, y: 74, scale: 1.5 },
   ]);
   const [selectedId, setSelectedId] = useState<string | null>("p1");
   const [countdown, setCountdown] = useState<number | null>(null);
   const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [completedChallenges, setCompletedChallenges] = useState<string[]>(() =>
+    listCompletedChallenges()
+  );
+
+  const pbChallenges = ALL_CHALLENGES.filter((c) => c.workshop === "Photo Booth");
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -91,17 +110,33 @@ export function PhotoBoothStudio() {
     reader.readAsDataURL(file);
   };
 
-  const addProp = (item: { label: string; emoji: string }) => {
+  const checkBoothChallenges = (nextProps: PlacedProp[], snapsCount = 0) => {
+    const earned: string[] = [];
+    const hasAntlers = nextProps.some((p) => p.key === "antlers");
+    const hasNose = nextProps.some((p) => p.key === "rudolph-nose");
+    if (hasAntlers && hasNose) earned.push("reindeer");
+    if (nextProps.length >= 5) earned.push("dressup");
+    if (snapsCount >= 3) earned.push("three");
+    if (earned.length > 0) {
+      completeChallenges(earned);
+      setCompletedChallenges(listCompletedChallenges());
+    }
+  };
+
+  const addProp = (item: { key: string; label: string; emoji: string }) => {
     const created: PlacedProp = {
       id: uid("prop"),
+      key: item.key,
       emoji: item.emoji,
       label: item.label,
       x: 50,
       y: 35,
       scale: 1.6,
     };
-    setProps((prev) => [...prev, created]);
+    const next = [...props, created];
+    setProps(next);
     setSelectedId(created.id);
+    checkBoothChallenges(next);
     frostAudio.playTone("pop");
   };
 
@@ -140,11 +175,13 @@ export function PhotoBoothStudio() {
         data: { filterId },
         thumbnail: url,
       });
-      const unlocked = unlockSticker("santa-pose");
+      const unlocked = unlockSticker("made:photo");
+      const totalSnaps = incrementPhotoSnapCount();
+      checkBoothChallenges(props, totalSnaps);
       frostAudio.playTone("sparkle");
       setStatus(
         unlocked
-          ? "Snapped & unlocked Reindeer Snapshot sticker!"
+          ? "Snapped & unlocked Photo Booth badge!"
           : "Polaroid saved to My Creations!"
       );
       window.setTimeout(() => setStatus(null), 3500);
@@ -451,6 +488,8 @@ export function PhotoBoothStudio() {
               className="mt-2 w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 py-2.5 text-sm text-snow"
             />
           </div>
+
+          <ChallengePanel challenges={pbChallenges} completedIds={completedChallenges} />
         </section>
       </main>
     </div>
