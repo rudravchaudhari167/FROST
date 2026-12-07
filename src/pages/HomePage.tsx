@@ -22,32 +22,6 @@ import { frostAudio } from "../lib/audio";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-const MARQUEE_PHRASES = [
-  "sculpt a winter snowman",
-  "shake the crystal globe",
-  "ice a gingerbread chalet",
-  "paint the frost studio",
-  "wrap a heartfelt link",
-  "light up the midnight pines",
-];
-
-function MarqueeTrack() {
-  return (
-    <div className="flex shrink-0 items-center">
-      {MARQUEE_PHRASES.map((phrase) => (
-        <span key={phrase} className="flex items-center">
-          <span className="font-display whitespace-nowrap px-7 text-xl italic text-snow sm:text-2xl">
-            {phrase}
-          </span>
-          <span className="text-lg text-brass" aria-hidden="true">
-            ❄
-          </span>
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function SnowmanCardArt({ active }: { active: boolean }) {
   const [waving, setWaving] = useState(false);
   const isLit = active || waving;
@@ -674,16 +648,6 @@ export function HomePage() {
             </div>
           </div>
         </section>
-
-        {/* TILTED MARQUEE */}
-        <div className={`relative z-20 bg-snow ${motionPaused ? "marquee-paused" : ""}`} aria-hidden="true">
-          <div className="-mb-6 -rotate-[1.1deg] overflow-hidden border-y border-brass/50 bg-cranberry py-3.5 shadow-lg">
-            <div className="flex w-max animate-frost-marquee">
-              <MarqueeTrack />
-              <MarqueeTrack />
-            </div>
-          </div>
-        </div>
 
         {/* THREE FROZEN DOORS */}
         <section

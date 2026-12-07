@@ -88,8 +88,8 @@ export function FrostHeader({ onEnter, motionPaused, onToggleMotion }: FrostHead
           <button
             type="button"
             onClick={onToggleMotion}
-            aria-label={motionPaused ? "Play snow and marquee motion" : "Pause snow and marquee motion"}
-            title={motionPaused ? "Play snow & marquee" : "Pause snow & marquee"}
+            aria-label={motionPaused ? "Play falling snow" : "Pause falling snow"}
+            title={motionPaused ? "Play falling snow" : "Pause falling snow"}
             className="grid h-10 w-10 place-items-center rounded-full border border-aurora/25 bg-midnight/60 text-frost/85 transition-colors hover:border-brass hover:text-brass"
           >
             {motionPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
