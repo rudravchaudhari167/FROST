@@ -585,22 +585,22 @@ export function HomePage() {
 
             <SnowCanvas density={0.65} color="224, 242, 254" paused={motionPaused} />
 
-            {/* Giant Hero Typography */}
-            <div className="relative z-0 px-4 pt-24 text-center sm:pt-28">
+            {/* Giant Hero Typography — always clearly visible above the globe */}
+            <div className="relative z-20 px-4 pt-20 text-center sm:pt-24">
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={ready ? { opacity: 1, y: 0 } : undefined}
                 transition={{ duration: 0.9, ease: EASE, delay: 0.25 }}
-                className="font-display text-xl italic text-aurora sm:text-3xl"
+                className="font-display text-lg italic text-aurora sm:text-2xl"
               >
                 Welcome to your winter sanctuary
               </motion.p>
 
-              <h1 className="font-display mt-1 flex justify-center overflow-hidden text-[24vw] font-semibold leading-[0.9] tracking-[0.06em] text-snow sm:text-[20vw] xl:text-[17vw]">
+              <h1 className="font-display mt-1 flex justify-center overflow-hidden text-[17vw] font-semibold leading-[0.9] tracking-[0.08em] text-snow sm:text-[12vw] md:text-[7.25rem] lg:text-[8.75rem]">
                 {"FROST".split("").map((ch, idx) => (
                   <motion.span
                     key={idx}
-                    className={`inline-block ${ch === "O" ? "text-brass" : ""}`}
+                    className={`inline-block drop-shadow-[0_10px_28px_rgba(4,10,20,0.65)] ${ch === "O" ? "text-brass" : ""}`}
                     initial={{ y: "105%" }}
                     animate={ready ? { y: 0 } : undefined}
                     transition={{ duration: 1.05, ease: EASE, delay: 0.38 + idx * 0.06 }}
@@ -611,65 +611,67 @@ export function HomePage() {
               </h1>
             </div>
 
-            {/* Interactive 3D Snow Globe Centerpiece */}
-            <div className="relative z-10 mx-auto -mt-[12vw] aspect-square w-[94vw] max-w-[520px] sm:-mt-[10vw] md:absolute md:bottom-[5%] md:left-1/2 md:mt-0 md:w-[min(44vw,580px)] md:max-w-none md:-translate-x-1/2">
+            {/* Interactive 3D Snow Globe + Flanking Controls (Zero overlap with FROST) */}
+            <div className="relative z-10 mx-auto mt-2 grid w-full max-w-[1320px] flex-1 items-center gap-6 px-6 pb-8 md:grid-cols-[1fr_auto_1fr] md:gap-8 md:px-12 lg:px-16">
+              {/* Left Editorial Intro & Primary CTA */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.92 }}
-                animate={ready ? { opacity: 1, scale: 1 } : undefined}
-                transition={{ duration: 1.2, ease: EASE, delay: 0.6 }}
-                className="h-full w-full"
+                initial={{ opacity: 0, y: 16 }}
+                animate={ready ? { opacity: 1, y: 0 } : undefined}
+                transition={{ duration: 0.9, ease: EASE, delay: 0.95 }}
+                className="order-2 mx-auto max-w-sm text-center md:order-1 md:mx-0 md:max-w-[18.5rem] md:text-left"
               >
-                <SnowGlobe3D className="h-full w-full" />
+                <p className="font-display text-[1.2rem] leading-snug text-frost/90 sm:text-[1.3rem]">
+                  A glowing digital Christmas playground to sculpt snowmen, craft 3D snow globes, and wrap heartfelt virtual gifts.
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
+                  <FrostButton variant="brass" onClick={enterVillage} icon={ArrowRight}>
+                    Enter FROST
+                  </FrostButton>
+                </div>
               </motion.div>
-            </div>
 
-            {/* Interaction hint */}
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={ready ? { opacity: 1 } : undefined}
-              transition={{ duration: 1, delay: 1.2 }}
-              className="relative z-20 mt-2 flex items-center justify-center gap-2 text-center font-display text-base italic text-frost/75 md:absolute md:bottom-4 md:left-1/2 md:mt-0 md:-translate-x-1/2"
-            >
-              <MoveHorizontal className="h-4 w-4 text-brass" aria-hidden="true" />
-              drag to turn the globe · tap to shake the snow
-            </motion.p>
+              {/* Center 3D Snow Globe */}
+              <div className="order-1 flex flex-col items-center md:order-2">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.92 }}
+                  animate={ready ? { opacity: 1, scale: 1 } : undefined}
+                  transition={{ duration: 1.2, ease: EASE, delay: 0.6 }}
+                  className="aspect-square h-[clamp(270px,46vh,460px)] w-[clamp(270px,46vh,460px)] max-w-[84vw]"
+                >
+                  <SnowGlobe3D className="h-full w-full" />
+                </motion.div>
 
-            {/* Left Editorial Intro & Primary CTA */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={ready ? { opacity: 1, y: 0 } : undefined}
-              transition={{ duration: 0.9, ease: EASE, delay: 0.95 }}
-              className="relative z-20 mx-auto mt-6 max-w-sm px-6 pb-10 text-center md:absolute md:bottom-12 md:left-12 md:mx-0 md:mt-0 md:max-w-[18.5rem] md:p-0 md:text-left lg:left-16"
-            >
-              <p className="font-display text-[1.25rem] leading-snug text-frost/90">
-                A glowing digital Christmas playground to sculpt snowmen, craft 3D snow globes, and wrap heartfelt virtual gifts.
-              </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
-                <FrostButton variant="brass" onClick={enterVillage} icon={ArrowRight}>
-                  Enter FROST
-                </FrostButton>
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={ready ? { opacity: 1 } : undefined}
+                  transition={{ duration: 1, delay: 1.2 }}
+                  className="mt-1 flex items-center justify-center gap-2 text-center font-display text-base italic text-frost/75"
+                >
+                  <MoveHorizontal className="h-4 w-4 text-brass" aria-hidden="true" />
+                  drag to turn the globe · tap to shake the snow
+                </motion.p>
               </div>
-            </motion.div>
 
-            {/* Right Explore Trigger */}
-            <motion.button
-              type="button"
-              onClick={scrollToExperiences}
-              initial={{ opacity: 0, y: 16 }}
-              animate={ready ? { opacity: 1, y: 0 } : undefined}
-              transition={{ duration: 0.9, ease: EASE, delay: 1.05 }}
-              className="group relative z-20 mx-auto mb-12 flex cursor-pointer items-center gap-5 md:absolute md:bottom-[22%] md:right-12 md:mb-0 lg:right-16"
-            >
-              <span className="relative grid h-14 w-14 place-items-center rounded-full border border-aurora/40 bg-midnight/80 text-brass transition-transform duration-500 group-hover:scale-110">
-                <ArrowDown className="h-4 w-4 transition-transform duration-500 group-hover:translate-y-0.5" />
-                <span className="absolute -inset-2.5 rounded-full border border-aurora/25 transition-all duration-500 group-hover:-inset-3.5" />
-              </span>
-              <span className="caps text-left text-[0.65rem] leading-[1.8] text-snow">
-                Explore the
-                <br />
-                experiences
-              </span>
-            </motion.button>
+              {/* Right Explore Trigger */}
+              <motion.button
+                type="button"
+                onClick={scrollToExperiences}
+                initial={{ opacity: 0, y: 16 }}
+                animate={ready ? { opacity: 1, y: 0 } : undefined}
+                transition={{ duration: 0.9, ease: EASE, delay: 1.05 }}
+                className="group order-3 mx-auto flex cursor-pointer items-center gap-5 md:ml-auto md:mr-0"
+              >
+                <span className="relative grid h-14 w-14 place-items-center rounded-full border border-aurora/40 bg-midnight/80 text-brass transition-transform duration-500 group-hover:scale-110">
+                  <ArrowDown className="h-4 w-4 transition-transform duration-500 group-hover:translate-y-0.5" />
+                  <span className="absolute -inset-2.5 rounded-full border border-aurora/25 transition-all duration-500 group-hover:-inset-3.5" />
+                </span>
+                <span className="caps text-left text-[0.65rem] leading-[1.8] text-snow">
+                  Explore the
+                  <br />
+                  experiences
+                </span>
+              </motion.button>
+            </div>
           </div>
         </section>
 

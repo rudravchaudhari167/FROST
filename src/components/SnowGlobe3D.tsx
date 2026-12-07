@@ -535,11 +535,26 @@ function ThreeSnowGlobe({
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
 
+    const flakeCanvas = document.createElement("canvas");
+    flakeCanvas.width = 32;
+    flakeCanvas.height = 32;
+    const fctx = flakeCanvas.getContext("2d");
+    if (fctx) {
+      const grad = fctx.createRadialGradient(16, 16, 1, 16, 16, 15);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.55, "rgba(255,255,255,0.85)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      fctx.fillStyle = grad;
+      fctx.fillRect(0, 0, 32, 32);
+    }
+    const flakeTex = new THREE.CanvasTexture(flakeCanvas);
+
     const particleMat = new THREE.PointsMaterial({
       color: PARTICLE_COLORS[config.particle],
-      size: config.particle === "glitter" ? 0.032 : 0.038,
+      map: flakeTex,
+      size: config.particle === "glitter" ? 0.048 : 0.056,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.95,
       depthWrite: false,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
@@ -626,6 +641,7 @@ function ThreeSnowGlobe({
       renderer.dispose();
       particleGeo.dispose();
       particleMat.dispose();
+      flakeTex.dispose();
       glassMat.dispose();
     };
   }, [config]);
