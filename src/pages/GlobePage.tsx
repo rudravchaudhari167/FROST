@@ -262,11 +262,11 @@ function GlobeBuilder({ initial }: { initial: SnowGlobeConfig }) {
         }
       />
 
-      <main className="mx-auto grid max-w-[1400px] gap-6 px-4 py-6 lg:grid-cols-[1.15fr_0.85fr] lg:px-8">
+      <main className="mx-auto grid max-w-[1400px] gap-6 px-4 py-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:px-8">
         {/* 3D Preview Stage */}
         <section
           aria-label="3D Snow Globe Preview"
-          className="frost-glass frost-grain relative flex min-h-[460px] flex-col items-center justify-between overflow-hidden rounded-3xl p-5 sm:min-h-[580px]"
+          className="frost-glass frost-grain relative flex min-h-[460px] flex-col items-center justify-between overflow-hidden rounded-3xl p-5 sm:min-h-[580px] lg:sticky lg:top-20"
         >
           <SnowCanvas density={0.3} />
 

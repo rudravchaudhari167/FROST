@@ -246,9 +246,9 @@ export function PhotoBoothStudio() {
     <div className="min-h-[100dvh] bg-glacier text-snow">
       <StudioHeader back="/playground" backLabel="Frost Village" title="Santa's Photo Booth" />
 
-      <main className="mx-auto grid max-w-[1320px] gap-6 px-4 py-6 lg:grid-cols-[1.15fr_0.85fr] lg:px-8">
+      <main className="mx-auto grid max-w-[1320px] gap-6 px-4 py-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:px-8">
         {/* Polaroid Stage */}
-        <section className="frost-glass flex flex-col items-center rounded-3xl p-5 sm:p-6">
+        <section className="frost-glass flex flex-col items-center rounded-3xl p-5 sm:p-6 lg:sticky lg:top-20">
           {cameraError && (
             <p role="alert" className="mb-3 rounded-xl border border-cranberry/50 bg-cranberry/20 px-4 py-2 text-xs text-snow">
               {cameraError}

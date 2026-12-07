@@ -295,9 +295,9 @@ function StudioShell({
         }
       />
 
-      <main className="mx-auto grid max-w-[1380px] gap-6 px-4 py-6 lg:grid-cols-[1.2fr_0.8fr] lg:px-8">
+      <main className="mx-auto grid max-w-[1380px] gap-6 px-4 py-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-start lg:px-8">
         {/* Preview Stage */}
-        <section className="frost-glass relative flex flex-col justify-between overflow-hidden rounded-3xl p-4 sm:p-6">
+        <section className="frost-glass relative flex flex-col justify-between overflow-hidden rounded-3xl p-4 sm:p-6 lg:sticky lg:top-20">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <input
               type="text"

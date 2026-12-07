@@ -484,9 +484,9 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
         }
       />
 
-      <main className="mx-auto grid max-w-[1340px] gap-6 px-4 py-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
+      <main className="mx-auto grid max-w-[1340px] gap-6 px-4 py-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-8">
         {/* Live Box Preview */}
-        <section className="frost-glass flex flex-col items-center justify-center rounded-3xl p-6 text-center">
+        <section className="frost-glass flex min-h-[420px] flex-col items-center justify-center rounded-3xl p-6 text-center lg:sticky lg:top-20">
           <p className="caps text-[0.6rem] text-brass">Live Parcel Preview</p>
           <h2 className="font-display mt-2 text-3xl text-snow">
             For {gift.recipient.trim() || "Someone Special"}

@@ -423,8 +423,8 @@ export function ColouringStudio({ id }: { id?: string }) {
         }
       />
 
-      <main className="mx-auto grid max-w-[1380px] gap-6 px-4 py-6 lg:grid-cols-[1.25fr_0.75fr] lg:px-8">
-        <section className="frost-glass rounded-3xl p-4 sm:p-6">
+      <main className="mx-auto grid max-w-[1380px] gap-6 px-4 py-6 lg:grid-cols-[1.25fr_0.75fr] lg:items-start lg:px-8">
+        <section className="frost-glass rounded-3xl p-4 sm:p-6 lg:sticky lg:top-20">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <input
               type="text"
