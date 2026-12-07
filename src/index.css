@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+@theme {
+  --color-glacier: #060e1a;
+  --color-midnight: #0b182b;
+  --color-fjord: #11243d;
+  --color-aurora: #38bdf8;
+  --color-borealis: #2dd4bf;
+  --color-frost: #e8f4fc;
+  --color-snow: #f8fbff;
+  --color-parchment: #f4efe6;
+  --color-brass: #e8b86d;
+  --color-hearth: #f59e0b;
+  --color-cranberry: #be123c;
+  --color-crimson: #9f1239;
+  --color-pine: #0f3d2e;
+  --color-spruce: #154e3a;
+  --color-ink: #0f172a;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Great Vibes", cursive;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --frost-bg: #060e1a;
+    --frost-surface: #0b182b;
+    --frost-card: rgba(17, 36, 61, 0.65);
+    --frost-border: rgba(186, 230, 253, 0.18);
+    --frost-text: #f8fbff;
+    --frost-muted: #94a3b8;
+    --frost-gold: #e8b86d;
+    --frost-cranberry: #be123c;
+    --frost-pine: #0f3d2e;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  html,
+  body {
+    background-color: var(--frost-bg);
+    color: var(--frost-text);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :where(a:any-link, button, input, select, textarea, [tabindex="0"]):focus-visible {
+    outline: 2px solid #e8b86d;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 300;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: #f8fbff;
+  color: #060e1a;
+  font-weight: 600;
+  font-size: 0.875rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.caps {
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  font-weight: 600;
+}
+
+.frost-grain {
+  position: relative;
+}
+
+.frost-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+.frost-glass {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(186, 230, 253, 0.03));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(186, 230, 253, 0.2);
+}
+
+.frost-stripes-pine {
+  background-color: #0b2c22;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.035) 0,
+    rgba(255, 255, 255, 0.035) 14px,
+    transparent 14px,
+    transparent 28px
+  );
+}
+
+.frost-stripes-cranberry {
+  background-color: #7f0d2b;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.045) 0,
+    rgba(255, 255, 255, 0.045) 14px,
+    transparent 14px,
+    transparent 28px
+  );
+}
+
+.frost-stripes-midnight {
+  background-color: #081526;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(125, 211, 252, 0.045) 0,
+    rgba(125, 211, 252, 0.045) 14px,
+    transparent 14px,
+    transparent 28px
+  );
+}
+
+@keyframes frost-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes frost-flicker {
+  0%, 100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+
+@keyframes frost-smoke {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(14px, -36px, 0) scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes frost-twinkle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes frost-aurora {
+  0%, 100% {
+    transform: translate3d(-4%, 0, 0) scale(1);
+    opacity: 0.48;
+  }
+  50% {
+    transform: translate3d(4%, -2%, 0) scale(1.06);
+    opacity: 0.72;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-frost-marquee {
+    animation: frost-marquee 32s linear infinite;
+  }
+  .animate-frost-flicker {
+    animation: frost-flicker 3.2s ease-in-out infinite;
+  }
+  .animate-frost-smoke {
+    animation: frost-smoke 4.2s ease-out infinite;
+  }
+  .animate-frost-twinkle {
+    animation: frost-twinkle 2.8s ease-in-out infinite;
+  }
+  .animate-frost-aurora {
+    animation: frost-aurora 14s ease-in-out infinite;
+  }
+}
+
+.marquee-paused .animate-frost-marquee {
+  animation-play-state: paused !important;
+}
