@@ -376,11 +376,10 @@ export async function encodeCompressedPayload<T>(data: T): Promise<string> {
   const rawBytes = new TextEncoder().encode(json);
   try {
     if (typeof CompressionStream !== "undefined") {
-      const cs = new CompressionStream("deflate-raw");
-      const writer = cs.writable.getWriter();
-      await writer.write(rawBytes);
-      await writer.close();
-      const buf = await new Response(cs.readable).arrayBuffer();
+      const stream = new Blob([rawBytes as unknown as BlobPart])
+        .stream()
+        .pipeThrough(new CompressionStream("deflate-raw"));
+      const buf = await new Response(stream).arrayBuffer();
       const compressed = `z.${bytesToBase64Url(new Uint8Array(buf))}`;
       const plain = bytesToBase64Url(rawBytes);
       return compressed.length < plain.length ? compressed : plain;
@@ -398,11 +397,10 @@ export async function decodeCompressedPayload<T>(encoded: string): Promise<T | n
     }
     if (typeof DecompressionStream === "undefined") return null;
     const bytes = base64UrlToBytes(encoded.slice(2));
-    const ds = new DecompressionStream("deflate-raw");
-    const writer = ds.writable.getWriter();
-    await writer.write(bytes as unknown as BufferSource);
-    await writer.close();
-    const text = await new Response(ds.readable).text();
+    const stream = new Blob([bytes as unknown as BlobPart])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"));
+    const text = await new Response(stream).text();
     return JSON.parse(text) as T;
   } catch {
     return null;
