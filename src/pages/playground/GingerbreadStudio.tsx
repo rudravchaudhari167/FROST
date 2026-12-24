@@ -508,18 +508,43 @@ function GingerbreadHouseSvg({
         )}
       </g>
 
-      {/* Canvas Snowfall */}
+      {/* Animated Canvas Snowfall */}
       {opts.snowfall !== "none" &&
-        Array.from({ length: opts.snowfall === "snowy" ? 45 : 18 }, (_, i) => (
-          <circle
-            key={i}
-            cx={(i * 97 + 30) % 580}
-            cy={(i * 73 + 20) % 500}
-            r={i % 3 === 0 ? 3 : 2}
-            fill="#ffffff"
-            opacity="0.85"
-          />
-        ))}
+        Array.from({ length: opts.snowfall === "snowy" ? 65 : 22 }, (_, i) => {
+          const baseX = (i * 97 + 23) % 580 + 10;
+          const baseY = (i * 73 + 20) % 580;
+          const dur =
+            (opts.snowfall === "snowy" ? 3.6 : 5.8) + ((i * 13) % 5) * 0.85;
+          const offset = ((i * 19) % 10) * 0.7;
+          const sway = (i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 5);
+          const r = i % 4 === 0 ? 3.2 : i % 2 === 0 ? 2.3 : 1.6;
+          return (
+            <circle
+              key={i}
+              cx={baseX}
+              cy={baseY}
+              r={r}
+              fill="#ffffff"
+              opacity={0.55 + (i % 4) * 0.12}
+            >
+              <animate
+                attributeName="cy"
+                from="-12"
+                to="612"
+                dur={`${dur.toFixed(2)}s`}
+                begin={`-${offset.toFixed(2)}s`}
+                repeatCount="indefinite"
+              />
+              <animate
+                attributeName="cx"
+                values={`${baseX};${baseX + sway};${baseX};${baseX - sway};${baseX}`}
+                dur={`${(dur * 0.9).toFixed(2)}s`}
+                begin={`-${offset.toFixed(2)}s`}
+                repeatCount="indefinite"
+              />
+            </circle>
+          );
+        })}
 
       {/* Placed Sweets Stickers */}
       {sweets.map((s) => {
@@ -836,7 +861,12 @@ export function GingerbreadStudio({ id }: { id?: string }) {
           {/* Left Canvas Preview */}
           <section className="flex flex-col items-center lg:sticky lg:top-20">
             <div className="relative w-full max-w-[540px] overflow-hidden rounded-xl border-[6px] border-[#e6f0f9] bg-glacier shadow-2xl">
-              <SnowCanvas density={0.2} className="z-10" />
+              {current.opts.snowfall !== "none" && (
+                <SnowCanvas
+                  density={current.opts.snowfall === "snowy" ? 1.35 : 0.4}
+                  className="z-30"
+                />
+              )}
               <div className="relative z-20">
                 <GingerbreadHouseSvg
                   opts={current.opts}
@@ -1319,8 +1349,16 @@ export function GingerbreadStudio({ id }: { id?: string }) {
             <p className="font-display mb-4 text-center text-4xl text-snow">
               {title || "Sugarplum Cottage"}
             </p>
-            <div className="w-full max-w-xl overflow-hidden rounded-2xl border-[8px] border-[#e6f0f9] shadow-2xl">
-              <GingerbreadHouseSvg opts={current.opts} sweets={current.sweets} />
+            <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border-[8px] border-[#e6f0f9] shadow-2xl">
+              {current.opts.snowfall !== "none" && (
+                <SnowCanvas
+                  density={current.opts.snowfall === "snowy" ? 1.35 : 0.4}
+                  className="z-30"
+                />
+              )}
+              <div className="relative z-20">
+                <GingerbreadHouseSvg opts={current.opts} sweets={current.sweets} />
+              </div>
             </div>
             <button
               type="button"
