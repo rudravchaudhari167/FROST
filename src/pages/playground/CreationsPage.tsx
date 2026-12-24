@@ -48,16 +48,16 @@ export function CreationsPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#3a1d14] text-snow">
+    <div className="min-h-[100dvh] bg-[#060e1a] text-snow">
       <StudioHeader back="/playground" backLabel="The village" title="My Creations" />
 
-      <main className="frost-stripes-cranberry frost-grain relative overflow-hidden pb-24">
+      <main className="frost-stripes-fjord frost-grain relative overflow-hidden pb-24">
         <div className="mx-auto max-w-5xl px-4 pt-10 text-center">
-          <p className="caps text-[0.62rem] text-[#d8c3a8]">The Cosy Cottage</p>
+          <p className="caps text-[0.62rem] text-aurora">The Cosy Cottage</p>
           <h2 className="font-display mt-3 text-4xl sm:text-6xl">
-            On the <em className="font-script text-[1.25em] font-normal">mantelpiece</em>
+            On the <em className="font-script text-[1.25em] font-normal text-brass">mantelpiece</em>
           </h2>
-          <p className="mx-auto mt-3 max-w-md italic text-snow/80">
+          <p className="mx-auto mt-3 max-w-md italic text-frost/80">
             Everything you&apos;ve saved in the playground. It lives in this browser, just for you.
           </p>
 
@@ -67,7 +67,7 @@ export function CreationsPage() {
               onClick={() => setFilter("all")}
               aria-pressed={filter === "all"}
               className={`caps rounded-full px-4 py-2 text-[0.55rem] ${
-                filter === "all" ? "bg-snow text-[#7d0a00]" : "bg-black/30 text-snow/85 hover:bg-black/45"
+                filter === "all" ? "bg-brass text-glacier" : "border border-aurora/25 bg-midnight/70 text-frost/85 hover:border-brass"
               }`}
             >
               Everything
@@ -79,7 +79,7 @@ export function CreationsPage() {
                 onClick={() => setFilter(k)}
                 aria-pressed={filter === k}
                 className={`caps rounded-full px-4 py-2 text-[0.55rem] ${
-                  filter === k ? "bg-snow text-[#7d0a00]" : "bg-black/30 text-snow/85 hover:bg-black/45"
+                  filter === k ? "bg-brass text-glacier" : "border border-aurora/25 bg-midnight/70 text-frost/85 hover:border-brass"
                 }`}
               >
                 {KIND_LABELS[k].label}
@@ -89,20 +89,20 @@ export function CreationsPage() {
           </div>
         </div>
 
-        {/* Wooden Mantelpiece Shelves */}
+        {/* Frosted Driftwood Mantelpiece Shelves */}
         <div className="mx-auto mt-10 max-w-5xl px-3">
           {filtered.length === 0 ? (
             <div className="py-10 text-center">
-              <div className="mx-auto h-4 max-w-xl rounded-sm bg-[#8a5a32] shadow-[0_10px_14px_-6px_rgba(0,0,0,0.6)]" />
+              <div className="mx-auto h-4 max-w-xl rounded-sm bg-[#334155] shadow-[0_10px_14px_-6px_rgba(0,0,0,0.6)]" />
               <p className="font-display mt-8 text-2xl">
                 The shelves are waiting for your first creation.
               </p>
-              <p className="mt-2 italic text-snow/75">
+              <p className="mt-2 italic text-frost/75">
                 Build a snowman, decorate a tree or snap a photo, then press Save.
               </p>
               <FrostButton
-                variant="ice"
-                className="mt-6 text-[#7d0a00]"
+                variant="brass"
+                className="mt-6"
                 onClick={() => navigate("/playground", { curtain: true, label: "back to the village" })}
               >
                 Back to the village
@@ -119,7 +119,7 @@ export function CreationsPage() {
                         key={item.id}
                         className="group relative flex w-[11.5rem] shrink-0 flex-col items-center sm:w-[13rem]"
                       >
-                        <div className="w-full rotate-[-1.5deg] rounded-[3px] border-[7px] border-[#8a5a32] bg-snow p-1.5 shadow-[0_14px_20px_-10px_rgba(0,0,0,0.6)] transition-transform group-even:rotate-[1.5deg] group-hover:-translate-y-1">
+                        <div className="w-full rotate-[-1.5deg] rounded-[3px] border-[7px] border-[#334155] bg-snow p-1.5 shadow-[0_14px_20px_-10px_rgba(0,0,0,0.6)] transition-transform group-even:rotate-[1.5deg] group-hover:-translate-y-1">
                           {item.thumbnail ? (
                             <img
                               src={item.thumbnail}
@@ -135,7 +135,7 @@ export function CreationsPage() {
                         <p className="font-display mt-2 max-w-full truncate text-center text-[1.05rem] text-snow">
                           {item.title}
                         </p>
-                        <p className="caps text-[0.5rem] text-[#d8c3a8]">
+                        <p className="caps text-[0.5rem] text-aurora">
                           {meta.one} ·{" "}
                           {new Date(item.updatedAt).toLocaleDateString(undefined, {
                             day: "numeric",
@@ -149,7 +149,7 @@ export function CreationsPage() {
                               navigate(`${meta.route}/${item.id}`, { curtain: true, label: "back to work" })
                             }
                             aria-label={`Edit ${item.title}`}
-                            className="grid h-9 w-9 place-items-center rounded-full bg-snow text-[#7d0a00] shadow hover:bg-[#f6d27a]"
+                            className="grid h-9 w-9 place-items-center rounded-full bg-snow text-[#0a1d36] shadow hover:bg-brass"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
@@ -163,7 +163,7 @@ export function CreationsPage() {
                                 )
                               }
                               aria-label={`Download ${item.title}`}
-                              className="grid h-9 w-9 place-items-center rounded-full bg-snow text-[#7d0a00] shadow hover:bg-[#f6d27a]"
+                              className="grid h-9 w-9 place-items-center rounded-full bg-snow text-[#0a1d36] shadow hover:bg-brass"
                             >
                               <Download className="h-4 w-4" />
                             </button>
@@ -177,7 +177,7 @@ export function CreationsPage() {
                               }
                             }}
                             aria-label={`Delete ${item.title}`}
-                            className="grid h-9 w-9 place-items-center rounded-full bg-black/45 text-snow shadow hover:bg-[#7d0a00]"
+                            className="grid h-9 w-9 place-items-center rounded-full bg-black/45 text-snow shadow hover:bg-cranberry"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -186,22 +186,22 @@ export function CreationsPage() {
                     );
                   })}
                 </div>
-                <div className="relative mx-auto mt-3 h-4 max-w-4xl rounded-sm bg-[#8a5a32] shadow-[0_12px_16px_-6px_rgba(0,0,0,0.6)]">
-                  <div className="absolute inset-x-0 top-0 h-1 rounded-sm bg-[#a8784a]" />
+                <div className="relative mx-auto mt-3 h-4 max-w-4xl rounded-sm bg-[#334155] shadow-[0_12px_16px_-6px_rgba(0,0,0,0.6)]">
+                  <div className="absolute inset-x-0 top-0 h-1 rounded-sm bg-[#64748b]" />
                 </div>
               </div>
             ))
           )}
         </div>
 
-        {/* Parchment Sticker Book: 6 Workshop Badges + 18 Challenge Stars */}
+        {/* Frosted Ice Sticker Book: 6 Workshop Badges + 18 Challenge Stars */}
         <section aria-label="My Sticker Book" className="mx-auto mt-6 max-w-4xl px-4">
-          <div className="frost-grain rounded-[10px] bg-[#f3ebe0] p-6 text-[#1d1411] shadow-2xl sm:p-8">
-            <p className="caps text-center text-[0.6rem] text-[#7d0a00]">My sticker book</p>
-            <h3 className="font-display mt-2 text-center text-3xl text-[#7d0a00] sm:text-4xl">
+          <div className="frost-grain rounded-[10px] bg-[#e6f0f9] p-6 text-[#0a1d36] shadow-2xl sm:p-8">
+            <p className="caps text-center text-[0.6rem] text-[#0369a1]">My sticker book</p>
+            <h3 className="font-display mt-2 text-center text-3xl text-[#0a1d36] sm:text-4xl">
               Badges &amp; challenge stars
             </h3>
-            <p className="mx-auto mt-2 max-w-md text-center text-sm italic text-[#1d1411]/65">
+            <p className="mx-auto mt-2 max-w-md text-center text-sm italic text-[#0a1d36]/65">
               A badge for the first thing you save in each place, and a star for every challenge. Nothing is ever locked: these are just for fun.
             </p>
 
@@ -266,7 +266,7 @@ export function CreationsPage() {
               <button
                 type="button"
                 onClick={() => setShowAllChallenges((v) => !v)}
-                className="caps inline-flex items-center gap-1.5 text-[0.58rem] text-[#7d0a00] underline underline-offset-4"
+                className="caps inline-flex items-center gap-1.5 text-[0.58rem] text-[#0369a1] underline underline-offset-4"
               >
                 {showAllChallenges ? (
                   <>
@@ -281,7 +281,7 @@ export function CreationsPage() {
             </div>
 
             {showAllChallenges && (
-              <div className="mt-5 grid gap-2 border-t border-[#7d0a00]/15 pt-5 text-left sm:grid-cols-2">
+              <div className="mt-5 grid gap-2 border-t border-[#0c4a6e]/15 pt-5 text-left sm:grid-cols-2">
                 {ALL_CHALLENGES.map((ch) => {
                   const done = completedChallenges.includes(ch.id);
                   return (
@@ -289,19 +289,19 @@ export function CreationsPage() {
                       key={ch.id}
                       className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs ${
                         done
-                          ? "border-[#2a7d4a]/40 bg-[#2a7d4a]/10 text-[#1d1411]"
-                          : "border-[#7d0a00]/15 bg-white/50 text-[#1d1411]/75"
+                          ? "border-[#0d9488]/40 bg-[#0d9488]/10 text-[#0a1d36]"
+                          : "border-[#0c4a6e]/15 bg-white/60 text-[#0a1d36]/80"
                       }`}
                     >
                       <span
                         className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border ${
-                          done ? "border-[#2a7d4a] bg-[#2a7d4a] text-white" : "border-[#1d1411]/30"
+                          done ? "border-[#0d9488] bg-[#0d9488] text-white" : "border-[#0a1d36]/30"
                         }`}
                       >
                         {done && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
                       </span>
                       <div>
-                        <span className="caps block text-[0.48rem] text-[#7d0a00]">{ch.workshop}</span>
+                        <span className="caps block text-[0.48rem] text-[#0369a1]">{ch.workshop}</span>
                         <span className={done ? "line-through opacity-75" : ""}>{ch.text}</span>
                       </div>
                     </div>

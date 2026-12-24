@@ -117,23 +117,45 @@
     border: 1px solid rgba(186, 230, 253, 0.2);
   }
 
-  .frost-stripes-pine {
-    background-color: #103818;
+  .frost-stripes-fjord {
+    background-color: #071b2e;
     background-image: repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.032) 0,
-      rgba(255, 255, 255, 0.032) 32px,
+      rgba(125, 211, 252, 0.045) 0,
+      rgba(125, 211, 252, 0.045) 32px,
+      transparent 32px,
+      transparent 64px
+    );
+  }
+
+  .frost-stripes-aurora {
+    background-color: #09303d;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(45, 212, 191, 0.055) 0,
+      rgba(45, 212, 191, 0.055) 32px,
+      transparent 32px,
+      transparent 64px
+    );
+  }
+
+  .frost-stripes-pine {
+    background-color: #09303d;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(45, 212, 191, 0.055) 0,
+      rgba(45, 212, 191, 0.055) 32px,
       transparent 32px,
       transparent 64px
     );
   }
 
   .frost-stripes-cranberry {
-    background-color: #931015;
+    background-color: #131d3b;
     background-image: repeating-linear-gradient(
       90deg,
-      rgba(0, 0, 0, 0.045) 0,
-      rgba(0, 0, 0, 0.045) 32px,
+      rgba(125, 211, 252, 0.045) 0,
+      rgba(125, 211, 252, 0.045) 32px,
       transparent 32px,
       transparent 64px
     );
@@ -144,13 +166,13 @@
   }
 
   .frost-stripes-midnight {
-    background-color: #081526;
+    background-color: #061324;
     background-image: repeating-linear-gradient(
-      -45deg,
-      rgba(125, 211, 252, 0.045) 0,
-      rgba(125, 211, 252, 0.045) 14px,
-      transparent 14px,
-      transparent 28px
+      90deg,
+      rgba(125, 211, 252, 0.04) 0,
+      rgba(125, 211, 252, 0.04) 32px,
+      transparent 32px,
+      transparent 64px
     );
   }
 }

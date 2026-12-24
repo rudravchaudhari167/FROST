@@ -10,7 +10,7 @@ export function ChallengePanel({
 }) {
   if (challenges.length === 0) return null;
   return (
-    <div className="rounded-xl border border-[#d8c3a8]/30 bg-[#103818]/90 p-4 text-snow shadow-lg">
+    <div className="rounded-xl border border-aurora/30 bg-[#091c33]/90 p-4 text-snow shadow-lg">
       <p className="caps flex items-center gap-1.5 text-[0.58rem] text-[#f6d27a]">
         <Star className="h-3.5 w-3.5 fill-[#f6d27a]" />
         Pip&apos;s little challenges · just for fun

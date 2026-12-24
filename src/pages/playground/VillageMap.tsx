@@ -51,7 +51,7 @@ export function VillageMap() {
   };
 
   return (
-    <div className="frost-stripes-pine frost-grain relative min-h-[100dvh] text-snow">
+    <div className="frost-stripes-fjord frost-grain relative min-h-[100dvh] text-snow">
       <StudioHeader
         back="/"
         backLabel="FROST"
@@ -62,9 +62,9 @@ export function VillageMap() {
               to="/playground/creations"
               curtain
               curtainLabel="my creations"
-              className="caps inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-snow/25 bg-black/20 px-3 text-[0.58rem] text-snow hover:border-[#f4ebe0]"
+              className="caps inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-aurora/30 bg-midnight/70 px-3 text-[0.58rem] text-snow hover:border-brass"
             >
-              <Award className="h-3.5 w-3.5 text-[#f6d27a]" />
+              <Award className="h-3.5 w-3.5 text-brass" />
               <span>
                 {unlockedCount}/{ALL_STICKERS.length}
               </span>
@@ -76,11 +76,11 @@ export function VillageMap() {
       <main className="relative mx-auto max-w-[1440px] px-3 pb-24 pt-10 sm:px-6">
         {/* Heading */}
         <header className="mx-auto max-w-3xl text-center">
-          <p className="caps text-[0.65rem] text-[#d8c3a8]">Welcome to the village</p>
+          <p className="caps text-[0.65rem] text-aurora">Welcome to the village</p>
           <h2 className="font-display mt-3 text-4xl font-normal leading-tight text-snow sm:text-6xl">
-            Where shall we <span className="font-script text-[1.35em] text-[#f4ebe0]">play</span> first?
+            Where shall we <span className="font-script text-[1.35em] text-brass">play</span> first?
           </h2>
-          <p className="mt-2 font-display text-lg italic text-[#f4ebe0]/80 sm:text-xl">
+          <p className="mt-2 font-display text-lg italic text-frost/80 sm:text-xl">
             Every glowing window is a door. Tap a building to wander in.
           </p>
 
@@ -103,8 +103,8 @@ export function VillageMap() {
                   onClick={() => frostAudio.toggleAmbient(id)}
                   className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 text-xs transition-colors ${
                     on
-                      ? "border-[#f6d27a] bg-[#f6d27a] text-[#1d1411]"
-                      : "border-snow/20 bg-black/20 text-snow/80 hover:border-snow/50"
+                      ? "border-brass bg-brass text-glacier"
+                      : "border-aurora/25 bg-midnight/60 text-frost/85 hover:border-brass/60"
                   }`}
                 >
                   <Icon className="h-3 w-3" />
@@ -277,7 +277,7 @@ export function VillageMap() {
               <circle cx="0" cy="-35" r="10" fill="none" stroke="#184821" strokeWidth="5" />
               {/* Label Pill */}
               <g transform="translate(0 36)">
-                <rect x="-86" y="-16" width="172" height="32" rx="8" fill={hovered === "cottage" ? "#7d0a00" : "#560a09"} />
+                <rect x="-86" y="-16" width="172" height="32" rx="8" fill={hovered === "cottage" ? "#0369a1" : "#091c33"} />
                 <text x="0" y="5" textAnchor="middle" fill="#ffffff" fontSize="17" fontFamily="Cormorant Garamond, serif">
                   Cosy Cottage
                 </text>
@@ -313,7 +313,7 @@ export function VillageMap() {
               {/* Candy Cane */}
               <path d="M116 0 v-74 a12 12 0 0 1 24 0" fill="none" stroke="#be123c" strokeWidth="10" strokeDasharray="10 8" strokeLinecap="round" />
               <g transform="translate(0 34)">
-                <rect x="-105" y="-16" width="210" height="32" rx="8" fill={hovered === "bakery" ? "#7d0a00" : "#560a09"} />
+                <rect x="-105" y="-16" width="210" height="32" rx="8" fill={hovered === "bakery" ? "#0369a1" : "#091c33"} />
                 <text x="0" y="5" textAnchor="middle" fill="#ffffff" fontSize="17" fontFamily="Cormorant Garamond, serif">
                   Gingerbread Bakery
                 </text>
@@ -354,7 +354,7 @@ export function VillageMap() {
                 <circle cx="12" cy="10" r="5" fill="#2563eb" />
               </g>
               <g transform="translate(0 32)">
-                <rect x="-72" y="-16" width="144" height="32" rx="8" fill={hovered === "art" ? "#7d0a00" : "#560a09"} />
+                <rect x="-72" y="-16" width="144" height="32" rx="8" fill={hovered === "art" ? "#0369a1" : "#091c33"} />
                 <text x="0" y="5" textAnchor="middle" fill="#ffffff" fontSize="17" fontFamily="Cormorant Garamond, serif">
                   Art Studio
                 </text>
@@ -384,7 +384,7 @@ export function VillageMap() {
               <rect x="-136" y="-26" width="32" height="28" fill="#9b0e14" />
               <rect x="92" y="-32" width="36" height="34" fill="#f6d27a" />
               <g transform="translate(0 38)">
-                <rect x="-92" y="-16" width="184" height="32" rx="8" fill={hovered === "square" ? "#7d0a00" : "#560a09"} />
+                <rect x="-92" y="-16" width="184" height="32" rx="8" fill={hovered === "square" ? "#0369a1" : "#091c33"} />
                 <text x="0" y="5" textAnchor="middle" fill="#ffffff" fontSize="17" fontFamily="Cormorant Garamond, serif">
                   Christmas Square
                 </text>
@@ -426,7 +426,7 @@ export function VillageMap() {
               <rect x="-46" y="-88" width="92" height="88" fill="#5c3422" />
               <line x1="0" y1="-88" x2="0" y2="0" stroke="#3b2014" strokeWidth="4" />
               <g transform="translate(0 36)">
-                <rect x="-98" y="-16" width="196" height="32" rx="8" fill={hovered === "workshop" ? "#7d0a00" : "#560a09"} />
+                <rect x="-98" y="-16" width="196" height="32" rx="8" fill={hovered === "workshop" ? "#0369a1" : "#091c33"} />
                 <text x="0" y="5" textAnchor="middle" fill="#ffffff" fontSize="17" fontFamily="Cormorant Garamond, serif">
                   Santa&apos;s Workshop
                 </text>
@@ -460,7 +460,7 @@ export function VillageMap() {
               <polygon points="-2,-26 10,-46 22,-26" fill="#2563eb" />
               <rect x="42" y="-76" width="44" height="76" fill="#f6d27a" />
               <g transform="translate(0 36)">
-                <rect x="-98" y="-16" width="196" height="32" rx="8" fill={hovered === "toyshop" ? "#7d0a00" : "#560a09"} />
+                <rect x="-98" y="-16" width="196" height="32" rx="8" fill={hovered === "toyshop" ? "#0369a1" : "#091c33"} />
                 <text x="0" y="5" textAnchor="middle" fill="#ffffff" fontSize="17" fontFamily="Cormorant Garamond, serif">
                   The Model Village
                 </text>
@@ -489,7 +489,7 @@ export function VillageMap() {
               <rect x="67" y="-113" width="16" height="14" fill="#f492b0" />
               <rect x="67" y="-95" width="16" height="14" fill="#7dd3fc" />
               <g transform="translate(0 36)">
-                <rect x="-108" y="-16" width="216" height="32" rx="8" fill={hovered === "booth" ? "#7d0a00" : "#560a09"} />
+                <rect x="-108" y="-16" width="216" height="32" rx="8" fill={hovered === "booth" ? "#0369a1" : "#091c33"} />
                 <text x="0" y="5" textAnchor="middle" fill="#ffffff" fontSize="17" fontFamily="Cormorant Garamond, serif">
                   Santa&apos;s Photo Booth
                 </text>
@@ -532,7 +532,7 @@ export function VillageMap() {
                 <rect x="-14" y="-142" width="28" height="24" rx="3" fill="#f6d27a" stroke="#1e293b" strokeWidth="3" />
               </g>
               <g transform="translate(0 36)">
-                <rect x="-82" y="-16" width="164" height="32" rx="8" fill={hovered === "park" ? "#7d0a00" : "#560a09"} />
+                <rect x="-82" y="-16" width="164" height="32" rx="8" fill={hovered === "park" ? "#0369a1" : "#091c33"} />
                 <text x="0" y="5" textAnchor="middle" fill="#ffffff" fontSize="17" fontFamily="Cormorant Garamond, serif">
                   Snowy Park
                 </text>
@@ -543,7 +543,7 @@ export function VillageMap() {
 
         {/* THE VILLAGE SIGNPOST */}
         <section aria-label="The Village Signpost" className="mx-auto mt-14 max-w-4xl text-center">
-          <p className="caps text-[0.62rem] text-[#d8c3a8]">The village signpost</p>
+          <p className="caps text-[0.62rem] text-aurora">The village signpost</p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             {SIGNPOSTS.map((sign) => (
@@ -554,9 +554,9 @@ export function VillageMap() {
                 style={{
                   clipPath: "polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%)",
                 }}
-                className="group bg-[#33361c] py-3 pl-5 pr-8 text-left transition-colors hover:bg-[#7d0a00]"
+                className="group border border-aurora/20 bg-[#0d263f] py-3 pl-5 pr-8 text-left transition-colors hover:bg-[#0369a1]"
               >
-                <span className="caps block text-[0.52rem] text-[#d8c3a8] group-hover:text-[#f6d27a]">
+                <span className="caps block text-[0.52rem] text-aurora group-hover:text-brass">
                   {sign.place}
                 </span>
                 <span className="font-display block text-lg text-snow sm:text-xl">
@@ -598,7 +598,7 @@ export function VillageMap() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.94, y: 12 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl border border-[#d8c3a8]/40 bg-[#103818] p-7 text-center text-snow shadow-2xl"
+              className="w-full max-w-md rounded-2xl border border-aurora/35 bg-[#091c33] p-7 text-center text-snow shadow-2xl"
             >
               <div className="flex justify-end">
                 <button
@@ -610,20 +610,20 @@ export function VillageMap() {
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <p className="caps text-[0.6rem] text-[#d8c3a8]">Snowy Park</p>
+              <p className="caps text-[0.6rem] text-aurora">Snowy Park</p>
               <h3 className="font-display mt-2 text-3xl text-snow">What shall we make?</h3>
               <div className="mt-6 flex flex-col gap-3">
                 <button
                   type="button"
                   onClick={() => enterDestination("/playground/snowman", "build a snowman")}
-                  className="caps min-h-[46px] rounded-lg bg-[#fffbf7] px-5 text-[0.65rem] font-semibold text-[#7d0a00] hover:bg-[#f6d27a]"
+                  className="caps min-h-[46px] rounded-lg bg-snow px-5 text-[0.65rem] font-semibold text-[#0a1d36] hover:bg-brass"
                 >
                   ⛄ Build a snowman
                 </button>
                 <button
                   type="button"
                   onClick={() => enterDestination("/globe", "snow globe workshop")}
-                  className="caps min-h-[46px] rounded-lg border border-[#d8c3a8]/50 bg-black/25 px-5 text-[0.65rem] font-semibold text-snow hover:border-[#f6d27a]"
+                  className="caps min-h-[46px] rounded-lg border border-aurora/40 bg-midnight/60 px-5 text-[0.65rem] font-semibold text-snow hover:border-brass"
                 >
                   🔮 Snow globe workshop
                 </button>

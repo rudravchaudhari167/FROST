@@ -204,7 +204,7 @@ export function SnowGlobeSvgFallback({
         </text>
       </motion.svg>
       {showBadge && (
-        <span className="absolute -right-2 top-4 rotate-6 bg-[#fffbf7] px-3 pb-1 pt-0.5 font-script text-2xl leading-none text-[#7d0a00] shadow-md transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-110">
+        <span className="absolute -right-2 top-4 rotate-6 bg-[#f0f7ff] px-3 pb-1 pt-0.5 font-script text-2xl leading-none text-[#0a1d36] shadow-md transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-110">
           shake me!
         </span>
       )}

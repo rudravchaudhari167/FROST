@@ -278,7 +278,7 @@ function StudioShell({
             <button
               type="button"
               onClick={handleSave}
-              className="caps inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-snow/40 bg-snow px-3.5 text-[0.58rem] text-[#7d0a00] hover:bg-[#f6d27a]"
+              className="caps inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-brass/50 bg-brass/15 px-3.5 text-[0.58rem] text-brass hover:bg-brass hover:text-glacier"
             >
               <Save className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Save</span>
@@ -286,7 +286,7 @@ function StudioShell({
             <button
               type="button"
               onClick={handleExport}
-              className="caps inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-snow/35 bg-black/25 px-3.5 text-[0.58rem] text-snow hover:border-[#f6d27a]"
+              className="caps inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-aurora/40 bg-midnight px-3.5 text-[0.58rem] text-aurora hover:border-aurora"
             >
               <Download className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">PNG</span>

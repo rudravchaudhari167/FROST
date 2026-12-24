@@ -68,7 +68,7 @@ export function InvitationGate({ onEnter }: { onEnter?: () => void }) {
           {(["left", "right"] as const).map((side) => (
             <motion.div
               key={side}
-              className={`frost-stripes-pine frost-grain absolute inset-y-0 w-1/2 border-aurora/20 ${
+              className={`frost-stripes-midnight frost-grain absolute inset-y-0 w-1/2 border-aurora/20 ${
                 side === "left" ? "left-0 border-r" : "right-0 border-l"
               }`}
               exit={{ x: side === "left" ? "-102%" : "102%" }}
@@ -121,17 +121,17 @@ export function InvitationGate({ onEnter }: { onEnter?: () => void }) {
               >
                 <defs>
                   <radialGradient id="sealGrad" cx="35%" cy="30%" r="75%">
-                    <stop offset="0%" stopColor="#e11d48" />
-                    <stop offset="55%" stopColor="#9f1239" />
-                    <stop offset="100%" stopColor="#4c0519" />
+                    <stop offset="0%" stopColor="#38bdf8" />
+                    <stop offset="55%" stopColor="#0369a1" />
+                    <stop offset="100%" stopColor="#082f49" />
                   </radialGradient>
                 </defs>
                 <path
                   d="M55 5 C68 7 74 3 82 12 C90 18 99 22 101 34 C105 44 107 53 103 64 C101 76 102 83 92 92 C84 100 74 103 64 105 C53 107 44 107 34 101 C23 96 14 92 10 80 C6 69 3 60 7 49 C10 36 10 28 20 19 C30 10 42 3 55 5Z"
                   fill="url(#sealGrad)"
                 />
-                <circle cx="55" cy="55" r="35" fill="#881337" stroke="#e8b86d" strokeWidth="1.2" strokeOpacity="0.8" />
-                <circle cx="55" cy="55" r="29" fill="none" stroke="#e8b86d" strokeWidth="0.8" strokeOpacity="0.55" />
+                <circle cx="55" cy="55" r="35" fill="#0c4a6e" stroke="#e8b86d" strokeWidth="1.2" strokeOpacity="0.85" />
+                <circle cx="55" cy="55" r="29" fill="none" stroke="#bae6fd" strokeWidth="0.8" strokeOpacity="0.55" />
               </svg>
               <span className="relative flex flex-col items-center leading-none text-parchment">
                 <span className="text-2xl text-brass">❄</span>
