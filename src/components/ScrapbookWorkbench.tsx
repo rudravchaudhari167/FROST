@@ -95,7 +95,10 @@ export function readScrapbookData(variant?: string): ScrapbookData {
     }
     return {
       kind: "scrapbook",
-      scrapbookTitle: parsed.scrapbookTitle || "Our little memories",
+      scrapbookTitle:
+        typeof parsed.scrapbookTitle === "string"
+          ? parsed.scrapbookTitle
+          : "Our little memories",
       pages: parsed.pages,
     };
   } catch {
@@ -634,7 +637,7 @@ export function ScrapbookWorkbench({
 
         <div className="rounded-xl bg-[#dce9f5] p-6 text-center text-[#0a1d36] shadow-2xl">
           <h2 className="font-display text-3xl italic text-[#0369a1]">
-            {value.scrapbookTitle || "Our little memories"}
+            {value.scrapbookTitle}
           </h2>
 
           {/* Framed Scrapbook Page */}
