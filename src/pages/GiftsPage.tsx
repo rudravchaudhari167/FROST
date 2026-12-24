@@ -33,6 +33,11 @@ import {
   readScrapbookData,
   ScrapbookWorkbench,
 } from "../components/ScrapbookWorkbench";
+import {
+  DEFAULT_WRAP_CONFIG,
+  type WrapConfig,
+  WrapTableWorkbench,
+} from "../components/WrapTableWorkbench";
 import { frostAudio } from "../lib/audio";
 import { matchRoute, navigate } from "../lib/router";
 import {
@@ -747,6 +752,14 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
   const [gift, setGift] = useState<VirtualGift>(initial);
   const [activeItemIdx, setActiveItemIdx] = useState(0);
   const [forceMode, setForceMode] = useState<"auto" | "letter" | "scrapbook">("auto");
+  const [wrapConfig, setWrapConfig] = useState<WrapConfig>(() => {
+    try {
+      const saved = localStorage.getItem(`frost:wrap:${initial.id}`);
+      return saved ? { ...DEFAULT_WRAP_CONFIG, ...(JSON.parse(saved) as Partial<WrapConfig>) } : DEFAULT_WRAP_CONFIG;
+    } catch {
+      return DEFAULT_WRAP_CONFIG;
+    }
+  });
   const [recipientTouched, setRecipientTouched] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -844,7 +857,6 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
   };
 
   const wrap = WRAP_THEMES[gift.wrapTheme];
-  const ribbon = RIBBON_COLORS[gift.ribbonColor];
 
   const renderShelfRow = (rowItems: ShopShelfItem[], centered = false) => (
     <div className="mb-10">
@@ -1487,189 +1499,59 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
         );
       })()}
 
-      {/* ==================== STEP 3: WRAP IT ==================== */}
+      {/* ==================== STEP 3: WRAP IT UP ==================== */}
       {step === 2 && (
-        <main className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-8">
+        <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-8">
           <div className="mb-8 text-center">
-            <p className="caps text-[0.58rem] text-aurora">Step three · Wrapping bench</p>
-            <h1 className="font-display mt-2 text-4xl font-normal uppercase tracking-wide text-snow sm:text-5xl">
+            <p className="caps text-[0.58rem] text-aurora">Step three · The wrapping table</p>
+            <h1 className="font-display mt-2 text-4xl font-normal uppercase tracking-wide text-snow sm:text-6xl">
               Wrap It Up
             </h1>
+            <p className="font-display mt-2 text-lg italic text-frost/80">
+              Every change shows on the present straight away.
+            </p>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-            <section className="frost-glass flex flex-col items-center justify-center rounded-3xl p-6 text-center">
-              <p className="caps text-[0.58rem] text-brass">Live Parcel Preview</p>
-              <h2 className="font-display mt-2 text-3xl text-snow">
-                For {gift.recipient.trim() || "Someone Special"}
-              </h2>
-              {gift.sender.trim() && (
-                <p className="font-script mt-1 text-2xl text-frost/75">from {gift.sender}</p>
-              )}
+          <WrapTableWorkbench
+            config={wrapConfig}
+            onChange={(next) => {
+              setWrapConfig(next);
+              try {
+                localStorage.setItem(`frost:wrap:${gift.id}`, JSON.stringify(next));
+              } catch {
+                // ignore storage errors
+              }
+              frostAudio.playTone("pop");
+            }}
+            recipient={gift.recipient}
+            sender={gift.sender}
+            recipientInvalid={recipientInvalid}
+            onRecipientBlur={() => setRecipientTouched(true)}
+            onRecipientChange={(v) => setGift((p) => ({ ...p, recipient: v }))}
+            onSenderChange={(v) => setGift((p) => ({ ...p, sender: v }))}
+            onPreviewOpening={() => {
+              saveLocalGift(gift);
+              navigate(`/gifts/preview/${gift.id}`, { curtain: true, label: "previewing gift" });
+            }}
+          />
 
-              <div className="relative my-10 h-52 w-56">
-                <div
-                  className={`absolute bottom-0 left-1/2 h-36 w-48 -translate-x-1/2 rounded-b-xl border shadow-2xl transition-colors ${wrap.pattern}`}
-                  style={{ backgroundColor: wrap.bg }}
-                >
-                  <div
-                    className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2 transition-colors"
-                    style={{ backgroundColor: ribbon.hex }}
-                  />
-                  <div className="absolute bottom-3 right-3 -rotate-6 rounded bg-parchment px-2.5 py-1 text-glacier shadow">
-                    <span className="font-script text-xl">{gift.sealText || "❄"}</span>
-                  </div>
-                </div>
-                <div
-                  className={`absolute top-8 left-1/2 h-10 w-52 -translate-x-1/2 rounded-lg border shadow-lg transition-colors ${wrap.pattern}`}
-                  style={{ backgroundColor: wrap.bg }}
-                >
-                  <div
-                    className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2 transition-colors"
-                    style={{ backgroundColor: ribbon.hex }}
-                  />
-                  <div
-                    className="absolute -top-6 left-1/2 h-8 w-8 -translate-x-1/2 rounded-full border-4"
-                    style={{ borderColor: ribbon.hex }}
-                  />
-                </div>
-              </div>
-              <p className="text-sm text-frost/75">
-                Contains <strong className="text-brass">{gift.items.length}</strong>{" "}
-                {gift.items.length === 1 ? "keepsake" : "keepsakes"}
-              </p>
-            </section>
-
-            <section className="frost-glass flex flex-col gap-5 rounded-3xl p-6">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="gift-recipient" className="caps block text-[0.6rem] text-aurora">
-                    Recipient Name *
-                  </label>
-                  <input
-                    id="gift-recipient"
-                    type="text"
-                    required
-                    value={gift.recipient}
-                    aria-invalid={recipientInvalid}
-                    onBlur={() => setRecipientTouched(true)}
-                    onChange={(e) => setGift((p) => ({ ...p, recipient: e.target.value }))}
-                    placeholder="e.g. Clara"
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
-                  />
-                  {recipientInvalid && (
-                    <p className="mt-1 text-xs text-rose-400">Please add who this gift is for.</p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="gift-sender" className="caps block text-[0.6rem] text-aurora">
-                    From (Your Name)
-                  </label>
-                  <input
-                    id="gift-sender"
-                    type="text"
-                    value={gift.sender}
-                    onChange={(e) => setGift((p) => ({ ...p, sender: e.target.value }))}
-                    placeholder="e.g. Alex"
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="gift-heading" className="caps block text-[0.6rem] text-aurora">
-                    Gift Box Title
-                  </label>
-                  <input
-                    id="gift-heading"
-                    type="text"
-                    value={gift.heading}
-                    onChange={(e) => setGift((p) => ({ ...p, heading: e.target.value }))}
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="gift-seal" className="caps block text-[0.6rem] text-aurora">
-                    Gift Tag Stamp
-                  </label>
-                  <input
-                    id="gift-seal"
-                    type="text"
-                    maxLength={6}
-                    value={gift.sealText}
-                    onChange={(e) => setGift((p) => ({ ...p, sealText: e.target.value }))}
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <p className="caps text-[0.6rem] text-aurora">Wrapping Paper</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {(Object.keys(WRAP_THEMES) as VirtualGift["wrapTheme"][]).map((w) => (
-                    <button
-                      key={w}
-                      type="button"
-                      aria-pressed={gift.wrapTheme === w}
-                      onClick={() => setGift((p) => ({ ...p, wrapTheme: w }))}
-                      className={`rounded-lg border px-2.5 py-1.5 text-xs ${
-                        gift.wrapTheme === w
-                          ? "border-brass bg-brass/20 text-brass"
-                          : "border-aurora/20 bg-glacier/70 text-frost/80"
-                      }`}
-                    >
-                      {WRAP_THEMES[w].label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="caps text-[0.6rem] text-aurora">Ribbon</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {(Object.keys(RIBBON_COLORS) as VirtualGift["ribbonColor"][]).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      aria-pressed={gift.ribbonColor === r}
-                      onClick={() => setGift((p) => ({ ...p, ribbonColor: r }))}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs ${
-                        gift.ribbonColor === r
-                          ? "border-brass bg-brass/20 text-brass"
-                          : "border-aurora/20 bg-glacier/70 text-frost/80"
-                      }`}
-                    >
-                      <span
-                        className="h-3 w-3 rounded-full border border-white/30"
-                        style={{ backgroundColor: RIBBON_COLORS[r].hex }}
-                      />
-                      {RIBBON_COLORS[r].label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-aurora/35 bg-midnight px-5 text-[0.6rem] text-snow"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStep(3)}
-                  className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0369a1] px-6 text-[0.6rem] font-semibold text-white hover:bg-[#0284c7]"
-                >
-                  Next: Send it
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </section>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-aurora/35 bg-midnight px-5 text-[0.6rem] text-snow hover:border-brass"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Fill
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep(3)}
+              className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0369a1] px-6 text-[0.6rem] font-semibold text-white hover:bg-[#0284c7]"
+            >
+              Next: Send it
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           </div>
         </main>
       )}
