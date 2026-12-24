@@ -48,6 +48,26 @@
     min-height: 100dvh;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  button,
+  a,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 639px) {
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
   }
 
   :where(a:any-link, button, input, select, textarea, [tabindex="0"]):focus-visible {
@@ -291,6 +311,15 @@
   transform-origin: 50% 82%;
   will-change: transform;
   animation: frost-globe-shake 0.95s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .animate-frost-conveyor {

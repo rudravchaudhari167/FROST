@@ -1334,48 +1334,48 @@ export function PhotoBoothStudio() {
                 </div>
               )}
               {snapshotPreviewUrl && (
-                <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-[#061326]/90 p-3 backdrop-blur-sm sm:gap-4 sm:p-5">
+                <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-2 bg-[#061326]/90 p-2 backdrop-blur-sm sm:gap-4 sm:p-5">
                   <img
                     src={snapshotPreviewUrl}
                     alt="Captured photo preview"
-                    className="min-h-0 max-h-[72%] max-w-[84%] rounded border border-snow/15 object-contain shadow-2xl"
+                    className="min-h-0 max-h-[58%] max-w-[88%] rounded border border-snow/15 object-contain shadow-2xl sm:max-h-[72%] sm:max-w-[84%]"
                   />
-                  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+                  <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5">
                     <button
                       type="button"
                       onClick={handleRetake}
-                      className="caps inline-flex min-h-[40px] items-center gap-2 rounded border border-snow/45 bg-midnight/75 px-4 text-[0.58rem] text-snow transition-colors hover:border-brass hover:text-brass sm:px-5"
+                      className="caps inline-flex min-h-[30px] items-center gap-1 rounded border border-snow/45 bg-midnight/75 px-2.5 text-[0.46rem] text-snow transition-colors hover:border-brass hover:text-brass sm:min-h-[40px] sm:gap-2 sm:px-5 sm:text-[0.58rem]"
                     >
                       Retake
-                      <RotateCcw className="h-3.5 w-3.5" />
+                      <RotateCcw className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={handleDownloadSnapshot}
-                      className="caps inline-flex min-h-[40px] items-center gap-2 rounded bg-snow px-5 text-[0.58rem] font-semibold text-glacier shadow-lg transition-colors hover:bg-frost sm:px-6"
+                      className="caps inline-flex min-h-[30px] items-center gap-1 rounded bg-snow px-3 text-[0.46rem] font-semibold text-glacier shadow-lg transition-colors hover:bg-frost sm:min-h-[40px] sm:gap-2 sm:px-6 sm:text-[0.58rem]"
                     >
                       Download
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleShareSnapshot()}
-                      className="caps inline-flex min-h-[40px] items-center gap-2 rounded border border-snow/45 bg-midnight/75 px-4 text-[0.58rem] text-snow transition-colors hover:border-brass hover:text-brass sm:px-5"
+                      className="caps inline-flex min-h-[30px] items-center gap-1 rounded border border-snow/45 bg-midnight/75 px-2.5 text-[0.46rem] text-snow transition-colors hover:border-brass hover:text-brass sm:min-h-[40px] sm:gap-2 sm:px-5 sm:text-[0.58rem]"
                     >
                       Share
-                      <Share2 className="h-3.5 w-3.5" />
+                      <Share2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={handleSaveSnapshot}
-                      className={`caps inline-flex min-h-[40px] items-center gap-2 rounded border px-4 text-[0.58rem] transition-colors sm:px-5 ${
+                      className={`caps inline-flex min-h-[30px] items-center gap-1 rounded border px-2.5 text-[0.46rem] transition-colors sm:min-h-[40px] sm:gap-2 sm:px-5 sm:text-[0.58rem] ${
                         snapshotSaved
                           ? "border-brass/75 bg-brass/25 text-brass"
                           : "border-snow/45 bg-midnight/75 text-snow hover:border-brass hover:text-brass"
                       }`}
                     >
                       {snapshotSaved ? "Saved" : "Save"}
-                      {snapshotSaved ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
+                      {snapshotSaved ? <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> : <Save className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
                     </button>
                   </div>
                 </div>
@@ -1385,7 +1385,7 @@ export function PhotoBoothStudio() {
 
             {/* Action Icon Bar beneath Camera matching screenshots */}
             <div
-              className={`mt-5 flex flex-wrap items-center justify-center gap-3 transition-opacity sm:gap-5 ${
+              className={`mt-4 flex flex-wrap items-center justify-center gap-2.5 transition-opacity sm:mt-5 sm:gap-5 ${
                 snapshotPreviewUrl ? "pointer-events-none opacity-45" : ""
               }`}
             >

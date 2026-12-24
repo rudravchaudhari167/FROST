@@ -1208,7 +1208,7 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
       />
 
       {/* 4-Step Progress Strip */}
-      <div className="border-b border-aurora/15 bg-[#051221]/95 px-4 py-3 sm:px-8">
+      <div className="border-b border-aurora/15 bg-[#051221]/95 px-3 py-2.5 sm:px-8 sm:py-3">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
           <div className="relative flex flex-1 items-center justify-between">
             <div className="pointer-events-none absolute left-4 right-4 top-4 h-px bg-aurora/25" />
@@ -1849,18 +1849,18 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
             {shareUrl && (
               <div className="mt-6 w-full rounded-2xl border border-brass/50 bg-brass/10 p-4 text-left">
                 <p className="caps text-[0.58rem] text-brass">Shareable Gift Link Ready</p>
-                <div className="mt-2 flex items-center gap-2">
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
                   <input
                     type="text"
                     readOnly
                     value={shareUrl}
                     aria-label="Shareable gift link"
-                    className="w-full rounded-lg border border-aurora/25 bg-glacier px-3 py-2 text-xs text-snow"
+                    className="w-full min-w-0 rounded-lg border border-aurora/25 bg-glacier px-3 py-2 text-xs text-snow"
                   />
                   <button
                     type="button"
                     onClick={copyShareUrl}
-                    className="caps inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg bg-brass px-3 text-[0.58rem] text-glacier"
+                    className="caps inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brass px-4 text-[0.58rem] text-glacier"
                   >
                     {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     {copied ? "Copied" : "Copy"}

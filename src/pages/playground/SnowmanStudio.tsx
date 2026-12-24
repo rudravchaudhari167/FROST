@@ -1367,7 +1367,7 @@ export function SnowmanStudio({ id }: { id?: string }) {
 
                       <div>
                         <p className="caps text-[0.54rem] tracking-[0.16em] text-[#0369a1]">Mouth</p>
-                        <div className="mt-2 grid grid-cols-5 gap-1.5">
+                        <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-5">
                           {MOUTH_OPTIONS.map((opt) => (
                             <button
                               key={opt.id}

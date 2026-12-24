@@ -493,14 +493,14 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-[#081529] text-snow lg:h-[100dvh] lg:overflow-hidden">
-      {/* Top Studio Bar */}
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-aurora/20 bg-[#0b1f38] px-4 shadow-lg">
-        <div className="flex items-center gap-3">
+      {/* Top Studio Bar (compact 2-row wrap on mobile so every control stays accessible) */}
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-y-1.5 border-b border-aurora/20 bg-[#0b1f38] px-3 py-2 shadow-lg sm:h-14 sm:flex-nowrap sm:px-4 sm:py-0">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-3">
           <button
             type="button"
             onClick={() => navigate("/globe", { curtain: true, label: "the glass workshop" })}
             aria-label="Back to workshop"
-            className="grid h-8 w-8 place-items-center rounded text-snow/85 transition-colors hover:bg-white/10 hover:text-brass"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded text-snow/85 transition-colors hover:bg-white/10 hover:text-brass"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -512,41 +512,52 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
               setSavedNotice(null);
             }}
             aria-label="Globe title"
-            className="font-display w-44 bg-transparent text-xl text-snow placeholder:text-snow/40 focus:outline-none sm:w-64"
+            className="font-display min-w-0 flex-1 bg-transparent text-lg text-snow placeholder:text-snow/40 focus:outline-none sm:w-64 sm:flex-initial sm:text-xl"
           />
           {savedNotice && (
-            <span className="caps hidden items-center gap-1 text-[0.52rem] text-aurora/80 sm:inline-flex">
+            <span className="caps hidden shrink-0 items-center gap-1 text-[0.52rem] text-aurora/80 sm:inline-flex">
               {savedNotice} <Check className="h-3 w-3" />
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2">
-          <button type="button" onClick={() => handleSave()} title="Save" className="grid h-8 w-8 place-items-center rounded hover:bg-white/10">
+        <button
+          type="button"
+          onClick={() => {
+            handleSave("Saved");
+            navigate("/globe", { curtain: true, label: "the glass workshop" });
+          }}
+          className="caps shrink-0 rounded bg-snow px-3.5 py-1.5 text-[0.56rem] font-semibold text-glacier transition-colors hover:bg-brass sm:hidden"
+        >
+          Finish
+        </button>
+
+        <div className="no-scrollbar flex w-full items-center justify-between gap-1 overflow-x-auto border-t border-aurora/10 pt-1.5 sm:w-auto sm:justify-end sm:gap-2 sm:border-t-0 sm:pt-0">
+          <button type="button" onClick={() => handleSave()} title="Save" className="grid h-8 w-8 shrink-0 place-items-center rounded hover:bg-white/10">
             <Save className="h-4 w-4" />
           </button>
-          <button type="button" onClick={handleUndo} disabled={past.length === 0} title="Undo" className="grid h-8 w-8 place-items-center rounded hover:bg-white/10 disabled:opacity-35">
+          <button type="button" onClick={handleUndo} disabled={past.length === 0} title="Undo" className="grid h-8 w-8 shrink-0 place-items-center rounded hover:bg-white/10 disabled:opacity-35">
             <Undo2 className="h-4 w-4" />
           </button>
-          <button type="button" onClick={handleRedo} disabled={future.length === 0} title="Redo" className="grid h-8 w-8 place-items-center rounded hover:bg-white/10 disabled:opacity-35">
+          <button type="button" onClick={handleRedo} disabled={future.length === 0} title="Redo" className="grid h-8 w-8 shrink-0 place-items-center rounded hover:bg-white/10 disabled:opacity-35">
             <Redo2 className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={() => updateConfig({ sky: config.sky === "midnight" ? "daytime" : "midnight" })}
             title="Toggle day / night sky"
-            className="grid h-8 w-8 place-items-center rounded hover:bg-white/10"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded hover:bg-white/10"
           >
             {isDarkSky ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={togglePlay} title="Toggle music box" className="grid h-8 w-8 place-items-center rounded hover:bg-white/10">
+          <button type="button" onClick={togglePlay} title="Toggle music box" className="grid h-8 w-8 shrink-0 place-items-center rounded hover:bg-white/10">
             {isPlaying ? <Pause className="h-4 w-4 text-brass" /> : <Play className="h-4 w-4" />}
           </button>
           <button
             type="button"
             onClick={() => updateConfig({ items: [] })}
             title="Clear decorations"
-            className="grid h-8 w-8 place-items-center rounded hover:bg-white/10"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded hover:bg-white/10"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -554,11 +565,11 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
             type="button"
             onClick={() => setRightTab((t) => (t === "yours" ? "globe" : "yours"))}
             title="Details & share"
-            className="hidden h-8 w-8 place-items-center rounded hover:bg-white/10 sm:grid"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded hover:bg-white/10"
           >
             <SlidersHorizontal className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => void handleDownload()} title="Download PNG" className="grid h-8 w-8 place-items-center rounded hover:bg-white/10">
+          <button type="button" onClick={() => void handleDownload()} title="Download PNG" className="grid h-8 w-8 shrink-0 place-items-center rounded hover:bg-white/10">
             <Download className="h-4 w-4" />
           </button>
           <button
@@ -567,7 +578,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
               handleSave("Saved");
               navigate("/globe", { curtain: true, label: "the glass workshop" });
             }}
-            className="caps ml-1 rounded bg-snow px-4 py-1.5 text-[0.58rem] font-semibold text-glacier transition-colors hover:bg-brass"
+            className="caps ml-1 hidden shrink-0 rounded bg-snow px-4 py-1.5 text-[0.58rem] font-semibold text-glacier transition-colors hover:bg-brass sm:inline-block"
           >
             Finish
           </button>
@@ -579,7 +590,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
         {/* Left Decorations Sidebar */}
         <aside className="flex flex-col border-b border-aurora/15 bg-[#0a1a30] p-2 lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-r">
           <p className="caps px-3 pb-2 pt-2 text-[0.52rem] text-aurora/75">Decorations</p>
-          <nav className="flex gap-1 overflow-x-auto lg:flex-col">
+          <nav className="no-scrollbar flex gap-1 overflow-x-auto lg:flex-col">
             {DECORATION_CATEGORIES.map((c) => (
               <button
                 key={c.id}
@@ -648,7 +659,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                 key={`globe-svg-${shakeKey}`}
                 ref={svgRef}
                 viewBox="0 0 440 470"
-                className={`block h-full max-h-[min(460px,calc(100dvh-225px))] w-auto max-w-full touch-none select-none drop-shadow-[0_28px_42px_rgba(0,0,0,0.58)] ${
+                className={`block h-full max-h-[min(44dvh,380px)] w-auto max-w-full touch-none select-none drop-shadow-[0_28px_42px_rgba(0,0,0,0.58)] lg:max-h-[min(460px,calc(100dvh-225px))] ${
                   shaking ? "animate-frost-globe-shake" : ""
                 }`}
                 onPointerMove={onSvgMove}
@@ -944,7 +955,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                 Tap the star on any decoration to keep it in your Favourites!
               </p>
             ) : (
-              <div className="flex gap-2.5 overflow-x-auto pb-1">
+              <div className="no-scrollbar flex snap-x gap-2 overflow-x-auto pb-1 sm:gap-2.5">
                 {visibleDecorations.map((item) => {
                   const isFav = favs.includes(item.id);
                   return (

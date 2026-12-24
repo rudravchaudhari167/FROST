@@ -986,7 +986,7 @@ export function ModelVillageStudio({ id }: { id?: string }) {
                   {tab === "houses" && (
                     <>
                       <p className="caps text-[0.54rem] tracking-[0.16em] text-[#0369a1]">Houses &amp; Shops</p>
-                      <div className="mt-2.5 grid grid-cols-4 gap-2">
+                      <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-4">
                         {VILLAGE_HOUSES_CATALOG.map((item) => (
                           <button
                             key={item.id}
@@ -1010,7 +1010,7 @@ export function ModelVillageStudio({ id }: { id?: string }) {
                   {tab === "trees" && (
                     <>
                       <p className="caps text-[0.54rem] tracking-[0.16em] text-[#0369a1]">Trees &amp; Nature</p>
-                      <div className="mt-2.5 grid grid-cols-4 gap-2">
+                      <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-4">
                         {VILLAGE_TREES_CATALOG.map((item) => (
                           <button
                             key={item.id}
@@ -1034,7 +1034,7 @@ export function ModelVillageStudio({ id }: { id?: string }) {
                   {tab === "villagers" && (
                     <>
                       <p className="caps text-[0.54rem] tracking-[0.16em] text-[#0369a1]">Villagers &amp; Animals</p>
-                      <div className="mt-2.5 grid grid-cols-4 gap-2">
+                      <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-4">
                         {VILLAGE_FOLK_CATALOG.map((item) => (
                           <button
                             key={item.id}
@@ -1058,7 +1058,7 @@ export function ModelVillageStudio({ id }: { id?: string }) {
                   {tab === "street" && (
                     <>
                       <p className="caps text-[0.54rem] tracking-[0.16em] text-[#0369a1]">Lampposts, Benches &amp; More</p>
-                      <div className="mt-2.5 grid grid-cols-4 gap-2">
+                      <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-4">
                         {VILLAGE_STREET_CATALOG.map((item) => (
                           <button
                             key={item.id}

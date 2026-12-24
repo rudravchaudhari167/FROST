@@ -95,11 +95,11 @@ export function FrostElf({
             initial={{ opacity: 0, scale: 0.92, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92 }}
-            className={`relative mb-3 max-w-[14.5rem] rounded-2xl border border-[#d8c3a8] bg-[#fffbf7] px-4 py-2.5 text-[#1d1411] shadow-[0_12px_24px_-12px_rgba(8,28,6,0.6)] ${
+            className={`relative mb-3 max-w-[min(14.5rem,56vw)] rounded-2xl border border-[#d8c3a8] bg-[#fffbf7] px-3 py-2 text-[#1d1411] shadow-[0_12px_24px_-12px_rgba(8,28,6,0.6)] sm:px-4 sm:py-2.5 ${
               bubbleSide === "left" ? "mr-2 rounded-br-sm" : "ml-2 rounded-bl-sm"
             }`}
           >
-            <p className="font-display text-base italic leading-snug text-[#1d1411]">{message}</p>
+            <p className="font-display text-sm italic leading-snug text-[#1d1411] sm:text-base">{message}</p>
           </motion.div>
         )}
       </AnimatePresence>

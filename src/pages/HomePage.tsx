@@ -634,7 +634,7 @@ export function HomePage() {
             <SnowCanvas density={0.65} color="224, 242, 254" paused={motionPaused} />
 
             {/* Giant Hero Typography — always clearly visible above the globe */}
-            <div className="relative z-20 px-4 pt-20 text-center sm:pt-24">
+            <div className="relative z-20 px-4 pt-16 text-center sm:pt-24">
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={ready ? { opacity: 1, y: 0 } : undefined}
@@ -684,7 +684,7 @@ export function HomePage() {
                   initial={{ opacity: 0, scale: 0.92 }}
                   animate={ready ? { opacity: 1, scale: 1 } : undefined}
                   transition={{ duration: 1.2, ease: EASE, delay: 0.6 }}
-                  className="aspect-square h-[clamp(270px,46vh,460px)] w-[clamp(270px,46vh,460px)] max-w-[84vw]"
+                  className="aspect-square h-[clamp(240px,42vh,460px)] w-[clamp(240px,42vh,460px)] max-w-[82vw] sm:h-[clamp(270px,46vh,460px)] sm:w-[clamp(270px,46vh,460px)] sm:max-w-[84vw]"
                 >
                   <SnowGlobe3D className="h-full w-full" />
                 </motion.div>
