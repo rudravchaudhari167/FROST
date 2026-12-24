@@ -1086,10 +1086,6 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
   const handleSealAndSend = async (e: React.FormEvent) => {
     e.preventDefault();
     setRecipientTouched(true);
-    if (!gift.recipient.trim()) {
-      setStep(2);
-      return;
-    }
     if (gift.items.length === 0) {
       setStatus("Pick at least one item from the shelves first!");
       setStep(0);
@@ -1097,6 +1093,7 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
     }
     const sealed: VirtualGift = {
       ...gift,
+      recipient: gift.recipient.trim() || "Someone Special",
       wrapConfig,
       status: "sent",
       updatedAt: new Date().toISOString(),
