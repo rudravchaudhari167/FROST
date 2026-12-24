@@ -483,7 +483,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
   const isDarkSky = config.sky === "midnight" || config.sky === "aurora" || config.sky === "sunset";
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#081529] text-snow">
+    <div className="flex min-h-[100dvh] flex-col bg-[#081529] text-snow lg:h-[100dvh] lg:overflow-hidden">
       {/* Top Studio Bar */}
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-aurora/20 bg-[#0b1f38] px-4 shadow-lg">
         <div className="flex items-center gap-3">
@@ -566,9 +566,9 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
       </header>
 
       {/* Main 3-Column Workshop */}
-      <div className="grid flex-1 lg:grid-cols-[175px_1fr_290px]">
+      <div className="grid flex-1 lg:min-h-0 lg:grid-cols-[175px_1fr_290px]">
         {/* Left Decorations Sidebar */}
-        <aside className="flex flex-col border-b border-aurora/15 bg-[#0a1a30] p-2 lg:border-b-0 lg:border-r">
+        <aside className="flex flex-col border-b border-aurora/15 bg-[#0a1a30] p-2 lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-r">
           <p className="caps px-3 pb-2 pt-2 text-[0.52rem] text-aurora/75">Decorations</p>
           <nav className="flex gap-1 overflow-x-auto lg:flex-col">
             {DECORATION_CATEGORIES.map((c) => (
@@ -599,9 +599,9 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
         </aside>
 
         {/* Center Planked Workshop Stage + Bottom Tray */}
-        <main className="flex min-w-0 flex-col">
+        <main className="flex min-w-0 flex-col lg:min-h-0 lg:overflow-hidden">
           <div
-            className="relative flex flex-1 flex-col items-center justify-center overflow-hidden p-4 sm:p-6"
+            className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-3 sm:p-4"
             style={{
               backgroundImage:
                 "radial-gradient(ellipse 65% 65% at 50% 48%, rgba(56,189,248,0.14), transparent 72%), repeating-linear-gradient(180deg, rgba(255,255,255,0.028) 0px, rgba(255,255,255,0.028) 1px, transparent 1px, transparent 44px), linear-gradient(180deg, #10243d 0%, #0b1b30 60%, #081526 100%)",
@@ -632,13 +632,13 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
 
             {/* Center Illustrated Interactive Snow Globe */}
             <div
-              className="w-full max-w-[420px] transition-transform duration-300"
+              className="flex min-h-0 flex-1 items-center justify-center transition-transform duration-300"
               style={{ transform: `scale(${zoom}) ${shaking ? "rotate(2.5deg)" : "rotate(0deg)"}` }}
             >
               <svg
                 ref={svgRef}
                 viewBox="0 0 440 470"
-                className="block h-auto w-full touch-none select-none drop-shadow-[0_28px_42px_rgba(0,0,0,0.58)]"
+                className="block h-full max-h-[min(460px,calc(100dvh-225px))] w-auto max-w-full touch-none select-none drop-shadow-[0_28px_42px_rgba(0,0,0,0.58)]"
                 onPointerMove={onSvgMove}
                 onPointerUp={() => {
                   dragRef.current = null;
@@ -908,7 +908,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
           </div>
 
           {/* Bottom Horizontal Decoration Tray */}
-          <div className="border-t border-aurora/20 bg-[#09182c] px-3 py-3">
+          <div className="shrink-0 border-t border-aurora/20 bg-[#09182c] px-3 py-2.5">
             {visibleDecorations.length === 0 ? (
               <p className="py-4 text-center font-display text-sm italic text-frost/65">
                 Tap the star on any decoration to keep it in your Favourites!
@@ -949,9 +949,9 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
         </main>
 
         {/* Right Customizer Panel (Frosted Ice) */}
-        <aside className="flex flex-col border-t border-aurora/20 bg-[#eef4fa] p-4 text-[#0a1d36] lg:border-l lg:border-t-0">
+        <aside className="flex flex-col border-t border-aurora/20 bg-[#eef4fa] p-4 text-[#0a1d36] lg:min-h-0 lg:overflow-hidden lg:border-l lg:border-t-0">
           {/* 4 Tabs */}
-          <div className="grid grid-cols-4 gap-1 border-b border-[#0c4a6e]/15 pb-3">
+          <div className="grid shrink-0 grid-cols-4 gap-1 border-b border-[#0c4a6e]/15 pb-3">
             {(["globe", "yours", "sound", "quests"] as RightTab[]).map((t) => (
               <button
                 key={t}
@@ -966,7 +966,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
             ))}
           </div>
 
-          <div className="mt-4 space-y-5 overflow-y-auto">
+          <div className="mt-4 min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
             {rightTab === "globe" && (
               <>
                 {/* GLASS */}
