@@ -14,6 +14,7 @@ import {
   Plus,
   Redo2,
   RotateCcw,
+  RotateCw,
   Save,
   Share2,
   SlidersHorizontal,
@@ -795,7 +796,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                       return (
                         <g
                           key={it.id}
-                          transform={`translate(${cx} ${cy}) scale(${sx} ${it.scale})`}
+                          transform={`translate(${cx} ${cy}) rotate(${it.rotation || 0}) scale(${sx} ${it.scale})`}
                           onPointerDown={(e) => onItemDown(e, it)}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -893,6 +894,24 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                 </button>
                 <button type="button" onClick={() => updateSelectedItem({ scale: Math.max(0.5, Number((selectedItem.scale - 0.12).toFixed(2))) })} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs hover:bg-white/10">
                   <Minus className="h-3.5 w-3.5" /> Smaller
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateSelectedItem({ rotation: ((selectedItem.rotation || 0) - 15 + 360) % 360 })}
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs hover:bg-white/10"
+                  title="Rotate left"
+                  aria-label="Rotate left"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateSelectedItem({ rotation: ((selectedItem.rotation || 0) + 15) % 360 })}
+                  className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs hover:bg-white/10"
+                  title="Rotate right"
+                  aria-label="Rotate right"
+                >
+                  <RotateCw className="h-3.5 w-3.5" />
                 </button>
                 <button type="button" onClick={() => updateSelectedItem({ flip: !selectedItem.flip })} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs hover:bg-white/10">
                   <FlipHorizontal2 className="h-3.5 w-3.5" /> Flip

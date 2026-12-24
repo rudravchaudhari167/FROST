@@ -9,6 +9,7 @@ import {
   Mountain,
   Redo2,
   RotateCcw,
+  RotateCw,
   Save,
   Share2,
   Sparkles,
@@ -45,6 +46,7 @@ interface PlacedSweet {
   x: number;
   y: number;
   scale: number;
+  rotation?: number;
   flip?: boolean;
 }
 
@@ -552,7 +554,7 @@ function GingerbreadHouseSvg({
         return (
           <g
             key={s.id}
-            transform={`translate(${s.x} ${s.y}) scale(${s.flip ? -s.scale : s.scale} ${s.scale})`}
+            transform={`translate(${s.x} ${s.y}) rotate(${s.rotation || 0}) scale(${s.flip ? -s.scale : s.scale} ${s.scale})`}
             className="cursor-move"
             onPointerDown={(e) => {
               e.stopPropagation();
@@ -909,6 +911,42 @@ export function GingerbreadStudio({ id }: { id?: string }) {
                     className="w-20 accent-brass"
                   />
                 </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    commit(
+                      current.opts,
+                      current.sweets.map((s) =>
+                        s.id === selectedSweet.id
+                          ? { ...s, rotation: ((s.rotation || 0) - 15 + 360) % 360 }
+                          : s
+                      )
+                    )
+                  }
+                  className="inline-flex items-center gap-1 rounded border border-aurora/30 px-2 py-1"
+                  title="Rotate left"
+                  aria-label="Rotate left"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    commit(
+                      current.opts,
+                      current.sweets.map((s) =>
+                        s.id === selectedSweet.id
+                          ? { ...s, rotation: ((s.rotation || 0) + 15) % 360 }
+                          : s
+                      )
+                    )
+                  }
+                  className="inline-flex items-center gap-1 rounded border border-aurora/30 px-2 py-1"
+                  title="Rotate right"
+                  aria-label="Rotate right"
+                >
+                  <RotateCw className="h-3.5 w-3.5" />
+                </button>
                 <button
                   type="button"
                   onClick={() =>

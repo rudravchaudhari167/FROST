@@ -22,6 +22,7 @@ export interface GlobeItem {
   x: number;
   y: number;
   scale: number;
+  rotation?: number;
   flip?: boolean;
 }
 

@@ -974,14 +974,34 @@ export function TreeStudio({ id }: { id?: string }) {
                       current.opts,
                       current.items.map((it) =>
                         it.id === selectedItem.id
+                          ? { ...it, rotation: ((it.rotation || 0) - 15 + 360) % 360 }
+                          : it
+                      )
+                    )
+                  }
+                  className="inline-flex items-center gap-1 rounded border border-aurora/30 px-2 py-1"
+                  title="Rotate left"
+                  aria-label="Rotate left"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    commit(
+                      current.opts,
+                      current.items.map((it) =>
+                        it.id === selectedItem.id
                           ? { ...it, rotation: ((it.rotation || 0) + 15) % 360 }
                           : it
                       )
                     )
                   }
                   className="inline-flex items-center gap-1 rounded border border-aurora/30 px-2 py-1"
+                  title="Rotate right"
+                  aria-label="Rotate right"
                 >
-                  <RotateCw className="h-3.5 w-3.5" /> Turn
+                  <RotateCw className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
