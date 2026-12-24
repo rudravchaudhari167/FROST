@@ -2,12 +2,12 @@ import { VillageMap } from "./VillageMap";
 import { CreationsPage } from "./CreationsPage";
 import {
   SnowmanStudio,
-  VillageStudio,
 } from "./SceneStudios";
 import { TreeStudio } from "./TreeStudio";
 import { GingerbreadStudio } from "./GingerbreadStudio";
 import { ColouringStudio } from "./ColouringStudio";
 import { PhotoBoothStudio } from "./PhotoBoothStudio";
+import { ModelVillageStudio } from "./ModelVillageStudio";
 
 export function PlaygroundPage({ pathname }: { pathname: string }) {
   const parts = pathname.replace(/\/+$/, "").split("/").slice(2);
@@ -17,7 +17,7 @@ export function PlaygroundPage({ pathname }: { pathname: string }) {
   if (section === "snowman") return <SnowmanStudio id={id} />;
   if (section === "tree") return <TreeStudio id={id} />;
   if (section === "gingerbread") return <GingerbreadStudio id={id} />;
-  if (section === "village") return <VillageStudio id={id} />;
+  if (section === "village") return <ModelVillageStudio id={id} />;
   if (section === "colouring") return <ColouringStudio id={id} />;
   if (section === "photobooth") return <PhotoBoothStudio />;
 
