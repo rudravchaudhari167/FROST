@@ -461,14 +461,24 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
 
   const selectedItem = config.items.find((i) => i.id === selectedId);
 
-  const domePath =
-    config.shape === "vintage"
-      ? "M44 334 V178 A176 146 0 0 1 396 178 V334 Z"
-      : config.shape === "oval"
-      ? "M220 30 A152 178 0 1 0 220 354 A152 178 0 1 0 220 30 Z"
-      : config.shape === "heart"
-      ? "M220 342 C58 242 30 120 116 74 C168 48 206 78 220 110 C234 78 272 48 324 74 C410 120 382 242 220 342 Z"
-      : null;
+  const renderDomeGeometry = (props?: React.SVGProps<SVGElement>) => {
+    if (config.shape === "oval") {
+      return <ellipse key="oval" cx="220" cy="188" rx="132" ry="164" {...(props as React.SVGProps<SVGEllipseElement>)} />;
+    }
+    if (config.shape === "vintage") {
+      return <path key="vintage" d="M44 334 V178 A176 146 0 0 1 396 178 V334 Z" {...(props as React.SVGProps<SVGPathElement>)} />;
+    }
+    if (config.shape === "heart") {
+      return (
+        <path
+          key="heart"
+          d="M220 342 C58 242 30 120 116 74 C168 48 206 78 220 110 C234 78 272 48 324 74 C410 120 382 242 220 342 Z"
+          {...(props as React.SVGProps<SVGPathElement>)}
+        />
+      );
+    }
+    return <circle key="round" cx="220" cy="194" r="168" {...(props as React.SVGProps<SVGCircleElement>)} />;
+  };
 
   const isDarkSky = config.sky === "midnight" || config.sky === "aurora" || config.sky === "sunset";
 
@@ -640,8 +650,8 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                 aria-label="Interactive snow globe canvas"
               >
                 <defs>
-                  <clipPath id="edDomeClip">
-                    {domePath ? <path d={domePath} /> : <circle cx="220" cy="194" r="168" />}
+                  <clipPath id="edDomeClip" key={`clip-${config.shape}`}>
+                    {renderDomeGeometry()}
                   </clipPath>
                   <linearGradient id="edSkyGrad" x1="0" x2="0" y1="0" y2="1">
                     <stop offset="0%" stopColor={activeSky.top} />
@@ -859,13 +869,13 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                 </g>
 
                 {/* Glass Outer Rim & Specular Arc */}
-                {domePath ? (
-                  <path d={domePath} fill="none" stroke="#ffffff" strokeWidth="3" opacity="0.58" />
-                ) : (
-                  <circle cx="220" cy="194" r="168" fill="none" stroke="#ffffff" strokeWidth="3" opacity="0.58" />
-                )}
+                {renderDomeGeometry({ fill: "none", stroke: "#ffffff", strokeWidth: 3, opacity: 0.58 })}
                 <path
-                  d="M108 134 A136 136 0 0 1 182 64"
+                  d={
+                    config.shape === "oval"
+                      ? "M130 124 A106 136 0 0 1 186 52"
+                      : "M108 134 A136 136 0 0 1 182 64"
+                  }
                   fill="none"
                   stroke="#ffffff"
                   strokeWidth="10"
