@@ -88,69 +88,71 @@
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
-.caps {
-  font-family: var(--font-sans);
-  text-transform: uppercase;
-  letter-spacing: 0.24em;
-  font-weight: 600;
-}
+@layer components {
+  .caps {
+    font-family: var(--font-sans);
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+    font-weight: 600;
+  }
 
-.frost-grain {
-  position: relative;
-}
+  .frost-grain {
+    position: relative;
+  }
 
-.frost-grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
-  background-size: 4px 4px;
-}
+  .frost-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
+  }
 
-.frost-glass {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(186, 230, 253, 0.03));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(186, 230, 253, 0.2);
-}
+  .frost-glass {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(186, 230, 253, 0.03));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(186, 230, 253, 0.2);
+  }
 
-.frost-stripes-pine {
-  background-color: #103818;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.032) 0,
-    rgba(255, 255, 255, 0.032) 32px,
-    transparent 32px,
-    transparent 64px
-  );
-}
+  .frost-stripes-pine {
+    background-color: #103818;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.032) 0,
+      rgba(255, 255, 255, 0.032) 32px,
+      transparent 32px,
+      transparent 64px
+    );
+  }
 
-.frost-stripes-cranberry {
-  background-color: #931015;
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.045) 0,
-    rgba(0, 0, 0, 0.045) 32px,
-    transparent 32px,
-    transparent 64px
-  );
-}
+  .frost-stripes-cranberry {
+    background-color: #931015;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.045) 0,
+      rgba(0, 0, 0, 0.045) 32px,
+      transparent 32px,
+      transparent 64px
+    );
+  }
 
-.font-tall {
-  font-family: var(--font-tall);
-}
+  .font-tall {
+    font-family: var(--font-tall);
+  }
 
-.frost-stripes-midnight {
-  background-color: #081526;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(125, 211, 252, 0.045) 0,
-    rgba(125, 211, 252, 0.045) 14px,
-    transparent 14px,
-    transparent 28px
-  );
+  .frost-stripes-midnight {
+    background-color: #081526;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(125, 211, 252, 0.045) 0,
+      rgba(125, 211, 252, 0.045) 14px,
+      transparent 14px,
+      transparent 28px
+    );
+  }
 }
 
 @keyframes frost-flicker {

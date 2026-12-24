@@ -18,8 +18,19 @@ export function InvitationGate({ onEnter }: { onEnter?: () => void }) {
 
   useEffect(() => {
     if (!open) {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
       onEnter?.();
+      return;
     }
+    const prevHtml = document.documentElement.style.overflow;
+    const prevBody = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = prevHtml;
+      document.body.style.overflow = prevBody;
+    };
   }, [open, onEnter]);
 
   const breakSeal = () => {
