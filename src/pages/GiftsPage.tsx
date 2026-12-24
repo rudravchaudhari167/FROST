@@ -1896,6 +1896,11 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
                     Open Gift Link
                   </button>
                 </div>
+                {shareUrl.length > 1800 && (
+                  <p className="mt-2.5 text-[0.68rem] leading-snug text-frost/65">
+                    Link is compressed automatically. Text-only gifts produce much shorter links than gifts containing photos or doodles.
+                  </p>
+                )}
               </div>
             )}
 

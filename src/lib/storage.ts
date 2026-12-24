@@ -336,28 +336,116 @@ export function deleteLocalGift(id: string) {
   );
 }
 
-export function encodePayload<T>(data: T): string {
-  const json = JSON.stringify(data);
-  const bytes = new TextEncoder().encode(json);
+function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = "";
-  bytes.forEach((b) => {
-    binary += String.fromCharCode(b);
-  });
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlToBytes(encoded: string): Uint8Array {
+  const padded = encoded.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((encoded.length + 3) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+export function encodePayload<T>(data: T): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  return bytesToBase64Url(bytes);
 }
 
 export function decodePayload<T>(encoded: string): T | null {
   try {
-    const padded = encoded.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((encoded.length + 3) % 4);
-    const binary = atob(padded);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
+    const raw = encoded.startsWith("z.") ? encoded.slice(2) : encoded;
+    if (encoded.startsWith("z.")) return null;
+    const bytes = base64UrlToBytes(raw);
     return JSON.parse(new TextDecoder().decode(bytes)) as T;
   } catch {
     return null;
   }
+}
+
+export async function encodeCompressedPayload<T>(data: T): Promise<string> {
+  const json = JSON.stringify(data);
+  const rawBytes = new TextEncoder().encode(json);
+  try {
+    if (typeof CompressionStream !== "undefined") {
+      const cs = new CompressionStream("deflate-raw");
+      const writer = cs.writable.getWriter();
+      await writer.write(rawBytes);
+      await writer.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      const compressed = `z.${bytesToBase64Url(new Uint8Array(buf))}`;
+      const plain = bytesToBase64Url(rawBytes);
+      return compressed.length < plain.length ? compressed : plain;
+    }
+  } catch {
+    // fallback to plain base64url
+  }
+  return bytesToBase64Url(rawBytes);
+}
+
+export async function decodeCompressedPayload<T>(encoded: string): Promise<T | null> {
+  try {
+    if (!encoded.startsWith("z.")) {
+      return decodePayload<T>(encoded);
+    }
+    if (typeof DecompressionStream === "undefined") return null;
+    const bytes = base64UrlToBytes(encoded.slice(2));
+    const ds = new DecompressionStream("deflate-raw");
+    const writer = ds.writable.getWriter();
+    await writer.write(bytes as unknown as BufferSource);
+    await writer.close();
+    const text = await new Response(ds.readable).text();
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}
+
+function compactGiftForUrl(gift: VirtualGift): Partial<VirtualGift> {
+  const items = gift.items.map((it) => {
+    const out: Record<string, string> = { id: it.id, type: it.type, title: it.title, body: it.body };
+    if (it.variant) out.variant = it.variant;
+    if (it.mediaUrl) out.mediaUrl = it.mediaUrl;
+    return out as unknown as VirtualGift["items"][number];
+  });
+  return {
+    id: gift.id,
+    recipient: gift.recipient,
+    sender: gift.sender,
+    heading: gift.heading,
+    wrapTheme: gift.wrapTheme,
+    ribbonColor: gift.ribbonColor,
+    sealText: gift.sealText,
+    ...(gift.wrapConfig ? { wrapConfig: gift.wrapConfig } : {}),
+    items,
+  };
+}
+
+function normalizeSharedGift(raw: Partial<VirtualGift>, fallbackId: string): VirtualGift {
+  const now = new Date().toISOString();
+  return {
+    id: raw.id || fallbackId,
+    recipient: raw.recipient || "",
+    sender: raw.sender || "",
+    heading: raw.heading || "A little Christmas surprise",
+    wrapTheme: raw.wrapTheme || "midnight",
+    ribbonColor: raw.ribbonColor || "gold",
+    sealText: raw.sealText || "F",
+    wrapConfig: raw.wrapConfig,
+    items: Array.isArray(raw.items) ? raw.items : [],
+    status: raw.status || "sent",
+    reactions: raw.reactions || [],
+    createdAt: raw.createdAt || now,
+    updatedAt: raw.updatedAt || now,
+  };
 }
 
 export async function publishOrSaveGift(gift: VirtualGift): Promise<{ gift: VirtualGift; shareUrl: string }> {
@@ -380,9 +468,9 @@ export async function publishOrSaveGift(gift: VirtualGift): Promise<{ gift: Virt
       }
     }
   } catch {
-    // Static / offline deployment fallback uses self-contained share URL
+    // Static / offline deployment fallback uses compressed self-contained share URL
   }
-  const encoded = encodePayload(gift);
+  const encoded = await encodeCompressedPayload(compactGiftForUrl(gift));
   return {
     gift,
     shareUrl: `${window.location.origin}/g/${encodeURIComponent(gift.id)}?d=${encoded}`,
@@ -391,8 +479,8 @@ export async function publishOrSaveGift(gift: VirtualGift): Promise<{ gift: Virt
 
 export async function fetchSharedGift(id: string, queryPayload?: string | null): Promise<VirtualGift | null> {
   if (queryPayload) {
-    const decoded = decodePayload<VirtualGift>(queryPayload);
-    if (decoded) return decoded;
+    const decoded = await decodeCompressedPayload<Partial<VirtualGift>>(queryPayload);
+    if (decoded) return normalizeSharedGift(decoded, id);
   }
   const local = getLocalGift(id);
   if (local) return local;

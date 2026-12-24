@@ -17,9 +17,9 @@ import { GlobeEditor } from "../components/GlobeEditor";
 import { frostAudio } from "../lib/audio";
 import { navigate, matchRoute } from "../lib/router";
 import {
-  decodePayload,
+  decodeCompressedPayload,
   deleteGlobe,
-  encodePayload,
+  encodeCompressedPayload,
   getGlobe,
   listGlobes,
   type SnowGlobeConfig,
@@ -139,6 +139,7 @@ function createBlankGlobe(): SnowGlobeConfig {
 export function GlobePage({ pathname, query }: { pathname: string; query: URLSearchParams }) {
   const [savedGlobes, setSavedGlobes] = useState<SnowGlobeConfig[]>(() => listGlobes());
   const [pickedTemplate, setPickedTemplate] = useState<SnowGlobeConfig | null>(null);
+  const [decodedSharedGlobe, setDecodedSharedGlobe] = useState<SnowGlobeConfig | null>(null);
   const [elfTip, setElfTip] = useState(
     "I've polished the glass and swept the snow. It's all ready for you!"
   );
@@ -154,11 +155,29 @@ export function GlobePage({ pathname, query }: { pathname: string; query: URLSea
     }
   }, [pathname]);
 
-  if (sharedPayload) {
-    const decoded = decodePayload<SnowGlobeConfig>(sharedPayload);
-    if (decoded) {
-      return <GlobeEditor initial={decoded} />;
+  useEffect(() => {
+    if (!sharedPayload) {
+      setDecodedSharedGlobe(null);
+      return;
     }
+    let cancelled = false;
+    void decodeCompressedPayload<SnowGlobeConfig>(sharedPayload).then((decoded) => {
+      if (!cancelled && decoded) {
+        const now = new Date().toISOString();
+        setDecodedSharedGlobe({
+          ...decoded,
+          createdAt: decoded.createdAt || now,
+          updatedAt: decoded.updatedAt || now,
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sharedPayload]);
+
+  if (sharedPayload && decodedSharedGlobe) {
+    return <GlobeEditor initial={decodedSharedGlobe} />;
   }
 
   if (pathname === "/globe/new") {
@@ -177,7 +196,9 @@ export function GlobePage({ pathname, query }: { pathname: string; query: URLSea
   }
 
   const handleCopyShare = async (globe: SnowGlobeConfig) => {
-    const url = `${window.location.origin}/globe?d=${encodePayload(globe)}`;
+    const { createdAt: _c, updatedAt: _u, ...compactGlobe } = globe;
+    const encoded = await encodeCompressedPayload(compactGlobe);
+    const url = `${window.location.origin}/globe?d=${encoded}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopiedId(globe.id);

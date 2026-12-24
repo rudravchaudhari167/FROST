@@ -40,7 +40,7 @@ import { frostAudio } from "../lib/audio";
 import { svgElementToPngDataUrl, triggerDownload } from "../lib/exportCanvas";
 import { navigate } from "../lib/router";
 import {
-  encodePayload,
+  encodeCompressedPayload,
   saveGlobe,
   unlockSticker,
   uid,
@@ -361,7 +361,9 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
   const handleCopyShare = async () => {
     const saved = { ...config, updatedAt: new Date().toISOString() };
     saveGlobe(saved);
-    const url = `${window.location.origin}/globe?d=${encodePayload(saved)}`;
+    const { createdAt: _c, updatedAt: _u, ...compactGlobe } = saved;
+    const encoded = await encodeCompressedPayload(compactGlobe);
+    const url = `${window.location.origin}/globe?d=${encoded}`;
     try {
       await navigator.clipboard.writeText(url);
       setSavedNotice("Link copied");
