@@ -234,7 +234,14 @@ export function PhotoBoothStudio() {
             const res = landmarker.detectForVideo(v, now);
             const firstFace = res.faceLandmarks?.[0];
             if (firstFace && firstFace.length > 454) {
-              nextPose = landmarksToPose(firstFace);
+              const stageRect = overlayLayerRef.current?.getBoundingClientRect();
+              nextPose = landmarksToPose(
+                firstFace,
+                v.videoWidth,
+                v.videoHeight,
+                stageRect?.width || 1280,
+                stageRect?.height || 800
+              );
             }
           } catch {
             // fallback below
@@ -531,7 +538,6 @@ export function PhotoBoothStudio() {
   const px = (v: number) => `${(v + adjustX) * 100}%`;
   const py = (v: number) => `${(v + adjustY) * 100}%`;
   const fwPct = pose.faceW * 100 * adjustScale;
-  const fhPct = pose.faceH * 100 * adjustScale;
 
   const renderTabGrid = () => {
     const noneTile = (active: boolean, onClick: () => void) => (
@@ -1018,14 +1024,14 @@ export function PhotoBoothStudio() {
                     data-tilt={pose.tiltDeg}
                     style={{
                       left: px(pose.cx),
-                      top: py(pose.cy + pose.faceH * 0.16),
-                      width: `${fwPct * 2.1}%`,
-                      height: `${fhPct * 2.4}%`,
-                      transform: `translate(-50%, -50%) rotate(${pose.tiltDeg}deg)`,
+                      top: py(pose.cy),
+                      width: `${fwPct * 2.55}%`,
+                      transformOrigin: "50% 43.55%",
+                      transform: `translate(-50%, -43.55%) rotate(${pose.tiltDeg}deg)`,
                     }}
                     className="absolute"
                   >
-                    <CharacterOverlaySvg id={booth.character} className="h-full w-full" />
+                    <CharacterOverlaySvg id={booth.character} className="block h-auto w-full" />
                   </div>
                 )}
 
@@ -1066,9 +1072,10 @@ export function PhotoBoothStudio() {
                     data-tilt={pose.tiltDeg}
                     style={{
                       left: px(pose.cx),
-                      top: py(pose.foreheadY - pose.faceH * 0.1),
-                      width: `${fwPct * 1.48}%`,
-                      transform: `translate(-50%, -62%) rotate(${pose.tiltDeg}deg)`,
+                      top: py(pose.foreheadY - pose.faceH * 0.16),
+                      width: `${fwPct * 1.62}%`,
+                      transformOrigin: "50% 82%",
+                      transform: `translate(-50%, -82%) rotate(${pose.tiltDeg}deg)`,
                     }}
                     className="absolute"
                   >
@@ -1082,9 +1089,13 @@ export function PhotoBoothStudio() {
                     data-tilt={pose.tiltDeg}
                     style={{
                       left: px(pose.cx),
-                      top: py(booth.beard === "moustache" ? pose.mouthY - pose.faceH * 0.04 : pose.chinY - pose.faceH * 0.08),
-                      width: `${fwPct * (booth.beard === "moustache" ? 0.85 : 1.25)}%`,
-                      transform: `translate(-50%, ${booth.beard === "moustache" ? "-40%" : "-28%"}) rotate(${pose.tiltDeg}deg)`,
+                      top: py(
+                        booth.beard === "moustache"
+                          ? (pose.noseY + pose.mouthY) / 2
+                          : pose.mouthY + pose.faceH * 0.03
+                      ),
+                      width: `${fwPct * (booth.beard === "moustache" ? 0.86 : 1.32)}%`,
+                      transform: `translate(-50%, ${booth.beard === "moustache" ? "-45%" : "-20%"}) rotate(${pose.tiltDeg}deg)`,
                     }}
                     className="absolute"
                   >
@@ -1097,9 +1108,9 @@ export function PhotoBoothStudio() {
                     data-booth-prop="glasses"
                     data-tilt={pose.tiltDeg}
                     style={{
-                      left: px(pose.cx),
+                      left: px(pose.eyeX),
                       top: py(pose.eyeY),
-                      width: `${fwPct * 1.15}%`,
+                      width: `${fwPct * 1.24}%`,
                       transform: `translate(-50%, -50%) rotate(${pose.tiltDeg}deg)`,
                     }}
                     className="absolute"

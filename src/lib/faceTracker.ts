@@ -5,6 +5,7 @@ export interface FacePose {
   faceH: number; // 0..1 normalized height
   tiltDeg: number; // degrees head roll
   foreheadY: number;
+  eyeX: number;
   eyeY: number;
   noseX: number;
   noseY: number;
@@ -22,21 +23,22 @@ export interface FacePose {
 export const DEFAULT_FACE_POSE: FacePose = {
   cx: 0.5,
   cy: 0.44,
-  faceW: 0.24,
+  faceW: 0.22,
   faceH: 0.36,
   tiltDeg: 0,
-  foreheadY: 0.24,
-  eyeY: 0.38,
+  foreheadY: 0.26,
+  eyeX: 0.5,
+  eyeY: 0.4,
   noseX: 0.5,
-  noseY: 0.45,
-  mouthY: 0.51,
-  chinY: 0.61,
-  leftEarX: 0.38,
-  rightEarX: 0.62,
-  earY: 0.42,
-  cheekLeftX: 0.42,
-  cheekRightX: 0.58,
-  cheekY: 0.46,
+  noseY: 0.47,
+  mouthY: 0.53,
+  chinY: 0.62,
+  leftEarX: 0.39,
+  rightEarX: 0.61,
+  earY: 0.43,
+  cheekLeftX: 0.43,
+  cheekRightX: 0.57,
+  cheekY: 0.48,
   engine: "default",
 };
 
@@ -52,6 +54,7 @@ export function smoothPose(prev: FacePose, next: FacePose, alpha = 0.28): FacePo
     faceH: lerp(prev.faceH, next.faceH, alpha),
     tiltDeg: lerp(prev.tiltDeg, next.tiltDeg, alpha),
     foreheadY: lerp(prev.foreheadY, next.foreheadY, alpha),
+    eyeX: lerp(prev.eyeX, next.eyeX, alpha),
     eyeY: lerp(prev.eyeY, next.eyeY, alpha),
     noseX: lerp(prev.noseX, next.noseX, alpha),
     noseY: lerp(prev.noseY, next.noseY, alpha),
@@ -78,9 +81,51 @@ interface MediaPipeLandmarker {
   close(): void;
 }
 
-export function landmarksToPose(lm: Landmark[]): FacePose {
-  const mx = (i: number) => 1 - lm[i].x; // Mirror for front-facing camera
-  const my = (i: number) => lm[i].y;
+/**
+ * Maps a normalized coordinate (0..1) from raw video pixels to the displayed
+ * object-cover stage viewport so props match exact visible pixels even when
+ * webcam aspect ratio (e.g. 16:9 / 4:3) differs from stage aspect ratio (16:10).
+ */
+export function makeCoverMapper(
+  videoW: number,
+  videoH: number,
+  stageW: number,
+  stageH: number
+): { mx: (nx: number) => number; my: (ny: number) => number; scaleX: number; scaleY: number } {
+  if (!videoW || !videoH || !stageW || !stageH) {
+    return { mx: (nx) => 1 - nx, my: (ny) => ny, scaleX: 1, scaleY: 1 };
+  }
+  const srcRatio = videoW / videoH;
+  const dstRatio = stageW / stageH;
+  let cropW = 1;
+  let cropH = 1;
+  let offX = 0;
+  let offY = 0;
+  if (srcRatio > dstRatio) {
+    cropW = dstRatio / srcRatio;
+    offX = (1 - cropW) / 2;
+  } else {
+    cropH = srcRatio / dstRatio;
+    offY = (1 - cropH) / 2;
+  }
+  return {
+    mx: (nx: number) => (1 - nx - offX) / cropW,
+    my: (ny: number) => (ny - offY) / cropH,
+    scaleX: 1 / cropW,
+    scaleY: 1 / cropH,
+  };
+}
+
+export function landmarksToPose(
+  lm: Landmark[],
+  videoW = 1280,
+  videoH = 720,
+  stageW = 1280,
+  stageH = 800
+): FacePose {
+  const mapper = makeCoverMapper(videoW, videoH, stageW, stageH);
+  const mx = (i: number) => mapper.mx(lm[i].x);
+  const my = (i: number) => mapper.my(lm[i].y);
 
   const topX = mx(10);
   const topY = my(10);
@@ -96,7 +141,6 @@ export function landmarksToPose(lm: Landmark[]): FacePose {
   const rEyeX = (mx(362) + mx(263)) / 2;
   const rEyeY = (my(362) + my(263)) / 2;
 
-  // Ensure left < right in mirrored screen coordinates
   const minEarX = Math.min(lEarX, rEarX);
   const maxEarX = Math.max(lEarX, rEarX);
   const eyeLeftX = Math.min(lEyeX, rEyeX);
@@ -104,11 +148,14 @@ export function landmarksToPose(lm: Landmark[]): FacePose {
   const eyeRightX = Math.max(lEyeX, rEyeX);
   const eyeRightY = lEyeX < rEyeX ? rEyeY : lEyeY;
 
-  const tiltDeg = (Math.atan2(eyeRightY - eyeLeftY, eyeRightX - eyeLeftX) * 180) / Math.PI;
-  const faceW = Math.max(0.09, Math.min(0.65, maxEarX - minEarX));
-  const faceH = Math.max(0.14, Math.min(0.85, Math.abs(chinY - topY)));
-  const cx = (topX + chinX) / 2;
-  const cy = (topY + chinY) / 2;
+  // Correct tilt angle for viewport aspect ratio
+  const aspect = stageW && stageH ? stageW / stageH : 1.6;
+  const tiltDeg = (Math.atan2(eyeRightY - eyeLeftY, (eyeRightX - eyeLeftX) * aspect) * 180) / Math.PI;
+  const faceW = Math.max(0.08, Math.min(0.7, maxEarX - minEarX));
+  const faceH = Math.max(0.14, Math.min(0.9, Math.abs(chinY - topY)));
+  // True center of the visible face oval (slightly above landmark midpoint to account for hair/brow)
+  const cx = (lEarX + rEarX + topX + chinX) / 4;
+  const cy = (topY + chinY) / 2 - faceH * 0.02;
 
   return {
     cx,
@@ -117,6 +164,7 @@ export function landmarksToPose(lm: Landmark[]): FacePose {
     faceH,
     tiltDeg: Math.max(-35, Math.min(35, tiltDeg)),
     foreheadY: topY,
+    eyeX: (lEyeX + rEyeX) / 2,
     eyeY: (lEyeY + rEyeY) / 2,
     noseX: mx(1),
     noseY: my(1),
@@ -239,6 +287,7 @@ export function estimateFacePoseLocal(
     faceH,
     tiltDeg: 0,
     foreheadY: Math.max(0.08, cy - faceH * 0.48),
+    eyeX: cx,
     eyeY: cy - faceH * 0.12,
     noseX: cx,
     noseY: cy + faceH * 0.05,

@@ -360,99 +360,125 @@ export function CharacterOverlaySvg({
   id: string;
   className?: string;
 }): React.ReactElement {
-  // Centered around face opening (cx=0, cy=0, radius ~ 42) so real camera face fits cleanly inside!
+  /**
+   * Unified face-opening frame centered at (0, 0) with oval clear zone:
+   *   rx ≈ 50, ry ≈ 60 (covering hairline at y=-60 to chin at y=+60).
+   * In viewBox="-120 -135 240 310", (0,0) sits at X=50%, Y=135/310=43.55%.
+   * Hats & halos sit strictly above y=-60; bodies & beards strictly below y=+58.
+   */
   return (
-    <svg viewBox="-110 -125 220 280" className={className} aria-hidden="true">
+    <svg viewBox="-120 -135 240 310" className={className} aria-hidden="true">
       {id === "elf" && (
         <g>
-          <path d="M-40 42 H40 L52 128 H-52 Z" fill="#15803d" />
-          <rect x="-46" y="76" width="92" height="12" fill="#0f172a" />
-          <rect x="-10" y="72" width="20" height="20" rx="2" fill="#fbbf24" />
-          <path d="M-42 42 L-22 60 L0 44 L22 60 L42 42" fill="#dc2626" />
-          <rect x="-24" y="128" width="14" height="22" fill="#dc2626" />
-          <rect x="10" y="128" width="14" height="22" fill="#f8fbff" />
-          <path d="M-46 -32 Q0 -116 54 -48 Q38 -36 46 -32 Z" fill="#15803d" />
-          <rect x="-50" y="-42" width="100" height="16" rx="8" fill="#dc2626" />
-          <circle cx="56" cy="-46" r="10" fill="#fbbf24" />
+          {/* Body under chin */}
+          <path d="M-46 62 H46 L62 158 H-62 Z" fill="#15803d" />
+          <rect x="-54" y="102" width="108" height="14" fill="#0f172a" />
+          <rect x="-12" y="97" width="24" height="24" rx="3" fill="#fbbf24" />
+          <path d="M-48 62 L-24 84 L0 64 L24 84 L48 62" fill="#dc2626" />
+          <rect x="-26" y="154" width="16" height="18" fill="#dc2626" />
+          <rect x="10" y="154" width="16" height="18" fill="#f8fbff" />
+          {/* Elf Ears */}
+          <path d="M-50 -4 L-84 -24 L-50 20 Z M50 -4 L84 -24 L50 20 Z" fill="#f3cfb2" />
+          {/* Hat perched cleanly above hairline y=-60 */}
+          <path d="M-56 -56 Q0 -134 62 -76 Q44 -60 56 -56 Z" fill="#15803d" />
+          <rect x="-62" y="-64" width="124" height="18" rx="9" fill="#dc2626" />
+          <circle cx="64" cy="-74" r="11" fill="#fbbf24" />
         </g>
       )}
       {id === "bauble" && (
         <g>
           <defs>
             <mask id="baubleFaceCut">
-              <rect x="-110" y="-125" width="220" height="280" fill="white" />
-              <circle cx="0" cy="0" r="44" fill="black" />
+              <rect x="-120" y="-135" width="240" height="310" fill="white" />
+              <ellipse cx="0" cy="0" rx="52" ry="60" fill="black" />
             </mask>
           </defs>
-          <rect x="-18" y="-98" width="36" height="20" rx="3" fill="#e8b86d" />
-          <circle cx="0" cy="-108" r="9" fill="none" stroke="#e8b86d" strokeWidth="4" />
-          <circle cx="0" cy="0" r="82" fill="#b91c1c" mask="url(#baubleFaceCut)" />
-          <circle cx="0" cy="0" r="45" fill="none" stroke="#f8fbff" strokeWidth="5" />
-          <circle cx="-58" cy="0" r="4" fill="#fef08a" />
-          <circle cx="58" cy="0" r="4" fill="#fef08a" />
-          <circle cx="0" cy="60" r="4" fill="#fef08a" />
+          <rect x="-22" y="-114" width="44" height="22" rx="4" fill="#e8b86d" />
+          <circle cx="0" cy="-124" r="9" fill="none" stroke="#e8b86d" strokeWidth="4" />
+          <circle cx="0" cy="0" r="94" fill="#b91c1c" mask="url(#baubleFaceCut)" />
+          <ellipse cx="0" cy="0" rx="53" ry="61" fill="none" stroke="#f8fbff" strokeWidth="5" />
+          <circle cx="-72" cy="0" r="4.5" fill="#fef08a" />
+          <circle cx="72" cy="0" r="4.5" fill="#fef08a" />
+          <circle cx="0" cy="76" r="4.5" fill="#fef08a" />
         </g>
       )}
       {id === "rudolph" && (
         <g>
-          <path d="M-24 -50 L-54 -108 M-40 -80 L-68 -86 M24 -50 L54 -108 M40 -80 L68 -86" stroke="#78350f" strokeWidth="9" strokeLinecap="round" />
-          <ellipse cx="-52" cy="-28" rx="18" ry="10" fill="#7c4728" transform="rotate(-24 -52 -28)" />
-          <ellipse cx="52" cy="-28" rx="18" ry="10" fill="#7c4728" transform="rotate(24 52 -28)" />
-          <path d="M-38 42 H38 L46 126 H-46 Z" fill="#7c4728" />
-          <rect x="-42" y="42" width="84" height="16" rx="6" fill="#dc2626" />
-          <circle cx="0" cy="24" r="11" fill="#dc2626" />
+          {/* Antlers high above hairline */}
+          <path d="M-30 -64 L-66 -124 M-48 -94 L-80 -100 M30 -64 L66 -124 M48 -94 L80 -100" stroke="#78350f" strokeWidth="11" strokeLinecap="round" />
+          <ellipse cx="-62" cy="-34" rx="22" ry="12" fill="#7c4728" transform="rotate(-24 -62 -34)" />
+          <ellipse cx="62" cy="-34" rx="22" ry="12" fill="#7c4728" transform="rotate(24 62 -34)" />
+          {/* Reindeer Sweater Body under chin */}
+          <path d="M-46 62 H46 L58 158 H-58 Z" fill="#7c4728" />
+          <rect x="-50" y="60" width="100" height="18" rx="7" fill="#dc2626" />
+          <rect x="20" y="76" width="18" height="38" rx="4" fill="#dc2626" />
+          {/* Shiny Nose subtly centered */}
+          <circle cx="0" cy="10" r="12" fill="#dc2626" />
+          <circle cx="-4" cy="6" r="3.5" fill="#fecaca" opacity="0.7" />
         </g>
       )}
       {id === "snowman" && (
         <g>
-          <rect x="-34" y="-98" width="68" height="46" rx="4" fill="#0f172a" />
-          <rect x="-48" y="-56" width="96" height="12" rx="4" fill="#0f172a" />
-          <rect x="-34" y="-66" width="68" height="10" fill="#dc2626" />
-          <circle cx="0" cy="90" r="56" fill="#f8fbff" />
-          <circle cx="0" cy="74" r="5" fill="#0f172a" />
-          <circle cx="0" cy="98" r="5" fill="#0f172a" />
-          <rect x="-40" y="38" width="80" height="16" rx="6" fill="#14532d" />
-          <rect x="14" y="52" width="18" height="44" rx="4" fill="#14532d" />
+          {/* Top Hat perched above hairline */}
+          <rect x="-40" y="-124" width="80" height="54" rx="5" fill="#0f172a" />
+          <rect x="-40" y="-82" width="80" height="12" fill="#dc2626" />
+          <rect x="-58" y="-70" width="116" height="14" rx="5" fill="#0f172a" />
+          {/* Scarf & Snowman Torso under chin */}
+          <circle cx="0" cy="112" r="58" fill="#f8fbff" />
+          <circle cx="0" cy="96" r="6" fill="#0f172a" />
+          <circle cx="0" cy="122" r="6" fill="#0f172a" />
+          <rect x="-48" y="58" width="96" height="18" rx="7" fill="#14532d" />
+          <rect x="18" y="74" width="20" height="48" rx="4" fill="#14532d" />
         </g>
       )}
       {id === "santa" && (
         <g>
-          <path d="M-50 40 H50 L60 132 H-60 Z" fill="#b91c1c" />
-          <rect x="-54" y="82" width="108" height="14" fill="#0f172a" />
-          <rect x="-12" y="78" width="24" height="22" rx="3" fill="#eab308" />
-          <path d="M-48 -36 Q0 -116 56 -54 Z" fill="#b91c1c" />
-          <rect x="-52" y="-44" width="104" height="18" rx="9" fill="#f8fbff" />
-          <circle cx="58" cy="-52" r="12" fill="#f8fbff" />
-          <path d="M-40 34 Q0 76 40 34 Q22 24 0 34 Q-22 24 -40 34Z" fill="#f8fbff" />
+          {/* Red Suit Body below beard */}
+          <path d="M-56 76 H56 L68 164 H-68 Z" fill="#b91c1c" />
+          <rect x="-62" y="114" width="124" height="16" fill="#0f172a" />
+          <rect x="-14" y="109" width="28" height="26" rx="3" fill="#eab308" />
+          {/* Fluffy White Beard strictly under chin (leaving mouth/eyes/nose clear!) */}
+          <path d="M-54 46 Q-58 98 0 112 Q58 98 54 46 Q32 62 0 58 Q-32 62 -54 46 Z" fill="#f8fbff" />
+          {/* Santa Hat perched above hairline */}
+          <path d="M-58 -58 Q0 -132 68 -74 Q54 -60 58 -56 Z" fill="#b91c1c" />
+          <rect x="-62" y="-68" width="124" height="22" rx="11" fill="#f8fbff" />
+          <circle cx="70" cy="-72" r="14" fill="#f8fbff" />
         </g>
       )}
       {id === "gingerbread" && (
         <g>
-          <path d="M-42 42 L-82 62 M42 42 L82 62" stroke="#9a5c32" strokeWidth="26" strokeLinecap="round" />
-          <rect x="-38" y="42" width="76" height="86" rx="20" fill="#9a5c32" />
-          <circle cx="0" cy="68" r="6" fill="#dc2626" />
-          <circle cx="0" cy="94" r="6" fill="#16a34a" />
-          <rect x="-28" y="118" width="22" height="32" rx="10" fill="#9a5c32" />
-          <rect x="6" y="118" width="22" height="32" rx="10" fill="#9a5c32" />
-          <circle cx="0" cy="-4" r="56" fill="none" stroke="#9a5c32" strokeWidth="18" />
+          {/* Wide Open Oval Ring framing entire head cleanly from forehead to chin */}
+          <ellipse cx="0" cy="0" rx="58" ry="68" fill="none" stroke="#9a5c32" strokeWidth="18" />
+          {/* Arms & Torso strictly under chin */}
+          <path d="M-46 68 L-94 94 M46 68 L94 94" stroke="#9a5c32" strokeWidth="26" strokeLinecap="round" />
+          <rect x="-42" y="66" width="84" height="76" rx="18" fill="#9a5c32" />
+          <circle cx="0" cy="90" r="6.5" fill="#dc2626" />
+          <circle cx="0" cy="116" r="6.5" fill="#16a34a" />
+          <rect x="-32" y="132" width="24" height="32" rx="11" fill="#9a5c32" />
+          <rect x="8" y="132" width="24" height="32" rx="11" fill="#9a5c32" />
         </g>
       )}
       {id === "angel" && (
         <g>
-          <ellipse cx="-58" cy="66" rx="34" ry="18" fill="#f8fbff" transform="rotate(-24 -58 66)" />
-          <ellipse cx="58" cy="66" rx="34" ry="18" fill="#f8fbff" transform="rotate(24 58 66)" />
-          <path d="M-34 40 H34 L58 136 H-58 Z" fill="#fef3c7" />
-          <ellipse cx="0" cy="-64" rx="34" ry="9" fill="none" stroke="#fbbf24" strokeWidth="5" />
+          {/* Halo floating high above head crown */}
+          <ellipse cx="0" cy="-94" rx="44" ry="11" fill="none" stroke="#fbbf24" strokeWidth="6" />
+          {/* Wings behind shoulders */}
+          <ellipse cx="-66" cy="96" rx="42" ry="22" fill="#f8fbff" transform="rotate(-24 -66 96)" />
+          <ellipse cx="66" cy="96" rx="42" ry="22" fill="#f8fbff" transform="rotate(24 66 96)" />
+          {/* Gown strictly under chin */}
+          <path d="M-40 64 H40 L68 164 H-68 Z" fill="#fef3c7" />
         </g>
       )}
       {id === "penguin" && (
         <g>
-          <ellipse cx="0" cy="86" rx="54" ry="62" fill="#0f172a" />
-          <ellipse cx="0" cy="90" rx="36" ry="48" fill="#f8fbff" />
-          <rect x="-38" y="38" width="76" height="14" rx="5" fill="#dc2626" />
-          <ellipse cx="-24" cy="144" rx="14" ry="7" fill="#f97316" />
-          <ellipse cx="24" cy="144" rx="14" ry="7" fill="#f97316" />
-          <circle cx="0" cy="-2" r="52" fill="none" stroke="#0f172a" strokeWidth="16" />
+          {/* Hood Ring framing entire head cleanly */}
+          <ellipse cx="0" cy="0" rx="58" ry="66" fill="none" stroke="#0f172a" strokeWidth="18" />
+          {/* Body under chin */}
+          <ellipse cx="0" cy="114" rx="58" ry="56" fill="#0f172a" />
+          <ellipse cx="0" cy="118" rx="38" ry="44" fill="#f8fbff" />
+          <rect x="-44" y="60" width="88" height="16" rx="6" fill="#dc2626" />
+          <ellipse cx="-26" cy="162" rx="16" ry="8" fill="#f97316" />
+          <ellipse cx="26" cy="162" rx="16" ry="8" fill="#f97316" />
         </g>
       )}
     </svg>
