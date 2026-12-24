@@ -32,7 +32,7 @@ export function SnowCanvas({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motionFactor = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.38 : 1;
     let flakes: Flake[] = [];
     let width = 0;
     let height = 0;
@@ -41,30 +41,35 @@ export function SnowCanvas({
     let lastTime = performance.now();
 
     const makeFlake = (randomY = true): Flake => {
-      const weight = Math.random();
+      const depth = Math.random();
       return {
         x: Math.random() * width,
-        y: randomY ? Math.random() * height : -8,
-        r: 0.7 + weight * 2.4,
-        speed: 16 + weight * 48,
-        drift: (Math.random() - 0.5) * 16,
+        y: randomY ? Math.random() * height : -10,
+        r: 0.9 + depth * 2.5,
+        speed: (18 + depth * 42) * motionFactor,
+        drift: ((Math.random() - 0.5) * 14) * motionFactor,
         wobble: Math.random() * Math.PI * 2,
-        wobbleSpeed: 0.4 + Math.random() * 1.1,
-        alpha: 0.25 + weight * 0.65,
+        wobbleSpeed: (0.45 + Math.random() * 0.95) * motionFactor,
+        alpha: 0.3 + depth * 0.62,
       };
     };
 
     const resize = () => {
+      const nextW = canvas.offsetWidth;
+      const nextH = canvas.offsetHeight;
+      if (Math.abs(nextW - width) < 3 && Math.abs(nextH - height) < 3 && flakes.length > 0) {
+        return;
+      }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = canvas.offsetWidth;
-      height = canvas.offsetHeight;
+      width = nextW;
+      height = nextH;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const count = Math.min(
-        Math.round(((width * height) / 9500) * density * (reducedMotion ? 0.25 : 1)),
-        260
+        Math.round(((width * height) / 8500) * density * (motionFactor < 1 ? 0.5 : 1)),
+        280
       );
       flakes = Array.from({ length: count }, () => makeFlake(true));
       drawStatic();
@@ -88,10 +93,10 @@ export function SnowCanvas({
       for (const f of flakes) {
         f.wobble += f.wobbleSpeed * dt;
         f.y += f.speed * dt;
-        f.x += (f.drift + Math.sin(f.wobble) * 12) * dt;
-        if (f.y > height + 6) Object.assign(f, makeFlake(false));
-        if (f.x > width + 6) f.x = -6;
-        if (f.x < -6) f.x = width + 6;
+        f.x += (f.drift + Math.sin(f.wobble) * 14 * motionFactor) * dt;
+        if (f.y > height + 8) Object.assign(f, makeFlake(false));
+        if (f.x > width + 8) f.x = -8;
+        if (f.x < -8) f.x = width + 8;
         ctx.beginPath();
         ctx.fillStyle = `rgba(${color}, ${f.alpha})`;
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
@@ -102,7 +107,7 @@ export function SnowCanvas({
 
     const syncLoop = () => {
       cancelAnimationFrame(rafId);
-      if (paused || reducedMotion || !visible || document.hidden) {
+      if (paused || !visible || document.hidden) {
         drawStatic();
         return;
       }

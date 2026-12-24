@@ -120,7 +120,7 @@ export function VillageMap() {
           aria-label="Interactive Frost Village Map"
           className="relative mt-8 overflow-hidden rounded-2xl border border-snow/20 bg-[#0d1e38] shadow-[0_32px_60px_-20px_rgba(0,0,0,0.65)]"
         >
-          <SnowCanvas density={0.4} className="z-10" />
+          <SnowCanvas density={0.9} className="z-20" />
 
           <svg
             viewBox="0 0 1600 900"
@@ -168,22 +168,50 @@ export function VillageMap() {
             <circle cx="1370" cy="145" r="105" fill="url(#vmMoonGlow)" />
             <circle cx="1370" cy="145" r="46" fill="#fff7dc" />
 
-            {/* Santa's Sleigh & Reindeer in the sky */}
-            <motion.g
-              initial={{ x: -30 }}
-              animate={{ x: [0, 38, 0], y: [0, -6, 0] }}
-              transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <path d="M380 158 q18 14 48 10 l14 -14 h-48z" fill="#9b0e14" />
-              <path d="M376 172 h56" stroke="#d8c3a8" strokeWidth="3" strokeLinecap="round" />
-              <path d="M432 162 l74 -6" stroke="#d8c3a8" strokeWidth="1.5" />
-              {[458, 482, 506].map((rx) => (
-                <g key={rx} transform={`translate(${rx} 152)`}>
-                  <ellipse cx="0" cy="4" rx="9" ry="4" fill="#6b4226" />
-                  <circle cx="8" cy="0" r="3.5" fill="#6b4226" />
+            {/* Santa's Sleigh & Reindeer smoothly gliding across the night sky */}
+            <g className="animate-frost-sleigh" style={{ transformOrigin: "80px 148px" }}>
+              {/* Stardust sparkle wake behind sleigh */}
+              <path
+                d="M-76 164 Q-32 162 -4 156"
+                stroke="#fde68a"
+                strokeWidth="2.5"
+                strokeDasharray="3 8"
+                strokeLinecap="round"
+                opacity="0.7"
+              />
+              {[-62, -40, -18].map((dx, idx) => (
+                <circle
+                  key={dx}
+                  cx={dx}
+                  cy={158 + (idx % 2 === 0 ? -4 : 3)}
+                  r={2.2 - idx * 0.4}
+                  fill="#fef08a"
+                  opacity="0.75"
+                />
+              ))}
+              {/* Sleigh Runners & Body */}
+              <path d="M-8 168 h54 q8 0 10 -6" fill="none" stroke="#e8b86d" strokeWidth="3.2" strokeLinecap="round" />
+              <path d="M8 168 v-7 M36 168 v-7" stroke="#e8b86d" strokeWidth="2.5" />
+              <path d="M-4 148 q14 16 46 13 l13 -15 h-44 q-7 0 -15 2z" fill="#b91c1c" />
+              {/* Gift sack & Santa silhouette */}
+              <circle cx="14" cy="144" r="9" fill="#92400e" />
+              <circle cx="28" cy="141" r="6" fill="#dc2626" />
+              <circle cx="29" cy="133" r="4.5" fill="#fde6d2" />
+              <path d="M24 131 q6 -8 12 -3 l-2 3z" fill="#dc2626" />
+              <circle cx="36" cy="129" r="2" fill="#ffffff" />
+              {/* Golden Reins */}
+              <path d="M46 149 L136 143" stroke="#e8b86d" strokeWidth="1.4" opacity="0.85" />
+              {/* Three Flying Reindeer + Rudolph glowing nose */}
+              {[84, 112, 140].map((rx, idx) => (
+                <g key={rx} transform={`translate(${rx} ${142 - idx * 2})`}>
+                  <ellipse cx="0" cy="4" rx="10" ry="4.5" fill="#7c4728" />
+                  <path d="M-7 7 l-4 6 M4 7 l5 6" stroke="#7c4728" strokeWidth="2.2" strokeLinecap="round" />
+                  <circle cx="9" cy="-1" r="4" fill="#7c4728" />
+                  <path d="M8 -5 l-2 -6 M10 -5 l3 -6" stroke="#e8b86d" strokeWidth="1.5" strokeLinecap="round" />
+                  {idx === 2 && <circle cx="13.5" cy="-1" r="2.2" fill="#ef4444" />}
                 </g>
               ))}
-            </motion.g>
+            </g>
 
             {/* Distant Alps */}
             <path
