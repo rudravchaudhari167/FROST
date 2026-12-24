@@ -117,6 +117,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
   const [hasShaken, setHasShaken] = useState(false);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
   const stopCarolRef = useRef<(() => void) | null>(null);
   const dragRef = useRef<{
     id: string;
@@ -270,6 +271,34 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
     } finally {
       setSelectedId(prevSel);
     }
+  };
+
+  const handleAddFramedPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 480;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+        const compressed = c.toDataURL("image/jpeg", 0.8);
+        pushHistory();
+        setConfig((prev) => ({
+          ...prev,
+          framedPhotoUrl: compressed,
+          updatedAt: new Date().toISOString(),
+        }));
+        frostAudio.playTone("sparkle");
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   const handleCopyShare = async () => {
@@ -556,10 +585,10 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
 
                 {/* Engraved Name Plaque */}
                 <rect
-                  x="148"
-                  y="366"
-                  width="144"
-                  height="34"
+                  x="136"
+                  y="362"
+                  width="168"
+                  height={config.engravedMessage?.trim() ? "42" : "34"}
                   rx="4"
                   fill="rgba(0,0,0,0.28)"
                   stroke={activeBase.trim}
@@ -567,15 +596,29 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                 />
                 <text
                   x="220"
-                  y="388"
+                  y={config.engravedMessage?.trim() ? "380" : "384"}
                   textAnchor="middle"
                   fill={config.base === "marble" ? "#1e293b" : "#fffbf4"}
                   fontSize="14"
-                  letterSpacing="2.4"
+                  letterSpacing="2.2"
                   fontFamily="Cormorant Garamond, Georgia, serif"
                 >
-                  {(config.plaque || "HELLO").toUpperCase().slice(0, 18)}
+                  {(config.plaque?.trim() || config.initials?.trim() || "HELLO").toUpperCase().slice(0, 18)}
                 </text>
+                {config.engravedMessage?.trim() && (
+                  <text
+                    x="220"
+                    y="396"
+                    textAnchor="middle"
+                    fill={config.base === "marble" ? "#334155" : "#fde68a"}
+                    fontSize="9.5"
+                    fontStyle="italic"
+                    letterSpacing="0.8"
+                    fontFamily="Cormorant Garamond, Georgia, serif"
+                  >
+                    {config.engravedMessage.trim().slice(0, 28)}
+                  </text>
+                )}
 
                 {/* Glass Interior */}
                 <g clipPath="url(#edDomeClip)">
@@ -606,6 +649,21 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
 
                   {config.terrain === "lake" && (
                     <ellipse cx="220" cy="316" rx="110" ry="26" fill="#a8d5ee" opacity="0.92" />
+                  )}
+
+                  {/* Optional Framed Photo Keepsake */}
+                  {config.framedPhotoUrl && (
+                    <g transform="translate(220 158) rotate(-4)">
+                      <rect x="-42" y="-34" width="84" height="68" rx="4" fill="#fffdf8" stroke="#e8b86d" strokeWidth="3.5" />
+                      <image
+                        href={config.framedPhotoUrl}
+                        x="-36"
+                        y="-28"
+                        width="72"
+                        height="56"
+                        preserveAspectRatio="xMidYMid slice"
+                      />
+                    </g>
                   )}
 
                   {/* Draggable Placed Decorations */}
@@ -902,26 +960,137 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
             {rightTab === "yours" && (
               <div className="space-y-4">
                 <label className="block">
-                  <span className="caps text-[0.52rem] font-semibold text-[#0369a1]">Globe title</span>
+                  <span className="caps text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">
+                    Name your world
+                  </span>
                   <input
                     type="text"
                     value={config.title}
-                    onChange={(e) => setConfig((p) => ({ ...p, title: e.target.value }))}
-                    className="font-display mt-1.5 w-full rounded border border-[#0c4a6e]/20 bg-white px-3 py-2 text-base focus:border-[#0369a1] focus:outline-none"
+                    onChange={(e) => {
+                      setConfig((p) => ({ ...p, title: e.target.value }));
+                      setSavedNotice(null);
+                    }}
+                    placeholder="Christmas Village"
+                    className="font-display mt-1.5 w-full rounded border border-[#0c4a6e]/20 bg-white px-3 py-2 text-base text-[#0a1d36] focus:border-[#0369a1] focus:outline-none"
                   />
                 </label>
+
                 <label className="block">
-                  <span className="caps text-[0.52rem] font-semibold text-[#0369a1]">Base plaque engraving</span>
+                  <span className="caps text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">
+                    Your name on the base
+                  </span>
                   <input
                     type="text"
                     value={config.plaque}
                     maxLength={18}
-                    onChange={(e) => setConfig((p) => ({ ...p, plaque: e.target.value }))}
-                    placeholder="HELLO"
-                    className="font-display mt-1.5 w-full rounded border border-[#0c4a6e]/20 bg-white px-3 py-2 text-base uppercase focus:border-[#0369a1] focus:outline-none"
+                    onChange={(e) => {
+                      setConfig((p) => ({ ...p, plaque: e.target.value }));
+                      setSavedNotice(null);
+                    }}
+                    placeholder="Hello"
+                    className="font-display mt-1.5 w-full rounded border border-[#0c4a6e]/20 bg-white px-3 py-2 text-base text-[#0a1d36] focus:border-[#0369a1] focus:outline-none"
                   />
                 </label>
-                <div className="flex flex-col gap-2 pt-2">
+
+                <label className="block">
+                  <span className="caps text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">
+                    Or just initials
+                  </span>
+                  <input
+                    type="text"
+                    value={config.initials || ""}
+                    maxLength={5}
+                    onChange={(e) => {
+                      setConfig((p) => ({ ...p, initials: e.target.value.toUpperCase() }));
+                      setSavedNotice(null);
+                    }}
+                    placeholder=""
+                    className="font-display mt-1.5 w-full rounded border border-[#0c4a6e]/20 bg-white px-3 py-2 text-base uppercase text-[#0a1d36] focus:border-[#0369a1] focus:outline-none"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="caps text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">
+                    Engraved message
+                  </span>
+                  <input
+                    type="text"
+                    value={config.engravedMessage || ""}
+                    maxLength={28}
+                    onChange={(e) => {
+                      setConfig((p) => ({ ...p, engravedMessage: e.target.value }));
+                      setSavedNotice(null);
+                    }}
+                    placeholder="est. Christmas 2026"
+                    className="font-display mt-1.5 w-full rounded border border-[#0c4a6e]/20 bg-white px-3 py-2 text-base text-[#0a1d36] placeholder:text-[#94a3b8] focus:border-[#0369a1] focus:outline-none"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="caps text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">
+                    A favourite quote
+                  </span>
+                  <textarea
+                    rows={3}
+                    value={config.quote || ""}
+                    onChange={(e) => {
+                      setConfig((p) => ({ ...p, quote: e.target.value }));
+                      setSavedNotice(null);
+                    }}
+                    className="font-display mt-1.5 w-full resize-y rounded border border-[#0c4a6e]/20 bg-white px-3 py-2 text-sm text-[#0a1d36] focus:border-[#0369a1] focus:outline-none"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="caps text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">
+                    A date to remember
+                  </span>
+                  <input
+                    type="date"
+                    value={config.rememberDate || ""}
+                    onChange={(e) => {
+                      setConfig((p) => ({ ...p, rememberDate: e.target.value }));
+                      setSavedNotice(null);
+                    }}
+                    className="font-display mt-1.5 w-full rounded border border-[#0c4a6e]/20 bg-white px-3 py-2 text-base text-[#0a1d36] focus:border-[#0369a1] focus:outline-none"
+                  />
+                </label>
+
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => addDecoration("signpost")}
+                    className="rounded border border-[#0c4a6e]/20 bg-white px-2.5 py-2 font-display text-xs text-[#0a1d36] transition-colors hover:border-[#0369a1] hover:bg-[#d7eaf9]"
+                  >
+                    + Add a signboard
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => photoInputRef.current?.click()}
+                    className="rounded border border-[#0c4a6e]/20 bg-white px-2.5 py-2 font-display text-xs text-[#0a1d36] transition-colors hover:border-[#0369a1] hover:bg-[#d7eaf9]"
+                  >
+                    + Add a framed photo
+                  </button>
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAddFramedPhoto}
+                    className="hidden"
+                  />
+                </div>
+
+                {config.framedPhotoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => updateConfig({ framedPhotoUrl: undefined })}
+                    className="w-full rounded border border-rose-300 bg-rose-50 py-1.5 font-display text-xs text-rose-700 hover:bg-rose-100"
+                  >
+                    Remove framed photo
+                  </button>
+                )}
+
+                <div className="flex flex-col gap-2 border-t border-[#0c4a6e]/10 pt-3">
                   <button type="button" onClick={() => void handleCopyShare()} className="caps inline-flex items-center justify-center gap-2 rounded bg-[#0369a1] py-2.5 text-[0.58rem] text-white hover:bg-[#0c4a6e]">
                     <Share2 className="h-3.5 w-3.5" /> Copy share link
                   </button>

@@ -29,6 +29,11 @@ export interface SnowGlobeConfig {
   id: string;
   title: string;
   plaque: string;
+  initials?: string;
+  engravedMessage?: string;
+  quote?: string;
+  rememberDate?: string;
+  framedPhotoUrl?: string;
   shape: "round" | "oval" | "heart" | "vintage";
   base: "walnut" | "velvet" | "marble" | "brass" | "ice";
   sky: "midnight" | "aurora" | "sunset" | "daytime" | "rose";
