@@ -17,7 +17,7 @@ export interface GlobeDecorationDef {
 }
 
 export const GLOBE_DECORATIONS: GlobeDecorationDef[] = [
-  // Buildings (matching exact 9 in screenshot!)
+  // Buildings (9)
   { id: "snowy-cottage", label: "Snowy cottage", category: "buildings", defaultScale: 1.05 },
   { id: "gingerbread-house", label: "Gingerbread house", category: "buildings", defaultScale: 1.02 },
   { id: "tiny-cafe", label: "Tiny café", category: "buildings", defaultScale: 1.0 },
@@ -28,43 +28,60 @@ export const GLOBE_DECORATIONS: GlobeDecorationDef[] = [
   { id: "post-office", label: "Little post office", category: "buildings", defaultScale: 1.02 },
   { id: "crystal-castle", label: "Crystal castle", category: "buildings", defaultScale: 1.18 },
 
-  // Nature
+  // Nature (9 — exact match to screenshot!)
   { id: "pine", label: "Pine tree", category: "nature", defaultScale: 0.96 },
-  { id: "snowy-pine", label: "Snowy pine", category: "nature", defaultScale: 0.98 },
-  { id: "lit-tree", label: "Lit-up tree", category: "nature", defaultScale: 1.08 },
-  { id: "holly-bush", label: "Holly bush", category: "nature", defaultScale: 0.8 },
-  { id: "bare-tree", label: "Winter tree", category: "nature", defaultScale: 0.95 },
+  { id: "holly-bush", label: "Snowy bush", category: "nature", defaultScale: 0.85 },
+  { id: "mushrooms", label: "Mushrooms", category: "nature", defaultScale: 0.78 },
   { id: "frozen-pond", label: "Frozen pond", category: "nature", defaultScale: 1.12 },
+  { id: "snowy-hill", label: "Snowy hill", category: "nature", defaultScale: 1.12 },
+  { id: "little-bridge", label: "Little bridge", category: "nature", defaultScale: 1.05 },
+  { id: "winter-roses", label: "Winter roses", category: "nature", defaultScale: 0.8 },
+  { id: "rocks", label: "Rocks", category: "nature", defaultScale: 0.9 },
+  { id: "golden-pine", label: "Golden pine", category: "nature", defaultScale: 0.98 },
 
-  // Characters
-  { id: "snowman", label: "Snowman", category: "characters", defaultScale: 0.9 },
-  { id: "santa", label: "Santa Claus", category: "characters", defaultScale: 0.9 },
+  // Characters (13 — exact match to both screenshots!)
+  { id: "snowman", label: "Snowman", category: "characters", defaultScale: 0.92 },
   { id: "reindeer", label: "Reindeer", category: "characters", defaultScale: 0.9 },
   { id: "penguin", label: "Penguin", category: "characters", defaultScale: 0.78 },
-  { id: "skater", label: "Ice skater", category: "characters", defaultScale: 0.82 },
   { id: "polar-bear", label: "Polar bear", category: "characters", defaultScale: 0.9 },
+  { id: "elf", label: "Elf", category: "characters", defaultScale: 0.85 },
+  { id: "santa", label: "Santa", category: "characters", defaultScale: 0.9 },
+  { id: "cat", label: "Cat", category: "characters", defaultScale: 0.78 },
+  { id: "rabbit", label: "Rabbit", category: "characters", defaultScale: 0.78 },
+  { id: "little-person", label: "Little person", category: "characters", defaultScale: 0.82 },
+  { id: "golden-reindeer", label: "Golden reindeer", category: "characters", defaultScale: 0.9 },
+  { id: "nutcracker", label: "Nutcracker", category: "characters", defaultScale: 0.88 },
+  { id: "gingerbread-man", label: "Gingerbread man", category: "characters", defaultScale: 0.84 },
+  { id: "teddy-bear", label: "Teddy bear", category: "characters", defaultScale: 0.84 },
 
-  // Decorations
-  { id: "lamp", label: "Lamppost", category: "decorations", defaultScale: 0.92 },
-  { id: "gift", label: "Wrapped gift", category: "decorations", defaultScale: 0.78 },
-  { id: "bench", label: "Park bench", category: "decorations", defaultScale: 0.85 },
-  { id: "candy-cane", label: "Candy cane", category: "decorations", defaultScale: 0.85 },
-  { id: "signpost", label: "Signpost", category: "decorations", defaultScale: 0.88 },
-  { id: "sleigh", label: "Red sleigh", category: "decorations", defaultScale: 0.98 },
+  // Decorations (10 — exact match to screenshot!)
+  { id: "lantern", label: "Lantern", category: "decorations", defaultScale: 0.88 },
+  { id: "lamp", label: "Street lamp", category: "decorations", defaultScale: 0.94 },
+  { id: "bench", label: "Bench", category: "decorations", defaultScale: 0.85 },
+  { id: "wreath", label: "Wreath", category: "decorations", defaultScale: 0.85 },
+  { id: "giant-ornament", label: "Giant ornament", category: "decorations", defaultScale: 0.92 },
+  { id: "north-star", label: "Star", category: "decorations", defaultScale: 0.9 },
+  { id: "snowflake-deco", label: "Snowflake", category: "decorations", defaultScale: 0.88 },
+  { id: "signpost", label: "Signboard", category: "decorations", defaultScale: 0.92 },
+  { id: "photo-frame", label: "Photo frame", category: "decorations", defaultScale: 0.95 },
+  { id: "sleigh", label: "Sleigh", category: "decorations", defaultScale: 0.98 },
 
-  // Attractions
+  // Attractions (7 — exact match to screenshot!)
+  { id: "carousel", label: "Carousel", category: "attractions", defaultScale: 1.15 },
+  { id: "moving-train", label: "Moving train", category: "attractions", defaultScale: 1.05 },
+  { id: "ice-rink", label: "Ice skating rink", category: "attractions", defaultScale: 1.12 },
   { id: "ferris-wheel", label: "Ferris wheel", category: "attractions", defaultScale: 1.25 },
-  { id: "carousel", label: "Carousel tent", category: "attractions", defaultScale: 1.15 },
-  { id: "igloo", label: "Igloo", category: "attractions", defaultScale: 0.98 },
-  { id: "market-stall", label: "Market stall", category: "attractions", defaultScale: 0.95 },
-  { id: "wishing-well", label: "Wishing well", category: "attractions", defaultScale: 0.9 },
+  { id: "hot-cocoa-stall", label: "Hot chocolate stall", category: "attractions", defaultScale: 1.0 },
+  { id: "lit-tree", label: "Christmas tree", category: "attractions", defaultScale: 1.08 },
+  { id: "market-stall", label: "Market stall", category: "attractions", defaultScale: 0.98 },
 
-  // Magic
-  { id: "north-star", label: "North star", category: "magic", defaultScale: 0.95 },
-  { id: "crystal", label: "Ice crystal", category: "magic", defaultScale: 0.88 },
-  { id: "crescent", label: "Moon", category: "magic", defaultScale: 0.92 },
-  { id: "magic-sparkle", label: "Starlight", category: "magic", defaultScale: 0.85 },
+  // Magic (6 — exact match to screenshot!)
+  { id: "floating-stars", label: "Floating stars", category: "magic", defaultScale: 0.92 },
+  { id: "crystal", label: "Glowing crystals", category: "magic", defaultScale: 0.9 },
+  { id: "magic-portal", label: "Magic portal", category: "magic", defaultScale: 0.96 },
   { id: "shooting-star", label: "Shooting star", category: "magic", defaultScale: 1.0 },
+  { id: "crescent", label: "Tiny moon", category: "magic", defaultScale: 0.92 },
+  { id: "magic-sparkle", label: "Golden sparkles", category: "magic", defaultScale: 0.88 },
 ];
 
 export const DECORATION_CATEGORIES: { id: DecorationCategory; label: string }[] = [
@@ -82,11 +99,8 @@ export const DECORATION_CATEGORIES: { id: DecorationCategory; label: string }[] 
  * inside viewBox="-40 -42 80 76".
  */
 export function GlobeDecorationGlyph({ kind }: { kind: string }): React.ReactElement {
-  // Map legacy kinds from older saves/presets cleanly
   const id =
-    kind === "cabin"
-      ? "snowy-cottage"
-      : kind === "house-red"
+    kind === "cabin" || kind === "house-red"
       ? "snowy-cottage"
       : kind === "house-green"
       ? "toy-workshop"
@@ -231,6 +245,9 @@ export function GlobeDecorationGlyph({ kind }: { kind: string }): React.ReactEle
           <polygon points="0,-32 -16,0 16,0" fill="#165031" />
           <polygon points="0,-16 -20,10 20,10" fill="#1b5e3a" />
           <polygon points="0,0 -22,20 22,20" fill="#124228" />
+          {id === "pine" && (
+            <path d="M-9 -12 H9 M-14 2 H14 M-18 14 H18" stroke="#dc2626" strokeWidth="1.6" opacity="0.9" />
+          )}
           {id === "snowy-pine" && (
             <>
               <path d="M0 -33 L-8 -16 H8 Z" fill="#f8fbff" />
@@ -239,40 +256,75 @@ export function GlobeDecorationGlyph({ kind }: { kind: string }): React.ReactEle
           )}
         </g>
       );
-    case "lit-tree":
-      return (
-        <g>
-          <rect x="-3.5" y="14" width="7" height="14" fill="#5c3a21" />
-          <polygon points="0,-32 -17,2 17,2" fill="#154c2e" />
-          <polygon points="0,-14 -21,14 21,14" fill="#195937" />
-          <polygon points="0,2 -23,22 23,22" fill="#123f26" />
-          <circle cx="0" cy="-34" r="4" fill="#fde047" />
-          {[[-5, -14, "#fb7185"], [6, -6, "#fde047"], [-9, 4, "#38bdf8"], [5, 10, "#fb7185"], [-2, 16, "#fde047"], [12, 18, "#38bdf8"]].map(([x, y, c], i) => (
-            <circle key={i} cx={Number(x)} cy={Number(y)} r="2.4" fill={String(c)} />
-          ))}
-        </g>
-      );
     case "holly-bush":
       return (
         <g>
-          <ellipse cx="0" cy="18" rx="22" ry="11" fill="#165031" />
-          <path d="M-18 11 Q0 2 18 11 Q0 15 -18 11 Z" fill="#f8fbff" />
-          <circle cx="-7" cy="18" r="2.6" fill="#dc2626" />
-          <circle cx="6" cy="17" r="2.6" fill="#dc2626" />
+          <ellipse cx="0" cy="18" rx="24" ry="12" fill="#165031" />
+          <path d="M-20 11 Q0 1 20 11 Q0 15 -20 11 Z" fill="#f8fbff" />
+          <circle cx="-8" cy="18" r="2.6" fill="#dc2626" />
+          <circle cx="7" cy="17" r="2.6" fill="#dc2626" />
         </g>
       );
-    case "bare-tree":
+    case "mushrooms":
       return (
-        <g stroke="#5c4030" strokeWidth="3.5" strokeLinecap="round" fill="none">
-          <path d="M0 28 V-18" />
-          <path d="M0 2 L-16 -12 M0 -4 L16 -18 M0 -10 L-10 -28 M0 -12 L10 -30" strokeWidth="2.4" />
+        <g>
+          <rect x="-14" y="8" width="6" height="16" rx="2" fill="#f5ede0" />
+          <path d="M-22 10 A11 10 0 0 1 0 10 Z" fill="#b91c1c" />
+          <circle cx="-14" cy="4" r="1.8" fill="#ffffff" />
+          <circle cx="-7" cy="6" r="1.5" fill="#ffffff" />
+          <rect x="7" y="13" width="5" height="11" rx="2" fill="#f5ede0" />
+          <path d="M1 14 A8.5 7.5 0 0 1 18 14 Z" fill="#dc2626" />
+          <circle cx="7" cy="9" r="1.4" fill="#ffffff" />
+          <circle cx="13" cy="11" r="1.2" fill="#ffffff" />
         </g>
       );
     case "frozen-pond":
       return (
         <g>
-          <ellipse cx="0" cy="14" rx="34" ry="11" fill="#f0f7fc" />
+          <ellipse cx="0" cy="14" rx="34" ry="11" fill="#f0f7fc" stroke="#cbd5e1" strokeWidth="1" />
           <ellipse cx="0" cy="14" rx="29" ry="8" fill="#a8d5ee" />
+          <path d="M-16 12 H-2 M6 16 H20" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
+        </g>
+      );
+    case "snowy-hill":
+      return (
+        <path d="M-34 24 Q0 -12 34 24 Z" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+      );
+    case "little-bridge":
+      return (
+        <g>
+          <path d="M-32 22 Q0 -8 32 22" fill="none" stroke="#6d432c" strokeWidth="6" strokeLinecap="round" />
+          <path d="M-32 16 Q0 -14 32 16" fill="none" stroke="#f8fbff" strokeWidth="3.5" strokeLinecap="round" />
+          <line x1="-18" y1="10" x2="-18" y2="22" stroke="#5c3421" strokeWidth="2.5" />
+          <line x1="18" y1="10" x2="18" y2="22" stroke="#5c3421" strokeWidth="2.5" />
+        </g>
+      );
+    case "winter-roses":
+      return (
+        <g>
+          <path d="M-12 24 V6 M0 24 V-2 M12 24 V8" stroke="#166534" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="-12" cy="5" r="5" fill="#b91c1c" />
+          <circle cx="0" cy="-3" r="6" fill="#fffdf8" stroke="#cbd5e1" strokeWidth="1" />
+          <circle cx="0" cy="-3" r="2.2" fill="#e11d48" />
+          <circle cx="12" cy="7" r="4.8" fill="#b91c1c" />
+        </g>
+      );
+    case "rocks":
+      return (
+        <g>
+          <polygon points="-28,24 -18,4 2,2 14,24" fill="#64748b" />
+          <polygon points="-2,24 10,8 26,12 30,24" fill="#475569" />
+          <path d="M-20 8 L-10 2 L2 4 L-4 10 Z" fill="#f8fbff" />
+          <path d="M8 10 L18 8 L24 13 L12 14 Z" fill="#f8fbff" />
+        </g>
+      );
+    case "golden-pine":
+      return (
+        <g>
+          <rect x="-3" y="14" width="6" height="14" fill="#78350f" />
+          <polygon points="0,-32 -16,0 16,0" fill="#d4a043" />
+          <polygon points="0,-16 -20,10 20,10" fill="#e5b962" />
+          <polygon points="0,0 -22,20 22,20" fill="#c79234" />
         </g>
       );
 
@@ -293,6 +345,53 @@ export function GlobeDecorationGlyph({ kind }: { kind: string }): React.ReactEle
           <rect x="-6" y="-28" width="12" height="11" fill="#0f172a" />
         </g>
       );
+    case "reindeer":
+    case "golden-reindeer": {
+      const coat = id === "golden-reindeer" ? "#d4a043" : "#8d5b34";
+      const leg = id === "golden-reindeer" ? "#a67827" : "#734829";
+      return (
+        <g>
+          <rect x="-10" y="10" width="4" height="18" fill={leg} />
+          <rect x="6" y="10" width="4" height="18" fill={leg} />
+          <ellipse cx="0" cy="6" rx="14" ry="8.5" fill={coat} />
+          <circle cx="13" cy="-5" r="7" fill={coat} />
+          <path d="M11 -11 L8 -22 M15 -11 L19 -22" stroke="#4a2e1a" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="20" cy="-5" r="2.6" fill={id === "golden-reindeer" ? "#fde047" : "#dc2626"} />
+        </g>
+      );
+    }
+    case "penguin":
+      return (
+        <g>
+          <ellipse cx="0" cy="10" rx="11" ry="15" fill="#0f172a" />
+          <ellipse cx="0" cy="12" rx="7" ry="11" fill="#f8fbff" />
+          <polygon points="-3,0 3,0 0,5" fill="#f97316" />
+          <rect x="-8" y="-1" width="16" height="3.5" fill="#dc2626" />
+        </g>
+      );
+    case "polar-bear":
+      return (
+        <g>
+          <rect x="-12" y="12" width="6" height="15" rx="2" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <rect x="6" y="12" width="6" height="15" rx="2" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <ellipse cx="0" cy="8" rx="16" ry="11" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <circle cx="14" cy="-1" r="8" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <circle cx="18" cy="-2" r="1.4" fill="#0f172a" />
+          <circle cx="21" cy="1" r="2" fill="#0f172a" />
+        </g>
+      );
+    case "elf":
+      return (
+        <g>
+          <path d="M-9 26 L-6 2 H6 L9 26 Z" fill="#15803d" />
+          <rect x="-7" y="12" width="14" height="3.5" fill="#0f172a" />
+          <rect x="-2" y="11" width="4" height="5.5" fill="#fde047" />
+          <circle cx="0" cy="-6" r="7.5" fill="#f3cfb2" />
+          <path d="M-8 -11 Q0 -30 12 -18 Z" fill="#15803d" />
+          <rect x="-9" y="-13" width="18" height="4" rx="2" fill="#dc2626" />
+          <circle cx="12" cy="-18" r="2.8" fill="#fde047" />
+        </g>
+      );
     case "santa":
       return (
         <g>
@@ -304,63 +403,94 @@ export function GlobeDecorationGlyph({ kind }: { kind: string }): React.ReactEle
           <rect x="-9" y="-14" width="18" height="4" rx="2" fill="#f8fbff" />
         </g>
       );
-    case "reindeer":
+    case "cat":
       return (
         <g>
-          <rect x="-10" y="10" width="4" height="18" fill="#734829" />
-          <rect x="6" y="10" width="4" height="18" fill="#734829" />
-          <ellipse cx="0" cy="6" rx="14" ry="8.5" fill="#8d5b34" />
-          <circle cx="13" cy="-5" r="7" fill="#8d5b34" />
-          <path d="M11 -11 L8 -22 M15 -11 L19 -22" stroke="#4a2e1a" strokeWidth="2.4" strokeLinecap="round" />
-          <circle cx="20" cy="-5" r="2.6" fill="#dc2626" />
+          <path d="M10 18 Q24 8 18 -4" stroke="#1e293b" strokeWidth="4" fill="none" strokeLinecap="round" />
+          <ellipse cx="0" cy="14" rx="10" ry="12" fill="#1e293b" />
+          <circle cx="0" cy="-2" r="8" fill="#1e293b" />
+          <polygon points="-7,-6 -8,-16 -1,-9" fill="#1e293b" />
+          <polygon points="7,-6 8,-16 1,-9" fill="#1e293b" />
+          <circle cx="-3" cy="-2" r="1.4" fill="#fde047" />
+          <circle cx="3" cy="-2" r="1.4" fill="#fde047" />
         </g>
       );
-    case "penguin":
+    case "rabbit":
       return (
         <g>
-          <ellipse cx="0" cy="10" rx="11" ry="15" fill="#0f172a" />
-          <ellipse cx="0" cy="12" rx="7" ry="11" fill="#f8fbff" />
-          <polygon points="-3,0 3,0 0,5" fill="#f97316" />
-          <rect x="-8" y="-1" width="16" height="3.5" fill="#dc2626" />
+          <ellipse cx="-4" cy="-17" rx="3.2" ry="10" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <ellipse cx="4" cy="-17" rx="3.2" ry="10" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <ellipse cx="0" cy="12" rx="10" ry="12" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <circle cx="0" cy="-2" r="7.5" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <circle cx="-2.5" cy="-3" r="1.2" fill="#0f172a" />
+          <circle cx="2.5" cy="-3" r="1.2" fill="#0f172a" />
+          <circle cx="0" cy="0" r="1.4" fill="#f43f5e" />
         </g>
       );
-    case "skater":
+    case "little-person":
       return (
         <g>
-          <rect x="-4" y="14" width="3.5" height="12" fill="#1e293b" />
-          <rect x="1" y="14" width="3.5" height="12" fill="#1e293b" />
-          <path d="M-9 16 L-5 -2 H5 L9 16 Z" fill="#dc2626" />
+          <rect x="-4" y="16" width="3.5" height="11" fill="#1e293b" />
+          <rect x="1" y="16" width="3.5" height="11" fill="#1e293b" />
+          <path d="M-9 18 L-6 -2 H6 L9 18 Z" fill="#b91c1c" />
+          <rect x="-7" y="-2" width="14" height="4" fill="#fde047" />
           <circle cx="0" cy="-10" r="7" fill="#f3cfb2" />
-          <path d="M-7 -12 A7 7 0 0 1 7 -12 Z" fill="#e58fb0" />
+          <path d="M-7 -12 A7 7 0 0 1 7 -12 Z" fill="#dc2626" />
+          <circle cx="0" cy="-20" r="2.8" fill="#f8fbff" />
         </g>
       );
-    case "polar-bear":
+    case "nutcracker":
       return (
         <g>
-          <rect x="-12" y="12" width="6" height="15" rx="2" fill="#f8fbff" />
-          <rect x="6" y="12" width="6" height="15" rx="2" fill="#f8fbff" />
-          <ellipse cx="0" cy="8" rx="16" ry="11" fill="#f8fbff" />
-          <circle cx="14" cy="-1" r="8" fill="#f8fbff" />
-          <circle cx="18" cy="-2" r="1.4" fill="#0f172a" />
-          <circle cx="21" cy="1" r="2" fill="#0f172a" />
+          <rect x="-6" y="14" width="4" height="13" fill="#0f172a" />
+          <rect x="2" y="14" width="4" height="13" fill="#0f172a" />
+          <rect x="-9" y="-2" width="18" height="17" fill="#b91c1c" />
+          <rect x="-9" y="6" width="18" height="3" fill="#0f172a" />
+          <circle cx="0" cy="-9" r="6.5" fill="#f3cfb2" />
+          <rect x="-7" y="-28" width="14" height="15" rx="2" fill="#0f172a" />
+          <rect x="-8" y="-15" width="16" height="3" fill="#eab308" />
+        </g>
+      );
+    case "gingerbread-man":
+      return (
+        <g>
+          <path d="M-14 0 L14 0 M0 -4 V16 M-7 26 L0 14 L7 26" stroke="#9a5c32" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="0" cy="-10" r="8.5" fill="#9a5c32" />
+          <circle cx="-3" cy="-11" r="1.3" fill="#ffffff" />
+          <circle cx="3" cy="-11" r="1.3" fill="#ffffff" />
+          <circle cx="0" cy="4" r="2" fill="#dc2626" />
+          <circle cx="0" cy="10" r="2" fill="#16a34a" />
+        </g>
+      );
+    case "teddy-bear":
+      return (
+        <g>
+          <circle cx="-7" cy="-16" r="4" fill="#9c6b43" />
+          <circle cx="7" cy="-16" r="4" fill="#9c6b43" />
+          <ellipse cx="0" cy="12" rx="12" ry="13" fill="#9c6b43" />
+          <circle cx="0" cy="-7" r="9" fill="#9c6b43" />
+          <ellipse cx="0" cy="-5" rx="4.5" ry="3.5" fill="#d4b08c" />
+          <circle cx="0" cy="-6" r="1.6" fill="#0f172a" />
+          <circle cx="-3" cy="-9" r="1.2" fill="#0f172a" />
+          <circle cx="3" cy="-9" r="1.2" fill="#0f172a" />
         </g>
       );
 
     /* -------------------- DECORATIONS -------------------- */
+    case "lantern":
+      return (
+        <g>
+          <path d="M-6 -14 Q0 -22 6 -14" fill="none" stroke="#1e293b" strokeWidth="2.2" />
+          <rect x="-9" y="-12" width="18" height="26" rx="3" fill="#1e293b" />
+          <rect x="-5.5" y="-7" width="11" height="16" rx="1.5" fill="#fef08a" />
+        </g>
+      );
     case "lamp":
       return (
         <g>
           <circle cx="0" cy="-16" r="14" fill="#fde047" opacity="0.26" />
           <rect x="-2" y="-10" width="4" height="38" fill="#1e293b" />
           <polygon points="-7,-10 -5,-22 5,-22 7,-10" fill="#fef08a" stroke="#1e293b" strokeWidth="1.8" />
-        </g>
-      );
-    case "gift":
-      return (
-        <g>
-          <rect x="-12" y="2" width="24" height="24" rx="2" fill="#b91c1c" />
-          <rect x="-2.5" y="2" width="5" height="24" fill="#fde047" />
-          <rect x="-12" y="11" width="24" height="5" fill="#fde047" />
         </g>
       );
     case "bench":
@@ -371,18 +501,54 @@ export function GlobeDecorationGlyph({ kind }: { kind: string }): React.ReactEle
           <rect x="12" y="14" width="3" height="14" fill="#1e293b" />
         </g>
       );
-    case "candy-cane":
+    case "wreath":
       return (
-        <g fill="none" strokeLinecap="round">
-          <path d="M-2 26 V-12 A7 7 0 0 1 12 -12" stroke="#f8fbff" strokeWidth="6" />
-          <path d="M-2 26 V-12 A7 7 0 0 1 12 -12" stroke="#dc2626" strokeWidth="6" strokeDasharray="5 5" />
+        <g>
+          <circle cx="0" cy="2" r="16" fill="none" stroke="#166534" strokeWidth="8" />
+          <circle cx="0" cy="-14" r="4" fill="#dc2626" />
+          <circle cx="-12" cy="8" r="2.2" fill="#dc2626" />
+          <circle cx="12" cy="8" r="2.2" fill="#dc2626" />
+        </g>
+      );
+    case "giant-ornament":
+      return (
+        <g>
+          <rect x="-5" y="-22" width="10" height="7" rx="1.5" fill="#e8b86d" />
+          <circle cx="0" cy="4" r="20" fill="#b91c1c" />
+          <path d="M-19 2 H19" stroke="#f8fbff" strokeWidth="4" />
+          <circle cx="-7" cy="-4" r="4" fill="#ffffff" opacity="0.32" />
+        </g>
+      );
+    case "north-star":
+      return (
+        <polygon points="0,-24 6,-7 23,-7 9,4 14,22 0,11 -14,22 -9,4 -23,-7 -6,-7" fill="#fde047" />
+      );
+    case "snowflake-deco":
+      return (
+        <g stroke="#e0f2fe" strokeWidth="3.2" strokeLinecap="round">
+          <line x1="0" y1="-20" x2="0" y2="20" />
+          <line x1="-17" y1="-10" x2="17" y2="10" />
+          <line x1="17" y1="-10" x2="-17" y2="10" />
         </g>
       );
     case "signpost":
       return (
         <g>
-          <rect x="-2" y="-20" width="4" height="48" fill="#5c3a21" />
-          <polygon points="-16,-16 14,-16 20,-10 14,-4 -16,-4" fill="#991b1b" />
+          <rect x="-2.5" y="-8" width="5" height="36" fill="#5c3a21" />
+          <rect x="-22" y="-18" width="44" height="16" rx="2" fill="#7c4a28" stroke="#e8b86d" strokeWidth="1.5" />
+          <text x="0" y="-7" textAnchor="middle" fill="#fffbf4" fontSize="8" fontFamily="Cormorant Garamond, Georgia, serif">
+            Welcome
+          </text>
+        </g>
+      );
+    case "photo-frame":
+      return (
+        <g>
+          <rect x="-22" y="-18" width="44" height="36" rx="3" fill="#fffdf8" stroke="#c7b296" strokeWidth="4" />
+          <rect x="-16" y="-12" width="32" height="24" fill="#e2e8f0" />
+          <text x="0" y="3" textAnchor="middle" fill="#475569" fontSize="8.5" fontFamily="Cormorant Garamond, Georgia, serif">
+            photo
+          </text>
         </g>
       );
     case "sleigh":
@@ -390,10 +556,38 @@ export function GlobeDecorationGlyph({ kind }: { kind: string }): React.ReactEle
         <g>
           <path d="M-22 24 H18 Q26 24 26 14" fill="none" stroke="#e8b86d" strokeWidth="3.5" />
           <path d="M-20 0 Q-20 18 0 18 H18 L20 2 H8 L4 8 H-12 Q-16 8 -16 0 Z" fill="#991b1b" />
+          <rect x="-10" y="-4" width="10" height="10" fill="#166534" />
         </g>
       );
 
     /* -------------------- ATTRACTIONS -------------------- */
+    case "carousel":
+      return (
+        <g>
+          <rect x="-20" y="2" width="40" height="26" fill="#f8fafc" />
+          <polygon points="-24,2 0,-22 24,2" fill="#dc2626" />
+          <rect x="-4" y="10" width="8" height="18" fill="#e8b86d" />
+        </g>
+      );
+    case "moving-train":
+      return (
+        <g>
+          <ellipse cx="0" cy="14" rx="30" ry="9" fill="none" stroke="#78350f" strokeWidth="2.5" strokeDasharray="4 3" />
+          <rect x="-14" y="4" width="18" height="10" rx="2" fill="#b91c1c" />
+          <rect x="4" y="6" width="12" height="8" rx="1.5" fill="#15803d" />
+          <circle cx="-10" cy="15" r="2.8" fill="#0f172a" />
+          <circle cx="0" cy="15" r="2.8" fill="#0f172a" />
+        </g>
+      );
+    case "ice-rink":
+      return (
+        <g>
+          <ellipse cx="0" cy="14" rx="32" ry="11" fill="#f0f7fc" stroke="#cbd5e1" strokeWidth="1" />
+          <ellipse cx="0" cy="14" rx="26" ry="8" fill="#a8d5ee" />
+          <circle cx="0" cy="-2" r="3.5" fill="#f3cfb2" />
+          <rect x="-4" y="1" width="8" height="10" fill="#dc2626" />
+        </g>
+      );
     case "ferris-wheel":
       return (
         <g>
@@ -405,59 +599,65 @@ export function GlobeDecorationGlyph({ kind }: { kind: string }): React.ReactEle
           ))}
         </g>
       );
-    case "carousel":
+    case "hot-cocoa-stall":
       return (
         <g>
-          <rect x="-20" y="2" width="40" height="26" fill="#f8fafc" />
-          <polygon points="-24,2 0,-22 24,2" fill="#dc2626" />
-          <rect x="-4" y="10" width="8" height="18" fill="#e8b86d" />
+          <rect x="-22" y="-2" width="44" height="30" fill="#5c3421" />
+          <rect x="-24" y="-10" width="48" height="9" fill="#991b1b" />
+          <rect x="-12" y="8" width="24" height="10" fill="#fde08d" />
+          <text x="0" y="-3" textAnchor="middle" fill="#fffdf8" fontSize="6.5" fontFamily="Cormorant Garamond, Georgia, serif">
+            COCOA
+          </text>
         </g>
       );
-    case "igloo":
+    case "lit-tree":
       return (
         <g>
-          <path d="M-24 26 A24 20 0 0 1 24 26 Z" fill="#f8fbff" />
-          <path d="M-8 26 A8 9 0 0 1 8 26 Z" fill="#64748b" />
+          <rect x="-3.5" y="14" width="7" height="14" fill="#5c3a21" />
+          <polygon points="0,-32 -17,2 17,2" fill="#154c2e" />
+          <polygon points="0,-14 -21,14 21,14" fill="#195937" />
+          <polygon points="0,2 -23,22 23,22" fill="#123f26" />
+          <circle cx="0" cy="-34" r="4" fill="#fde047" />
+          {[[-5, -14, "#fb7185"], [6, -6, "#fde047"], [-9, 4, "#38bdf8"], [5, 10, "#fb7185"], [-2, 16, "#fde047"], [12, 18, "#38bdf8"]].map(([x, y, c], i) => (
+            <circle key={i} cx={Number(x)} cy={Number(y)} r="2.4" fill={String(c)} />
+          ))}
         </g>
       );
     case "market-stall":
       return (
         <g>
-          <rect x="-20" y="4" width="40" height="24" fill="#6d432c" />
-          <rect x="-22" y="-4" width="44" height="8" fill="#991b1b" />
-          <rect x="-12" y="10" width="24" height="10" fill="#fde08d" />
-        </g>
-      );
-    case "wishing-well":
-      return (
-        <g>
-          <rect x="-14" y="10" width="28" height="18" fill="#94a3b8" />
-          <polygon points="-18,-6 0,-22 18,-6" fill="#8b1d1d" />
-          <line x1="-11" y1="10" x2="-11" y2="-6" stroke="#5c3422" strokeWidth="2.5" />
-          <line x1="11" y1="10" x2="11" y2="-6" stroke="#5c3422" strokeWidth="2.5" />
+          <rect x="-22" y="2" width="44" height="26" fill="#6d432c" />
+          <rect x="-24" y="-6" width="48" height="9" fill="#14532d" />
+          {[-18, -6, 6, 18].map((sx) => (
+            <rect key={sx} x={sx - 2} y="-6" width="4" height="9" fill="#f8fbff" />
+          ))}
+          <rect x="-13" y="8" width="26" height="11" fill="#fde08d" />
         </g>
       );
 
     /* -------------------- MAGIC -------------------- */
-    case "north-star":
+    case "floating-stars":
       return (
-        <polygon points="0,-24 5,-6 23,0 5,6 0,24 -5,6 -23,0 -5,-6" fill="#fde047" />
+        <g fill="#fde047">
+          <polygon points="-10,-16 -7,-8 1,-8 -5,-3 -3,5 -10,0 -17,5 -15,-3 -21,-8 -13,-8" />
+          <polygon points="10,-2 12,3 17,3 13,6 14,11 10,8 6,11 7,6 3,3 8,3" />
+          <circle cx="-4" cy="14" r="2.5" />
+        </g>
       );
     case "crystal":
       return (
-        <polygon points="0,-26 12,-4 0,22 -12,-4" fill="#7dd3fc" stroke="#e0f2fe" strokeWidth="2" />
+        <g>
+          <polygon points="0,-28 9,-4 0,24 -9,-4" fill="#7dd3fc" stroke="#e0f2fe" strokeWidth="1.5" />
+          <polygon points="-12,-10 -5,6 -12,24 -19,6" fill="#38bdf8" opacity="0.88" />
+          <polygon points="12,-12 19,6 12,24 5,6" fill="#bae6fd" opacity="0.9" />
+        </g>
       );
-    case "crescent":
+    case "magic-portal":
       return (
-        <path d="M6 -20 A20 20 0 1 0 18 14 A15 15 0 1 1 6 -20 Z" fill="#fef3c7" />
-      );
-    case "magic-sparkle":
-      return (
-        <g fill="#fde047">
-          <circle cx="-12" cy="-6" r="4" />
-          <circle cx="8" cy="-14" r="3" />
-          <circle cx="4" cy="10" r="5" />
-          <circle cx="-8" cy="14" r="2.5" />
+        <g>
+          <ellipse cx="0" cy="4" rx="18" ry="23" fill="#064e3b" stroke="#e8b86d" strokeWidth="3.5" />
+          <ellipse cx="0" cy="4" rx="12" ry="17" fill="#0d9488" opacity="0.7" />
+          <ellipse cx="0" cy="4" rx="6" ry="10" fill="#5eead4" opacity="0.65" />
         </g>
       );
     case "shooting-star":
@@ -465,6 +665,22 @@ export function GlobeDecorationGlyph({ kind }: { kind: string }): React.ReactEle
         <g>
           <line x1="-26" y1="12" x2="10" y2="-8" stroke="#fef08a" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
           <polygon points="12,-20 15,-12 23,-12 16,-7 19,1 12,-4 5,1 8,-7 1,-12 9,-12" fill="#fde047" />
+        </g>
+      );
+    case "crescent":
+      return (
+        <g>
+          <circle cx="0" cy="2" r="20" fill="#fef3c7" />
+          <circle cx="-7" cy="-4" r="4" fill="#e5d6a6" opacity="0.6" />
+          <circle cx="8" cy="8" r="3" fill="#e5d6a6" opacity="0.55" />
+        </g>
+      );
+    case "magic-sparkle":
+      return (
+        <g fill="#fde047">
+          <path d="M-12 -14 L-10 -6 L-2 -4 L-10 -2 L-12 6 L-14 -2 L-22 -4 L-14 -6 Z" />
+          <path d="M10 -4 L11.5 2 L17.5 3.5 L11.5 5 L10 11 L8.5 5 L2.5 3.5 L8.5 2 Z" />
+          <circle cx="-2" cy="14" r="2.2" />
         </g>
       );
 
