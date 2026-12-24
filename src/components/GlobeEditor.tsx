@@ -163,6 +163,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
   const [favs, setFavs] = useState<string[]>(() => loadFavs());
   const [zoom, setZoom] = useState(1);
   const [shaking, setShaking] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>("Saved");
   const [hasShaken, setHasShaken] = useState(false);
@@ -170,6 +171,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const stopCarolRef = useRef<(() => void) | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
   const dragRef = useRef<{
     id: string;
     offsetX: number;
@@ -185,6 +187,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
     return () => {
       stopCarolRef.current?.();
       stopCarolRef.current = null;
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
     };
   }, []);
 
@@ -233,10 +236,13 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
   };
 
   const handleShake = () => {
-    setShaking(true);
+    if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+    setShaking(false);
+    setShakeKey((k) => k + 1);
+    requestAnimationFrame(() => setShaking(true));
     setHasShaken(true);
-    frostAudio.playTone("sparkle");
-    window.setTimeout(() => setShaking(false), 1800);
+    frostAudio.playTone("shake");
+    shakeTimerRef.current = window.setTimeout(() => setShaking(false), 2200);
   };
 
   const playSelectedCarol = (tune: SnowGlobeConfig["tune"]) => {
@@ -634,12 +640,15 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
             {/* Center Illustrated Interactive Snow Globe */}
             <div
               className="flex min-h-0 flex-1 items-center justify-center transition-transform duration-300"
-              style={{ transform: `scale(${zoom}) ${shaking ? "rotate(2.5deg)" : "rotate(0deg)"}` }}
+              style={{ transform: `scale(${zoom})` }}
             >
               <svg
+                key={`globe-svg-${shakeKey}`}
                 ref={svgRef}
                 viewBox="0 0 440 470"
-                className="block h-full max-h-[min(460px,calc(100dvh-225px))] w-auto max-w-full touch-none select-none drop-shadow-[0_28px_42px_rgba(0,0,0,0.58)]"
+                className={`block h-full max-h-[min(460px,calc(100dvh-225px))] w-auto max-w-full touch-none select-none drop-shadow-[0_28px_42px_rgba(0,0,0,0.58)] ${
+                  shaking ? "animate-frost-globe-shake" : ""
+                }`}
                 onPointerMove={onSvgMove}
                 onPointerUp={() => {
                   dragRef.current = null;

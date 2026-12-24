@@ -260,6 +260,39 @@
   }
 }
 
+@keyframes frost-globe-shake {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  12% {
+    transform: translate3d(-14px, -6px, 0) rotate(-5.5deg);
+  }
+  26% {
+    transform: translate3d(13px, -5px, 0) rotate(5deg);
+  }
+  40% {
+    transform: translate3d(-10px, -3px, 0) rotate(-3.8deg);
+  }
+  54% {
+    transform: translate3d(8px, -2px, 0) rotate(2.8deg);
+  }
+  68% {
+    transform: translate3d(-5px, -1px, 0) rotate(-1.8deg);
+  }
+  82% {
+    transform: translate3d(3px, 0, 0) rotate(0.9deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+.animate-frost-globe-shake {
+  transform-origin: 50% 82%;
+  will-change: transform;
+  animation: frost-globe-shake 0.95s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
 .animate-frost-conveyor {
   display: flex;
   width: max-content;
