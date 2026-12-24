@@ -8,6 +8,9 @@ import {
   Eraser,
   ImagePlus,
   LayoutGrid,
+  RotateCcw,
+  Save,
+  Share2,
   SlidersHorizontal,
   Smile,
   Timer,
@@ -178,6 +181,10 @@ export function PhotoBoothStudio() {
   const [countdown, setCountdown] = useState<number | null>(null);
   const [flash, setFlash] = useState(false);
   const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
+  const [snapshotPreviewUrl, setSnapshotPreviewUrl] = useState<string | null>(null);
+  const [snapshotThumb, setSnapshotThumb] = useState<string | null>(null);
+  const [snapshotSaved, setSnapshotSaved] = useState(false);
+  const [snapshotIsStrip, setSnapshotIsStrip] = useState(false);
   const [status, setStatus] = useState<{ text: string; isError?: boolean } | null>(null);
   const [completedChallenges, setCompletedChallenges] = useState<string[]>(() =>
     listCompletedChallenges()
@@ -271,13 +278,22 @@ export function PhotoBoothStudio() {
     };
   }, [mode]);
 
+  const clearSnapshot = () => {
+    setSnapshotUrl(null);
+    setSnapshotPreviewUrl(null);
+    setSnapshotThumb(null);
+    setSnapshotSaved(false);
+  };
+
   const stopCamera = () => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
+    clearSnapshot();
   };
 
   const startCamera = async () => {
     setCameraError(null);
+    clearSnapshot();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
@@ -298,6 +314,7 @@ export function PhotoBoothStudio() {
     const file = e.target.files?.[0];
     if (!file) return;
     stopCamera();
+    clearSnapshot();
     const reader = new FileReader();
     reader.onload = () => {
       setUploadedSrc(String(reader.result));
@@ -465,6 +482,7 @@ export function PhotoBoothStudio() {
     }
 
     let finalCanvas: HTMLCanvasElement;
+    let previewUrl: string;
     if (stripMode) {
       // Crisp 2x HiDPI 3-frame vertical photo strip
       const fW = 1080;
@@ -485,9 +503,11 @@ export function PhotoBoothStudio() {
       ctx.font = 'italic 68px "Cormorant Garamond", Georgia, serif';
       ctx.textAlign = "center";
       ctx.fillText("FROST · Photo Booth", 600, 2266);
+      previewUrl = finalCanvas.toDataURL("image/jpeg", 0.9);
     } else {
       // Crisp 2x HiDPI single frame snapshot
       const frame = await captureSingleFrame(1920, 1200);
+      previewUrl = frame.toDataURL("image/jpeg", 0.92);
       finalCanvas = document.createElement("canvas");
       finalCanvas.width = 2040;
       finalCanvas.height = 1400;
@@ -503,9 +523,8 @@ export function PhotoBoothStudio() {
       ctx.fillText("FROST · Santa's Photo Booth", 1020, 1336);
     }
 
-    // High-res PNG for download
+    // High-res PNG for download & share
     const pngUrl = finalCanvas.toDataURL("image/png");
-    setSnapshotUrl(pngUrl);
 
     // Lightweight compressed JPEG thumbnail (~65KB) so localStorage NEVER overflows!
     const thumbCanvas = document.createElement("canvas");
@@ -515,22 +534,77 @@ export function PhotoBoothStudio() {
     thumbCanvas.getContext("2d")!.drawImage(finalCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
     const thumbJpeg = thumbCanvas.toDataURL("image/jpeg", 0.72);
 
+    setSnapshotUrl(pngUrl);
+    setSnapshotPreviewUrl(previewUrl);
+    setSnapshotThumb(thumbJpeg);
+    setSnapshotSaved(false);
+    setSnapshotIsStrip(stripMode);
+  };
+
+  const handleRetake = () => {
+    frostAudio.playTone("pop");
+    clearSnapshot();
+  };
+
+  const handleDownloadSnapshot = () => {
+    if (!snapshotUrl) return;
+    frostAudio.playTone("sparkle");
+    triggerDownload(snapshotUrl, snapshotIsStrip ? "frost-strip.png" : "frost-photo.png");
+    showToast("Downloaded high-resolution PNG!");
+  };
+
+  const handleSaveSnapshot = () => {
+    if (!snapshotThumb) return;
+    if (snapshotSaved) {
+      showToast("Already saved to My Creations!");
+      return;
+    }
     const { persisted } = trySaveCreation({
       id: uid("photo"),
       kind: "photobooth",
-      title: stripMode ? "Photo Booth Strip" : "Santa's Photo Booth",
+      title: snapshotIsStrip ? "Photo Booth Strip" : "Santa's Photo Booth",
       data: { frame: booth.frame, backdrop: booth.backdrop },
-      thumbnail: thumbJpeg,
+      thumbnail: snapshotThumb,
     });
 
     if (persisted) {
+      setSnapshotSaved(true);
       const unlocked = unlockSticker("made:photo");
       const totalSnaps = incrementPhotoSnapCount();
       evaluateChallenges(booth, totalSnaps);
+      frostAudio.playTone("sparkle");
       showToast(unlocked ? "Saved & unlocked Photo Booth badge!" : "Photo saved to My Creations!");
     } else {
       showToast("Storage full — download PNG or delete old creations in My Creations.", true);
     }
+  };
+
+  const handleShareSnapshot = async () => {
+    if (!snapshotUrl) return;
+    const filename = snapshotIsStrip ? "frost-strip.png" : "frost-photo.png";
+    try {
+      const res = await fetch(snapshotUrl);
+      const blob = await res.blob();
+      const file = new File([blob], filename, { type: "image/png" });
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share({
+          title: "FROST · Santa's Photo Booth",
+          text: "Made in Santa's Photo Booth at FROST!",
+          files: [file],
+        });
+        return;
+      }
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        frostAudio.playTone("sparkle");
+        showToast("Photo copied to clipboard — ready to share!");
+        return;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+    }
+    triggerDownload(snapshotUrl, filename);
+    showToast("Photo downloaded — ready to share!");
   };
 
   const triggerCountdownSnap = () => {
@@ -1259,11 +1333,62 @@ export function PhotoBoothStudio() {
                   {countdown}
                 </div>
               )}
+              {snapshotPreviewUrl && (
+                <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-[#061326]/90 p-3 backdrop-blur-sm sm:gap-4 sm:p-5">
+                  <img
+                    src={snapshotPreviewUrl}
+                    alt="Captured photo preview"
+                    className="min-h-0 max-h-[72%] max-w-[84%] rounded border border-snow/15 object-contain shadow-2xl"
+                  />
+                  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleRetake}
+                      className="caps inline-flex min-h-[40px] items-center gap-2 rounded border border-snow/45 bg-midnight/75 px-4 text-[0.58rem] text-snow transition-colors hover:border-brass hover:text-brass sm:px-5"
+                    >
+                      Retake
+                      <RotateCcw className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadSnapshot}
+                      className="caps inline-flex min-h-[40px] items-center gap-2 rounded bg-snow px-5 text-[0.58rem] font-semibold text-glacier shadow-lg transition-colors hover:bg-frost sm:px-6"
+                    >
+                      Download
+                      <Download className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleShareSnapshot()}
+                      className="caps inline-flex min-h-[40px] items-center gap-2 rounded border border-snow/45 bg-midnight/75 px-4 text-[0.58rem] text-snow transition-colors hover:border-brass hover:text-brass sm:px-5"
+                    >
+                      Share
+                      <Share2 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveSnapshot}
+                      className={`caps inline-flex min-h-[40px] items-center gap-2 rounded border px-4 text-[0.58rem] transition-colors sm:px-5 ${
+                        snapshotSaved
+                          ? "border-brass/75 bg-brass/25 text-brass"
+                          : "border-snow/45 bg-midnight/75 text-snow hover:border-brass hover:text-brass"
+                      }`}
+                    >
+                      {snapshotSaved ? "Saved" : "Save"}
+                      {snapshotSaved ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
+                    </button>
+                  </div>
+                </div>
+              )}
               {flash && <div className="pointer-events-none absolute inset-0 z-50 bg-white/90" />}
             </div>
 
             {/* Action Icon Bar beneath Camera matching screenshots */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+            <div
+              className={`mt-5 flex flex-wrap items-center justify-center gap-3 transition-opacity sm:gap-5 ${
+                snapshotPreviewUrl ? "pointer-events-none opacity-45" : ""
+              }`}
+            >
               <button
                 type="button"
                 onClick={handleSurprise}
@@ -1403,37 +1528,6 @@ export function PhotoBoothStudio() {
                     className="w-24 accent-brass"
                   />
                 </label>
-              </div>
-            )}
-
-            {/* Latest Saved Snapshot Preview Strip */}
-            {snapshotUrl && (
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-4 rounded-2xl border border-brass/40 bg-midnight/85 p-4">
-                <img
-                  src={snapshotUrl}
-                  alt="Latest snapped photo"
-                  className="h-24 w-auto rounded border border-snow/30 shadow-lg"
-                />
-                <div className="flex flex-col gap-2 text-left">
-                  <p className="caps text-[0.58rem] text-brass">Latest Snapshot Ready</p>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => triggerDownload(snapshotUrl, stripMode ? "frost-strip.png" : "frost-photo.png")}
-                      className="caps inline-flex items-center gap-1.5 rounded-full bg-brass px-4 py-2 text-[0.56rem] font-semibold text-glacier"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      Download PNG
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate("/playground/creations", { curtain: true, label: "my creations" })}
-                      className="caps rounded-full border border-aurora/40 px-4 py-2 text-[0.56rem] text-aurora hover:border-snow hover:text-snow"
-                    >
-                      My Creations
-                    </button>
-                  </div>
-                </div>
               </div>
             )}
           </section>
