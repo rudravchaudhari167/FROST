@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowRight,
   BookmarkPlus,
   Check,
   Coffee,
@@ -19,6 +20,7 @@ import {
   Send,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import { StudioHeader } from "../components/StudioHeader";
 import { FrostButton } from "../components/FrostButton";
@@ -970,48 +972,393 @@ export function GiftsPage({ pathname, query }: { pathname: string; query: URLSea
   }
 
   // Default Landing: /gifts
+  return <GiftWorkshopLanding gifts={gifts} />;
+}
+
+interface ShelfParcel {
+  id: string;
+  label: string;
+  inside: string;
+  ideaIndex: number;
+}
+
+const SHELF_PARCELS: ShelfParcel[] = [
+  { id: "box-red", label: "Classic Crimson Box", inside: "Warm handwritten letter & Silent Night carol", ideaIndex: 0 },
+  { id: "heart-pink", label: "Rose Quartz Heart", inside: "Fresh winter bouquet & cosy café treat voucher", ideaIndex: 1 },
+  { id: "hatbox-gold", label: "Brass Gold Hatbox", inside: "Snug polar bear plush & winter keepsakes", ideaIndex: 0 },
+  { id: "star-stripe", label: "Peppermint Star", inside: "Jingle bells carol & Christmas fortune sparkle", ideaIndex: 1 },
+  { id: "letter-cream", label: "Sealed Frost Letter", inside: "Heartfelt December note wrapped in wax seal", ideaIndex: 0 },
+  { id: "stocking-pine", label: "Nordic Knit Stocking", inside: "Cocoa voucher, candy treats & snowy carols", ideaIndex: 1 },
+  { id: "cube-snow", label: "Snowflake Ribbon Cube", inside: "Winter roses bouquet & frosty star wishes", ideaIndex: 0 },
+  { id: "ginger-box", label: "Gingerbread Parcel", inside: "Sweet bakery wishes & cosy hearth music box", ideaIndex: 1 },
+];
+
+const WORKSHOP_ELF_TIPS = [
+  "I'm wrapping as fast as I can! Tap me for a gift idea.",
+  "Try tucking a playable music box carol inside your parcel!",
+  "You can seal your gift with Frost initials before sharing the link.",
+  "Tap any parcel on the shelf above to peek at what's inside!",
+];
+
+function ParcelSvg({ id, className = "h-20 w-20" }: { id: string; className?: string }) {
+  switch (id) {
+    case "box-red":
+      return (
+        <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+          <ellipse cx="40" cy="73" rx="22" ry="4" fill="#000000" opacity="0.28" />
+          <rect x="16" y="22" width="48" height="48" rx="3" fill="#b91c1c" />
+          <rect x="14" y="18" width="52" height="11" rx="2" fill="#dc2626" />
+          <rect x="36" y="18" width="8" height="52" fill="#f8fbff" />
+          <rect x="16" y="42" width="48" height="8" fill="#f8fbff" />
+          <circle cx="34" cy="14" r="5" fill="none" stroke="#f8fbff" strokeWidth="3.2" />
+          <circle cx="46" cy="14" r="5" fill="none" stroke="#f8fbff" strokeWidth="3.2" />
+        </svg>
+      );
+    case "heart-pink":
+      return (
+        <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+          <ellipse cx="40" cy="73" rx="18" ry="4" fill="#000000" opacity="0.28" />
+          <path
+            d="M40 68 C10 50 10 24 25 20 C34 18 40 25 40 25 C40 25 46 18 55 20 C70 24 70 50 40 68Z"
+            fill="#f4a8c4"
+          />
+          <rect x="36.5" y="21" width="7" height="45" fill="#f8fbff" />
+          <rect x="18" y="38" width="44" height="6" fill="#f8fbff" />
+          <circle cx="35" cy="17" r="4.5" fill="none" stroke="#f8fbff" strokeWidth="3" />
+          <circle cx="45" cy="17" r="4.5" fill="none" stroke="#f8fbff" strokeWidth="3" />
+        </svg>
+      );
+    case "hatbox-gold":
+      return (
+        <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+          <ellipse cx="40" cy="73" rx="22" ry="4" fill="#000000" opacity="0.28" />
+          <rect x="16" y="26" width="48" height="42" rx="10" fill="#ca9a4b" />
+          <ellipse cx="40" cy="26" rx="24" ry="7" fill="#e8b86d" />
+          <rect x="36" y="22" width="8" height="46" fill="#b48332" />
+          <circle cx="34" cy="18" r="4.5" fill="none" stroke="#f4d58d" strokeWidth="3" />
+          <circle cx="46" cy="18" r="4.5" fill="none" stroke="#f4d58d" strokeWidth="3" />
+        </svg>
+      );
+    case "star-stripe":
+      return (
+        <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+          <ellipse cx="40" cy="73" rx="20" ry="4" fill="#000000" opacity="0.28" />
+          <path
+            d="M40 12 L48 31 L69 32 L52 45 L58 66 L40 54 L22 66 L28 45 L11 32 L32 31 Z"
+            fill="#f8fbff"
+            stroke="#b91c1c"
+            strokeWidth="3.5"
+          />
+          <line x1="40" y1="15" x2="40" y2="54" stroke="#14532d" strokeWidth="5" />
+          <line x1="18" y1="36" x2="62" y2="36" stroke="#b91c1c" strokeWidth="4" />
+          <circle cx="35" cy="12" r="4" fill="none" stroke="#166534" strokeWidth="2.8" />
+          <circle cx="45" cy="12" r="4" fill="none" stroke="#166534" strokeWidth="2.8" />
+        </svg>
+      );
+    case "letter-cream":
+      return (
+        <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+          <ellipse cx="40" cy="70" rx="24" ry="4" fill="#000000" opacity="0.28" />
+          <rect x="12" y="24" width="56" height="40" rx="4" fill="#f5efe4" />
+          <path d="M12 24 L40 46 L68 24" fill="none" stroke="#cbbba4" strokeWidth="2.5" />
+          <circle cx="40" cy="44" r="5.5" fill="#b91c1c" />
+          <circle cx="23" cy="34" r="2" fill="#14532d" />
+          <circle cx="57" cy="34" r="2" fill="#14532d" />
+        </svg>
+      );
+    case "stocking-pine":
+      return (
+        <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+          <ellipse cx="38" cy="73" rx="20" ry="4" fill="#000000" opacity="0.28" />
+          <path d="M32 22 H54 V50 Q54 66 36 68 Q18 68 20 54 Q22 46 32 46Z" fill="#0f3d2e" />
+          <rect x="30" y="16" width="26" height="9" rx="3" fill="#f8fbff" />
+          <circle cx="40" cy="12" r="4" fill="none" stroke="#dc2626" strokeWidth="3" />
+          <circle cx="46" cy="12" r="4" fill="none" stroke="#dc2626" strokeWidth="3" />
+          <circle cx="42" cy="34" r="1.8" fill="#ffffff" />
+          <circle cx="47" cy="44" r="1.8" fill="#ffffff" />
+          <circle cx="31" cy="56" r="1.8" fill="#ffffff" />
+        </svg>
+      );
+    case "cube-snow":
+      return (
+        <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+          <ellipse cx="40" cy="73" rx="22" ry="4" fill="#000000" opacity="0.28" />
+          <rect x="16" y="22" width="48" height="48" rx="3" fill="#e6f0f9" />
+          <rect x="36.5" y="22" width="7" height="48" fill="#b91c1c" />
+          <rect x="16" y="42" width="48" height="7" fill="#b91c1c" />
+          <circle cx="26" cy="32" r="2.2" fill="#dc2626" />
+          <circle cx="54" cy="32" r="2.2" fill="#dc2626" />
+          <circle cx="26" cy="56" r="2.2" fill="#15803d" />
+          <circle cx="54" cy="56" r="2.2" fill="#15803d" />
+          <circle cx="34" cy="18" r="4.5" fill="none" stroke="#b91c1c" strokeWidth="3" />
+          <circle cx="46" cy="18" r="4.5" fill="none" stroke="#b91c1c" strokeWidth="3" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+          <ellipse cx="40" cy="73" rx="22" ry="4" fill="#000000" opacity="0.28" />
+          <rect x="16" y="22" width="48" height="48" rx="3" fill="#9a5c32" />
+          <path d="M16 28 q6 -5 12 0 t12 0 t12 0 t12 0" fill="none" stroke="#f8fbff" strokeWidth="2.4" />
+          <rect x="36.5" y="22" width="7" height="48" fill="#f8fbff" />
+          <rect x="16" y="42" width="48" height="7" fill="#f8fbff" />
+          <circle cx="34" cy="18" r="4.5" fill="none" stroke="#f8fbff" strokeWidth="3" />
+          <circle cx="46" cy="18" r="4.5" fill="none" stroke="#f8fbff" strokeWidth="3" />
+        </svg>
+      );
+  }
+}
+
+function GiftWorkshopLanding({ gifts }: { gifts: VirtualGift[] }) {
+  const [tipIndex, setTipIndex] = useState(0);
+  const [peekParcel, setPeekParcel] = useState<ShelfParcel | null>(null);
+  const draftOrFirst = gifts.find((g) => g.status === "draft") || gifts[0];
+  const sentCount = gifts.filter((g) => g.status === "sent").length;
+
+  const openFromIdea = (ideaIdx: number) => {
+    const chosen = GIFT_IDEAS[ideaIdx % GIFT_IDEAS.length];
+    const newId = uid("gift");
+    saveLocalGift({
+      ...chosen,
+      id: newId,
+      status: "draft",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      items: chosen.items.map((it) => ({ ...it, id: uid("item") })),
+    });
+    setPeekParcel(null);
+    navigate(`/gifts/edit/${newId}`, { curtain: true, label: "wrapping a gift" });
+  };
+
   return (
-    <div className="min-h-[100dvh] bg-glacier text-snow">
-      <StudioHeader back="/" backLabel="FROST Home" title="The Winter Post Office" />
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-8">
-        <section className="frost-glass relative overflow-hidden rounded-3xl p-8 sm:p-12">
-          <SnowCanvas density={0.3} />
-          <div className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-            <div className="max-w-xl">
-              <p className="caps text-[0.64rem] text-brass">The Winter Post Office</p>
-              <h2 className="font-display mt-3 text-4xl font-medium leading-tight text-snow sm:text-5xl">
-                Send a little Christmas joy, <span className="italic text-aurora">wrapped in a link</span>
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-frost/80">
-                Pack a virtual parcel with handwritten letters, winter bouquets, playable music box carols, plush companions, and cosy treat vouchers.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <FrostButton
-                  variant="brass"
-                  icon={Gift}
-                  onClick={() => navigate("/gifts/new", { curtain: true, label: "wrapping a gift" })}
+    <div
+      className="relative flex min-h-[100dvh] flex-col justify-between overflow-x-clip text-snow"
+      style={{
+        backgroundColor: "#081c30",
+        backgroundImage:
+          "repeating-linear-gradient(180deg, rgba(125,211,252,0.03) 0px, rgba(125,211,252,0.03) 1px, transparent 1px, transparent 58px)",
+      }}
+    >
+      <StudioHeader back="/playground" backLabel="The village" title="The Winter Post Office" />
+
+      {/* Hanging String Fairy Lights Garland across the top */}
+      <div className="pointer-events-none relative w-full overflow-hidden">
+        <svg viewBox="0 0 1440 48" className="block h-11 w-full" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20 4 Q360 40 720 6 T1460 10" fill="none" stroke="#030914" strokeWidth="2.5" opacity="0.7" />
+          {Array.from({ length: 24 }, (_, i) => {
+            const x = 30 + i * 60;
+            const phase = (i % 12) / 12;
+            const y = 8 + Math.sin(phase * Math.PI) * 20;
+            const palette = ["#fbbf24", "#7dd3fc", "#f87171", "#fef08a", "#2dd4bf"];
+            const col = palette[i % palette.length];
+            return (
+              <g key={i}>
+                <circle cx={x} cy={y} r="10" fill={col} opacity="0.24" />
+                <circle cx={x} cy={y} r="4" fill={col} />
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Main Workshop Grid */}
+      <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pb-10 pt-4 sm:px-8 lg:grid-cols-[1.05fr_0.95fr]">
+        {/* Left Workshop Copy & Actions */}
+        <section className="max-w-xl">
+          <p className="caps text-[0.6rem] text-aurora">The Virtual Gift Workshop</p>
+          <h1 className="font-display mt-3 text-4xl font-normal leading-[1.06] text-snow sm:text-6xl">
+            Someone deserves a little surprise.{" "}
+            <span className="italic text-frost">Let&apos;s make one!</span>
+          </h1>
+          <p className="font-display mt-5 max-w-md text-lg italic leading-relaxed text-frost/80">
+            Create a little something special, wrap it up in magic and send it to someone you love.
+          </p>
+
+          <div className="mt-7 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/gifts/new", { curtain: true, label: "wrapping a gift" })}
+              className="caps inline-flex min-h-[48px] items-center gap-2 rounded bg-snow px-6 py-3 text-[0.62rem] font-semibold text-glacier shadow-lg transition-transform hover:-translate-y-0.5"
+            >
+              Create a gift
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (draftOrFirst) {
+                  navigate(`/gifts/edit/${draftOrFirst.id}`, {
+                    curtain: true,
+                    label: draftOrFirst.heading,
+                  });
+                } else {
+                  navigate("/gifts/library", { curtain: true, label: "my gifts" });
+                }
+              }}
+              className="caps inline-flex min-h-[48px] items-center gap-2 rounded border border-aurora/35 bg-midnight/60 px-6 py-3 text-[0.62rem] font-semibold text-snow transition-colors hover:border-brass hover:text-brass"
+            >
+              Continue a saved gift
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-5 border-b border-aurora/15 pb-4 text-xs">
+            <button
+              type="button"
+              onClick={() => navigate("/gifts/library", { curtain: true, label: "my gifts" })}
+              className="caps inline-flex items-center gap-1.5 border-b border-aurora/35 pb-0.5 text-[0.58rem] text-frost/85 hover:border-brass hover:text-brass"
+            >
+              <Gift className="h-3.5 w-3.5" />
+              My sent gifts ({sentCount || gifts.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/gifts/ideas", { curtain: true, label: "gift ideas" })}
+              className="caps inline-flex items-center gap-1.5 border-b border-aurora/35 pb-0.5 text-[0.58rem] text-frost/85 hover:border-brass hover:text-brass"
+            >
+              <Lightbulb className="h-3.5 w-3.5" />
+              Explore gift ideas
+            </button>
+          </div>
+
+          <p className="font-display mt-3 text-sm italic text-frost/60">
+            Your collection: 2 ribbons · 1 bow · {gifts.length} saved parcel{gifts.length === 1 ? "" : "s"}
+          </p>
+        </section>
+
+        {/* Right Shelves + Elf Workbench */}
+        <section className="flex flex-col gap-5">
+          {/* Top Shelf */}
+          <div>
+            <div className="grid grid-cols-4 items-end gap-2 px-2">
+              {SHELF_PARCELS.slice(0, 4).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    frostAudio.playTone("pop");
+                    setPeekParcel(p);
+                  }}
+                  title={p.label}
+                  className="group flex flex-col items-center transition-transform hover:-translate-y-1.5"
                 >
-                  Wrap a new gift
-                </FrostButton>
-                <FrostButton
-                  variant="outline"
-                  icon={Lightbulb}
-                  onClick={() => navigate("/gifts/ideas", { curtain: true, label: "gift ideas" })}
+                  <ParcelSvg id={p.id} className="h-16 w-16 sm:h-20 sm:w-20" />
+                </button>
+              ))}
+            </div>
+            <div className="h-2.5 w-full rounded bg-[#030b16] shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
+          </div>
+
+          {/* Bottom Shelf */}
+          <div>
+            <div className="grid grid-cols-4 items-end gap-2 px-2">
+              {SHELF_PARCELS.slice(4, 8).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    frostAudio.playTone("pop");
+                    setPeekParcel(p);
+                  }}
+                  title={p.label}
+                  className="group flex flex-col items-center transition-transform hover:-translate-y-1.5"
                 >
-                  Browse ideas
-                </FrostButton>
-                <FrostButton
-                  variant="ice"
-                  onClick={() => navigate("/gifts/library", { curtain: true, label: "my gift shelf" })}
-                >
-                  My Gifts ({gifts.length})
-                </FrostButton>
+                  <ParcelSvg id={p.id} className="h-16 w-16 sm:h-20 sm:w-20" />
+                </button>
+              ))}
+            </div>
+            <div className="h-2.5 w-full rounded bg-[#030b16] shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
+          </div>
+
+          <p className="font-display -mt-2 text-center text-sm italic text-frost/65">
+            tap a present to peek inside
+          </p>
+
+          {/* Elf Wrapping Counter */}
+          <div className="relative overflow-hidden rounded-lg border-t-[5px] border-[#030b16] bg-[#0c253f]/90 px-5 pb-4 pt-5 shadow-xl">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <FrostElf
+                size={76}
+                message={WORKSHOP_ELF_TIPS[tipIndex % WORKSHOP_ELF_TIPS.length]}
+                onClick={() => {
+                  frostAudio.playTone("pop");
+                  setTipIndex((i) => i + 1);
+                }}
+              />
+              <div className="flex items-end gap-3">
+                <ParcelSvg id="box-red" className="h-14 w-14" />
+                {/* Spool of crimson ribbon & tag */}
+                <svg viewBox="0 0 80 44" className="h-10 w-20" aria-hidden="true">
+                  <circle cx="18" cy="26" r="12" fill="#be123c" />
+                  <circle cx="18" cy="26" r="4.5" fill="#78350f" />
+                  <path d="M29 28 Q42 32 54 27" fill="none" stroke="#be123c" strokeWidth="2.5" />
+                  <polygon points="52,24 68,24 73,29 68,34 52,34" fill="#f8fbff" />
+                  <path d="M56 14 q-6 -6 -10 -2 t10 2 q6 -6 10 -2 t-10 2" fill="#0f3d2e" />
+                </svg>
               </div>
             </div>
-            <FrostElf message="Pack a letter, a song, and a polar bear, then seal it with frost!" />
           </div>
         </section>
       </main>
+
+      {/* Bottom Conveyor Belt of Wrapped Gifts */}
+      <div className="w-full overflow-hidden border-t border-aurora/20 bg-[#040d1a] py-2">
+        <div className="animate-frost-conveyor flex items-center gap-12 px-6">
+          {[...SHELF_PARCELS, ...SHELF_PARCELS].map((p, idx) => (
+            <button
+              key={`${p.id}-${idx}`}
+              type="button"
+              onClick={() => {
+                frostAudio.playTone("pop");
+                setPeekParcel(p);
+              }}
+              aria-label={`Peek inside ${p.label}`}
+              className="shrink-0 transition-transform hover:scale-110"
+            >
+              <ParcelSvg id={p.id} className="h-11 w-11" />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Quick Peek Present Modal */}
+      {peekParcel && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/65 px-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={peekParcel.label}
+          onClick={() => setPeekParcel(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="frost-glass relative w-full max-w-sm rounded-2xl p-6 text-center shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setPeekParcel(null)}
+              aria-label="Close peek"
+              className="absolute right-4 top-4 text-frost/60 hover:text-snow"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <div className="mx-auto flex justify-center">
+              <ParcelSvg id={peekParcel.id} className="h-24 w-24" />
+            </div>
+            <h3 className="font-display mt-2 text-2xl text-snow">{peekParcel.label}</h3>
+            <p className="mt-2 text-sm text-frost/80">{peekParcel.inside}</p>
+            <button
+              type="button"
+              onClick={() => openFromIdea(peekParcel.ideaIndex)}
+              className="caps mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brass px-5 py-2.5 text-[0.6rem] font-semibold text-glacier"
+            >
+              <Gift className="h-3.5 w-3.5" />
+              Wrap a gift like this
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

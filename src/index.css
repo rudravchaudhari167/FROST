@@ -251,6 +251,22 @@
   animation: frost-sleigh-flight 26s linear infinite;
 }
 
+@keyframes frost-conveyor {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-frost-conveyor {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: frost-conveyor 28s linear infinite;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .animate-frost-flicker {
     animation: frost-flicker 3.2s ease-in-out infinite;
