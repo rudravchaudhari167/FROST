@@ -1,8 +1,6 @@
 import { VillageMap } from "./VillageMap";
 import { CreationsPage } from "./CreationsPage";
-import {
-  SnowmanStudio,
-} from "./SceneStudios";
+import { SnowmanStudio } from "./SnowmanStudio";
 import { TreeStudio } from "./TreeStudio";
 import { GingerbreadStudio } from "./GingerbreadStudio";
 import { ColouringStudio } from "./ColouringStudio";
