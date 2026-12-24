@@ -121,11 +121,12 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-function writeJson<T>(key: string, value: T) {
+function writeJson<T>(key: string, value: T): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // ignore storage quota errors
+    return false;
   }
 }
 
@@ -158,6 +159,26 @@ export function saveCreation(creation: Omit<SavedCreation, "createdAt" | "update
   }
   writeJson(KEYS.creations, all);
   return record;
+}
+
+export function trySaveCreation(
+  creation: Omit<SavedCreation, "createdAt" | "updatedAt"> & { createdAt?: string }
+): { record: SavedCreation; persisted: boolean } {
+  const all = listCreations();
+  const now = new Date().toISOString();
+  const existingIdx = all.findIndex((c) => c.id === creation.id);
+  const record: SavedCreation = {
+    ...creation,
+    createdAt: creation.createdAt || (existingIdx >= 0 ? all[existingIdx].createdAt : now),
+    updatedAt: now,
+  };
+  if (existingIdx >= 0) {
+    all[existingIdx] = record;
+  } else {
+    all.unshift(record);
+  }
+  const persisted = writeJson(KEYS.creations, all);
+  return { record, persisted };
 }
 
 export function deleteCreation(id: string) {

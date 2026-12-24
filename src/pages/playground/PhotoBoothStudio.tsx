@@ -1,75 +1,190 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Camera, Check, Download, ImagePlus, RotateCcw, Save, Smile, Trash2 } from "lucide-react";
+import {
+  Camera,
+  CameraOff,
+  Check,
+  Dices,
+  Download,
+  Eraser,
+  ImagePlus,
+  LayoutGrid,
+  SlidersHorizontal,
+  Smile,
+  Timer,
+} from "lucide-react";
 import { StudioHeader } from "../../components/StudioHeader";
 import { ChallengePanel } from "../../components/ChallengePanel";
+import { SnowCanvas } from "../../components/SnowCanvas";
+import {
+  BACKDROP_ITEMS,
+  BEARD_ITEMS,
+  BOOTH_TABS,
+  type BoothTabId,
+  BeardSvg,
+  CHARACTER_ITEMS,
+  CharacterOverlaySvg,
+  CHEEK_ITEMS,
+  EAR_ITEMS,
+  EARRING_ITEMS,
+  EarSvg,
+  FRAME_ITEMS,
+  FRIEND_ITEMS,
+  GLASSES_ITEMS,
+  GlassesSvg,
+  HAT_ITEMS,
+  HatSvg,
+  NOSE_ITEMS,
+  NoseSvg,
+  SNOW_ITEMS,
+} from "../../components/PhotoBoothPropsSvg";
 import { frostAudio } from "../../lib/audio";
 import { triggerDownload } from "../../lib/exportCanvas";
+import {
+  DEFAULT_FACE_POSE,
+  estimateFacePoseLocal,
+  type FacePose,
+  landmarksToPose,
+  loadMediaPipeFaceLandmarker,
+  smoothPose,
+} from "../../lib/faceTracker";
+import { navigate } from "../../lib/router";
 import {
   ALL_CHALLENGES,
   completeChallenges,
   incrementPhotoSnapCount,
   listCompletedChallenges,
-  saveCreation,
+  trySaveCreation,
   uid,
   unlockSticker,
 } from "../../lib/storage";
 
-interface PlacedProp {
-  id: string;
-  key: string;
-  emoji: string;
-  label: string;
-  x: number;
-  y: number;
-  scale: number;
+interface BoothState {
+  character: string | null;
+  hat: string | null;
+  glasses: string | null;
+  nose: string | null;
+  beard: string | null;
+  ears: string | null;
+  earrings: string | null;
+  cheek: string | null;
+  friend: string | null;
+  snow: string | null;
+  frame: string;
+  backdrop: string;
 }
 
-const PROPS_CATALOG = [
-  { key: "santa-hat", label: "Santa hat", emoji: "🎅" },
-  { key: "elf-hat", label: "Elf hat", emoji: "🧝" },
-  { key: "antlers", label: "Antlers", emoji: "🦌" },
-  { key: "rudolph-nose", label: "Rudolph nose", emoji: "🔴" },
-  { key: "glasses", label: "Glasses", emoji: "🕶️" },
-  { key: "beard", label: "Santa beard", emoji: "🧔" },
-  { key: "crown", label: "Crown", emoji: "👑" },
-  { key: "cheek-stars", label: "Cheek stars", emoji: "✨" },
-  { key: "rosy-blush", label: "Rosy cheeks", emoji: "🌸" },
-  { key: "pip-friend", label: "Pip the elf", emoji: "🧝‍♂️" },
-  { key: "snowman-friend", label: "Snowman", emoji: "⛄" },
-  { key: "penguin-friend", label: "Penguin", emoji: "🐧" },
-];
+const EMPTY_STATE: BoothState = {
+  character: null,
+  hat: null,
+  glasses: null,
+  nose: null,
+  beard: null,
+  ears: null,
+  earrings: null,
+  cheek: null,
+  friend: null,
+  snow: null,
+  frame: "gold",
+  backdrop: "none",
+};
 
-const FILTERS = [
-  { id: "none", label: "Natural", css: "none" },
-  { id: "frost", label: "Arctic Frost", css: "contrast(1.08) saturate(0.85) hue-rotate(10deg)" },
-  { id: "warm", label: "Warm Hearth", css: "sepia(0.25) saturate(1.25) brightness(1.04)" },
-  { id: "mono", label: "Vintage Silver", css: "grayscale(1) contrast(1.15)" },
-];
+const FRAME_CLASSES: Record<string, string> = {
+  gold: "border-[8px] border-[#e8b86d] shadow-[0_0_30px_rgba(232,184,109,0.28)]",
+  candy: "border-[10px] border-dashed border-rose-500 ring-4 ring-inset ring-white",
+  ice: "border-[8px] border-[#7dd3fc] shadow-[0_0_30px_rgba(125,211,252,0.35)]",
+  pine: "border-[10px] border-[#14532d] ring-2 ring-inset ring-[#e8b86d]",
+  none: "border-2 border-aurora/30",
+};
+
+function renderElementToImage(el: SVGSVGElement | null): Promise<HTMLImageElement | null> {
+  if (!el) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const cloned = el.cloneNode(true) as SVGSVGElement;
+      if (!cloned.getAttribute("xmlns")) {
+        cloned.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      }
+      const xml = new XMLSerializer().serializeToString(cloned);
+      const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      };
+      img.src = url;
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function drawCoverImage(
+  ctx: CanvasRenderingContext2D,
+  source: HTMLVideoElement | HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+  mirror = false
+) {
+  const sw = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
+  const sh = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
+  if (!sw || !sh) return;
+  const srcRatio = sw / sh;
+  const dstRatio = dw / dh;
+  let sx = 0;
+  let sy = 0;
+  let cropW = sw;
+  let cropH = sh;
+  if (srcRatio > dstRatio) {
+    cropW = sh * dstRatio;
+    sx = (sw - cropW) / 2;
+  } else {
+    cropH = sw / dstRatio;
+    sy = (sh - cropH) / 2;
+  }
+  ctx.save();
+  if (mirror) {
+    ctx.translate(dx + dw, dy);
+    ctx.scale(-1, 1);
+    ctx.drawImage(source, sx, sy, cropW, cropH, 0, 0, dw, dh);
+  } else {
+    ctx.drawImage(source, sx, sy, cropW, cropH, dx, dy, dw, dh);
+  }
+  ctx.restore();
+}
 
 export function PhotoBoothStudio() {
-  const [mode, setMode] = useState<"intro" | "portrait" | "camera" | "upload">("intro");
+  const [mode, setMode] = useState<"intro" | "camera" | "upload" | "portrait">("intro");
+  const [tab, setTab] = useState<BoothTabId>("characters");
+  const [booth, setBooth] = useState<BoothState>(EMPTY_STATE);
   const [uploadedSrc, setUploadedSrc] = useState<string | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
-  const [filterId, setFilterId] = useState("none");
-  const [caption, setCaption] = useState("FROST · Winter 2026");
-  const [props, setProps] = useState<PlacedProp[]>([
-    { id: "p1", key: "cheek-stars", emoji: "✨", label: "Cheek stars", x: 18, y: 18, scale: 1.3 },
-    { id: "p2", key: "snowman-friend", emoji: "⛄", label: "Snowman", x: 82, y: 74, scale: 1.5 },
-  ]);
-  const [selectedId, setSelectedId] = useState<string | null>("p1");
+  const [pose, setPose] = useState<FacePose>(DEFAULT_FACE_POSE);
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const [adjustScale, setAdjustScale] = useState(1);
+  const [adjustX, setAdjustX] = useState(0);
+  const [adjustY, setAdjustY] = useState(0);
+  const [stripMode, setStripMode] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [flash, setFlash] = useState(false);
   const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ text: string; isError?: boolean } | null>(null);
   const [completedChallenges, setCompletedChallenges] = useState<string[]>(() =>
     listCompletedChallenges()
   );
 
   const pbChallenges = ALL_CHALLENGES.filter((c) => c.workshop === "Photo Booth");
-
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const draggingRef = useRef<string | null>(null);
+  const poseRef = useRef<FacePose>(DEFAULT_FACE_POSE);
+  const overlayLayerRef = useRef<HTMLDivElement | null>(null);
+  const scratchCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     document.title = "Santa's Photo Booth · FROST";
@@ -78,24 +193,94 @@ export function PhotoBoothStudio() {
     };
   }, []);
 
-  const startCamera = async () => {
-    setCameraError(null);
-    setMode("camera");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-    } catch {
-      setCameraError("Camera unavailable or blocked — upload a photo or use the Winter Portrait backdrop!");
-      setMode("portrait");
+  // Keep camera stream bound whenever <video> mounts
+  useEffect(() => {
+    if (mode === "camera" && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      void videoRef.current.play().catch(() => {});
     }
-  };
+  }, [mode]);
+
+  // Real-time Face Tracking loop (MediaPipe 478-landmark precision + local centroid fallback)
+  useEffect(() => {
+    if (mode !== "camera") {
+      poseRef.current = DEFAULT_FACE_POSE;
+      setPose(DEFAULT_FACE_POSE);
+      return;
+    }
+
+    let cancelled = false;
+    let rafId = 0;
+    let lastLocalTime = 0;
+    let landmarker: {
+      detectForVideo(video: HTMLVideoElement, timestampMs: number): { faceLandmarks?: { x: number; y: number }[][] };
+    } | null = null;
+
+    if (!scratchCanvasRef.current) {
+      scratchCanvasRef.current = document.createElement("canvas");
+    }
+
+    void loadMediaPipeFaceLandmarker().then((lm) => {
+      if (!cancelled) landmarker = lm;
+    });
+
+    const tick = (now: number) => {
+      if (cancelled) return;
+      const v = videoRef.current;
+      if (v && v.readyState >= 2 && v.videoWidth > 0) {
+        let nextPose: FacePose | null = null;
+        if (landmarker) {
+          try {
+            const res = landmarker.detectForVideo(v, now);
+            const firstFace = res.faceLandmarks?.[0];
+            if (firstFace && firstFace.length > 454) {
+              nextPose = landmarksToPose(firstFace);
+            }
+          } catch {
+            // fallback below
+          }
+        }
+        if (!nextPose && now - lastLocalTime > 65 && scratchCanvasRef.current) {
+          lastLocalTime = now;
+          nextPose = estimateFacePoseLocal(v, scratchCanvasRef.current);
+        }
+        if (nextPose) {
+          const smoothed = smoothPose(poseRef.current, nextPose, nextPose.engine === "mediapipe" ? 0.36 : 0.22);
+          poseRef.current = smoothed;
+          setPose(smoothed);
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [mode]);
 
   const stopCamera = () => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
+  };
+
+  const startCamera = async () => {
+    setCameraError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+      });
+      streamRef.current = stream;
+      setMode("camera");
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        void videoRef.current.play().catch(() => {});
+      }
+    } catch {
+      setCameraError("Camera unavailable or blocked — upload a photo or dress up Pip instead!");
+      setMode("portrait");
+    }
   };
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -111,148 +296,217 @@ export function PhotoBoothStudio() {
     e.target.value = "";
   };
 
-  const checkBoothChallenges = (nextProps: PlacedProp[], snapsCount = 0) => {
+  const wornCount = (s: BoothState) =>
+    [s.character, s.hat, s.glasses, s.nose, s.beard, s.ears, s.earrings, s.cheek, s.friend].filter(
+      Boolean
+    ).length;
+
+  const evaluateChallenges = (s: BoothState, snaps = 0) => {
     const earned: string[] = [];
-    const hasAntlers = nextProps.some((p) => p.key === "antlers");
-    const hasNose = nextProps.some((p) => p.key === "rudolph-nose");
-    if (hasAntlers && hasNose) earned.push("reindeer");
-    if (nextProps.length >= 5) earned.push("dressup");
-    if (snapsCount >= 3) earned.push("three");
+    if (s.hat === "antlers" && s.nose === "rudolph") earned.push("reindeer");
+    if (wornCount(s) >= 5) earned.push("dressup");
+    if (snaps >= 3) earned.push("three");
     if (earned.length > 0) {
-      completeChallenges(earned);
+      const newly = completeChallenges(earned);
       setCompletedChallenges(listCompletedChallenges());
+      if (newly.length > 0) frostAudio.playTone("sparkle");
     }
   };
 
-  const addProp = (item: { key: string; label: string; emoji: string }) => {
-    const created: PlacedProp = {
-      id: uid("prop"),
-      key: item.key,
-      emoji: item.emoji,
-      label: item.label,
-      x: 50,
-      y: 35,
-      scale: 1.6,
-    };
-    const next = [...props, created];
-    setProps(next);
-    setSelectedId(created.id);
-    checkBoothChallenges(next);
+  const updateBooth = (patch: Partial<BoothState>) => {
+    const next = { ...booth, ...patch };
+    setBooth(next);
+    evaluateChallenges(next);
     frostAudio.playTone("pop");
   };
 
-  const captureComposite = () => {
+  const handleSurprise = () => {
+    const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
+    const next: BoothState = {
+      character: null,
+      hat: pick(HAT_ITEMS).id,
+      glasses: pick(GLASSES_ITEMS).id,
+      nose: pick(NOSE_ITEMS).id,
+      beard: Math.random() > 0.5 ? pick(BEARD_ITEMS).id : null,
+      ears: Math.random() > 0.4 ? "elf" : null,
+      earrings: Math.random() > 0.5 ? pick(EARRING_ITEMS).id : null,
+      cheek: pick(CHEEK_ITEMS).id,
+      friend: Math.random() > 0.5 ? pick(FRIEND_ITEMS).id : null,
+      snow: pick(SNOW_ITEMS).id,
+      frame: pick(FRAME_ITEMS).id,
+      backdrop: pick(BACKDROP_ITEMS).id,
+    };
+    setBooth(next);
+    evaluateChallenges(next);
+    frostAudio.playTone("sparkle");
+  };
+
+  const showToast = (text: string, isError = false) => {
+    setStatus({ text, isError });
+    window.setTimeout(() => setStatus(null), 4000);
+  };
+
+  const captureSingleFrame = async (width: number, height: number): Promise<HTMLCanvasElement> => {
     const canvas = document.createElement("canvas");
-    canvas.width = 800;
-    canvas.height = 920;
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext("2d")!;
 
-    // Polaroid Frame
-    ctx.fillStyle = "#f8fbff";
-    ctx.fillRect(0, 0, 800, 920);
+    // 1. Background frame + filter
+    const activeFilter = BACKDROP_ITEMS.find((b) => b.id === booth.backdrop)?.css || "none";
+    ctx.fillStyle = "#0b1d35";
+    ctx.fillRect(0, 0, width, height);
 
-    const drawOverlayAndFinish = () => {
-      ctx.filter = "none";
-      // Draw props
-      props.forEach((p) => {
-        ctx.font = `${Math.round(48 * p.scale)}px serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(p.emoji, 40 + (p.x / 100) * 720, 40 + (p.y / 100) * 700);
-      });
-
-      // Frame caption
-      ctx.fillStyle = "#060e1a";
-      ctx.font = "italic 42px Georgia, serif";
-      ctx.textAlign = "center";
-      ctx.fillText(caption, 400, 835);
-
-      const url = canvas.toDataURL("image/png");
-      setSnapshotUrl(url);
-      saveCreation({
-        id: uid("photo"),
-        kind: "photobooth",
-        title: caption || "Photo Booth Polaroid",
-        data: { filterId },
-        thumbnail: url,
-      });
-      const unlocked = unlockSticker("made:photo");
-      const totalSnaps = incrementPhotoSnapCount();
-      checkBoothChallenges(props, totalSnaps);
-      frostAudio.playTone("sparkle");
-      setStatus(
-        unlocked
-          ? "Snapped & unlocked Photo Booth badge!"
-          : "Polaroid saved to My Creations!"
-      );
-      window.setTimeout(() => setStatus(null), 3500);
-    };
-
-    const activeFilter = FILTERS.find((f) => f.id === filterId)?.css || "none";
+    ctx.save();
     ctx.filter = activeFilter;
-
-    if (mode === "camera" && videoRef.current) {
-      ctx.save();
-      ctx.translate(760, 40);
-      ctx.scale(-1, 1);
-      ctx.drawImage(videoRef.current, 0, 0, 720, 700);
-      ctx.restore();
-      drawOverlayAndFinish();
+    if (mode === "camera" && videoRef.current && videoRef.current.readyState >= 2) {
+      drawCoverImage(ctx, videoRef.current, 0, 0, width, height, true);
     } else if (mode === "upload" && uploadedSrc) {
-      const img = new Image();
-      img.onload = () => {
-        ctx.drawImage(img, 40, 40, 720, 700);
-        drawOverlayAndFinish();
-      };
-      img.src = uploadedSrc;
+      const img = await new Promise<HTMLImageElement | null>((resolve) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => resolve(null);
+        i.src = uploadedSrc;
+      });
+      if (img) drawCoverImage(ctx, img, 0, 0, width, height, false);
     } else {
-      // Pip the Frost Elf portrait backdrop
-      const grad = ctx.createLinearGradient(0, 40, 0, 740);
+      // Pip the Frost Elf backdrop
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
       grad.addColorStop(0, "#0b1d35");
       grad.addColorStop(1, "#164e63");
       ctx.fillStyle = grad;
-      ctx.fillRect(40, 40, 720, 700);
-      // Coat
+      ctx.fillRect(0, 0, width, height);
       ctx.fillStyle = "#0f3d2e";
       ctx.beginPath();
-      ctx.arc(400, 680, 210, Math.PI, 0);
+      ctx.arc(width * 0.5, height * 0.96, width * 0.24, Math.PI, 0);
       ctx.fill();
-      // Ears
       ctx.fillStyle = "#f3cfb2";
       ctx.beginPath();
-      ctx.moveTo(270, 360);
-      ctx.lineTo(195, 315);
-      ctx.lineTo(285, 405);
-      ctx.closePath();
-      ctx.moveTo(530, 360);
-      ctx.lineTo(605, 315);
-      ctx.lineTo(515, 405);
-      ctx.closePath();
+      ctx.arc(width * 0.5, height * 0.44, height * 0.22, 0, Math.PI * 2);
       ctx.fill();
-      // Face
-      ctx.beginPath();
-      ctx.arc(400, 385, 130, 0, Math.PI * 2);
-      ctx.fill();
-      // Rosy cheeks
-      ctx.fillStyle = "rgba(251, 113, 133, 0.45)";
-      ctx.beginPath();
-      ctx.arc(335, 420, 24, 0, Math.PI * 2);
-      ctx.arc(465, 420, 24, 0, Math.PI * 2);
-      ctx.fill();
-      // Eyes
       ctx.fillStyle = "#0f172a";
       ctx.beginPath();
-      ctx.arc(355, 372, 13, 0, Math.PI * 2);
-      ctx.arc(445, 372, 13, 0, Math.PI * 2);
+      ctx.arc(width * 0.46, height * 0.41, height * 0.022, 0, Math.PI * 2);
+      ctx.arc(width * 0.54, height * 0.41, height * 0.022, 0, Math.PI * 2);
       ctx.fill();
-      // Smile
       ctx.strokeStyle = "#9f1239";
-      ctx.lineWidth = 10;
+      ctx.lineWidth = Math.max(4, height * 0.012);
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.arc(400, 412, 38, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.arc(width * 0.5, height * 0.47, height * 0.06, 0.15 * Math.PI, 0.85 * Math.PI);
       ctx.stroke();
-      drawOverlayAndFinish();
+    }
+    ctx.restore();
+
+    // 2. Render every active face-tracked SVG overlay onto canvas at live DOM positions
+    const layer = overlayLayerRef.current;
+    if (layer) {
+      const layerRect = layer.getBoundingClientRect();
+      const nodes = Array.from(layer.querySelectorAll("[data-booth-prop]")) as HTMLElement[];
+      for (const node of nodes) {
+        const svgEl = node.querySelector("svg");
+        const rect = node.getBoundingClientRect();
+        const img = await renderElementToImage(svgEl);
+        if (img && layerRect.width > 0 && layerRect.height > 0) {
+          const cx = ((rect.left + rect.width / 2 - layerRect.left) / layerRect.width) * width;
+          const cy = ((rect.top + rect.height / 2 - layerRect.top) / layerRect.height) * height;
+          const dw = (rect.width / layerRect.width) * width;
+          const dh = (rect.height / layerRect.height) * height;
+          const tilt = Number(node.dataset.tilt || "0");
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate((tilt * Math.PI) / 180);
+          ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
+        } else if (node.dataset.emoji) {
+          const cx = ((rect.left + rect.width / 2 - layerRect.left) / layerRect.width) * width;
+          const cy = ((rect.top + rect.height / 2 - layerRect.top) / layerRect.height) * height;
+          const fontSize = Math.round(((rect.height / layerRect.height) * height) * 0.85);
+          ctx.font = `${fontSize}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(node.dataset.emoji, cx, cy);
+        }
+      }
+    }
+
+    // 3. Border frame
+    if (booth.frame !== "none") {
+      ctx.strokeStyle =
+        booth.frame === "ice" ? "#7dd3fc" : booth.frame === "pine" ? "#14532d" : booth.frame === "candy" ? "#f43f5e" : "#e8b86d";
+      ctx.lineWidth = Math.max(10, Math.round(width * 0.016));
+      ctx.strokeRect(0, 0, width, height);
+    }
+
+    return canvas;
+  };
+
+  const captureComposite = async () => {
+    setFlash(true);
+    window.setTimeout(() => setFlash(false), 180);
+    frostAudio.playTone("sparkle");
+
+    let finalCanvas: HTMLCanvasElement;
+    if (stripMode) {
+      // Classic 3-frame vertical photo strip
+      const fW = 540;
+      const fH = 340;
+      finalCanvas = document.createElement("canvas");
+      finalCanvas.width = 600;
+      finalCanvas.height = 1160;
+      const ctx = finalCanvas.getContext("2d")!;
+      ctx.fillStyle = "#f8fbff";
+      ctx.fillRect(0, 0, 600, 1160);
+      for (let i = 0; i < 3; i++) {
+        const frame = await captureSingleFrame(fW, fH);
+        ctx.drawImage(frame, 30, 30 + i * (fH + 22));
+      }
+      ctx.fillStyle = "#0a1d36";
+      ctx.font = "italic 34px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("FROST · Photo Booth", 300, 1134);
+    } else {
+      const frame = await captureSingleFrame(960, 600);
+      finalCanvas = document.createElement("canvas");
+      finalCanvas.width = 1020;
+      finalCanvas.height = 700;
+      const ctx = finalCanvas.getContext("2d")!;
+      ctx.fillStyle = "#f8fbff";
+      ctx.fillRect(0, 0, 1020, 700);
+      ctx.drawImage(frame, 30, 30);
+      ctx.fillStyle = "#0a1d36";
+      ctx.font = "italic 32px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("FROST · Santa's Photo Booth", 510, 668);
+    }
+
+    // High-res PNG for download
+    const pngUrl = finalCanvas.toDataURL("image/png");
+    setSnapshotUrl(pngUrl);
+
+    // Lightweight compressed JPEG thumbnail (~65KB) so localStorage NEVER overflows!
+    const thumbCanvas = document.createElement("canvas");
+    const scale = Math.min(1, 640 / finalCanvas.width);
+    thumbCanvas.width = Math.round(finalCanvas.width * scale);
+    thumbCanvas.height = Math.round(finalCanvas.height * scale);
+    thumbCanvas.getContext("2d")!.drawImage(finalCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+    const thumbJpeg = thumbCanvas.toDataURL("image/jpeg", 0.72);
+
+    const { persisted } = trySaveCreation({
+      id: uid("photo"),
+      kind: "photobooth",
+      title: stripMode ? "Photo Booth Strip" : "Santa's Photo Booth",
+      data: { frame: booth.frame, backdrop: booth.backdrop },
+      thumbnail: thumbJpeg,
+    });
+
+    if (persisted) {
+      const unlocked = unlockSticker("made:photo");
+      const totalSnaps = incrementPhotoSnapCount();
+      evaluateChallenges(booth, totalSnaps);
+      showToast(unlocked ? "Saved & unlocked Photo Booth badge!" : "Photo saved to My Creations!");
+    } else {
+      showToast("Storage full — download PNG or delete old creations in My Creations.", true);
     }
   };
 
@@ -268,13 +522,321 @@ export function PhotoBoothStudio() {
       } else {
         window.clearInterval(id);
         setCountdown(null);
-        captureComposite();
+        void captureComposite();
       }
-    }, 700);
+    }, 750);
   };
 
-  const activeFilter = FILTERS.find((f) => f.id === filterId)?.css || "none";
-  const selectedProp = props.find((p) => p.id === selectedId);
+  const activeFilterCss = BACKDROP_ITEMS.find((b) => b.id === booth.backdrop)?.css || "none";
+  const px = (v: number) => `${(v + adjustX) * 100}%`;
+  const py = (v: number) => `${(v + adjustY) * 100}%`;
+  const fwPct = pose.faceW * 100 * adjustScale;
+  const fhPct = pose.faceH * 100 * adjustScale;
+
+  const renderTabGrid = () => {
+    const noneTile = (active: boolean, onClick: () => void) => (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`flex flex-col items-center justify-center gap-1 rounded-xl border-2 p-2.5 text-center transition-all ${
+          active
+            ? "border-[#0369a1] bg-[#d7eaf9] text-[#0369a1]"
+            : "border-[#0c4a6e]/15 bg-white/80 text-[#334155] hover:bg-white"
+        }`}
+      >
+        <span className="text-2xl opacity-60">⊘</span>
+        <span className="font-display text-xs">None</span>
+      </button>
+    );
+
+    if (tab === "characters") {
+      return (
+        <div>
+          <p className="font-display mb-3 text-xs italic text-[#334155]">
+            Become a felt Christmas ornament: your face goes in the opening. Use Adjust to fine-tune the fit.
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {noneTile(!booth.character, () => updateBooth({ character: null }))}
+            {CHARACTER_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => updateBooth({ character: item.id })}
+                className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-center transition-all ${
+                  booth.character === item.id
+                    ? "border-[#0369a1] bg-[#d7eaf9]"
+                    : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+                }`}
+              >
+                <CharacterOverlaySvg id={item.id} className="h-14 w-12" />
+                <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    if (tab === "hats") {
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {noneTile(!booth.hat, () => updateBooth({ hat: null }))}
+          {HAT_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ hat: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-center transition-all ${
+                booth.hat === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <HatSvg id={item.id} className="h-12 w-16" />
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (tab === "glasses") {
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {noneTile(!booth.glasses, () => updateBooth({ glasses: null }))}
+          {GLASSES_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ glasses: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-center transition-all ${
+                booth.glasses === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <GlassesSvg id={item.id} className="h-10 w-16" />
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (tab === "noses") {
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {noneTile(!booth.nose, () => updateBooth({ nose: null }))}
+          {NOSE_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ nose: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-center transition-all ${
+                booth.nose === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <NoseSvg id={item.id} className="h-11 w-14" />
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (tab === "beards") {
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {noneTile(!booth.beard, () => updateBooth({ beard: null }))}
+          {BEARD_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ beard: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-center transition-all ${
+                booth.beard === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <BeardSvg id={item.id} className="h-12 w-14" />
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (tab === "ears") {
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {noneTile(!booth.ears, () => updateBooth({ ears: null }))}
+          {EAR_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ ears: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-center transition-all ${
+                booth.ears === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <EarSvg side="right" className="h-12 w-12" />
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (tab === "earrings") {
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {noneTile(!booth.earrings, () => updateBooth({ earrings: null }))}
+          {EARRING_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ earrings: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2.5 text-center transition-all ${
+                booth.earrings === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <span className="text-2xl">{item.id === "baubles" ? "🔴" : item.id === "stars" ? "⭐" : "🍬"}</span>
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (tab === "cheeks") {
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {noneTile(!booth.cheek, () => updateBooth({ cheek: null }))}
+          {CHEEK_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ cheek: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2.5 text-center transition-all ${
+                booth.cheek === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <span className="text-2xl">{item.id === "blush" ? "🌸" : item.id === "stars" ? "✨" : "🎄"}</span>
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (tab === "friends") {
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {noneTile(!booth.friend, () => updateBooth({ friend: null }))}
+          {FRIEND_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ friend: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2.5 text-center transition-all ${
+                booth.friend === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <span className="text-3xl">{item.id === "pip" ? "🧝" : item.id === "snowman" ? "⛄" : "🐧"}</span>
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (tab === "snow") {
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {noneTile(!booth.snow, () => updateBooth({ snow: null }))}
+          {SNOW_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ snow: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2.5 text-center transition-all ${
+                booth.snow === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <span className="text-2xl">{item.id === "gentle" ? "❄️" : item.id === "sparkle" ? "✨" : "🌨️"}</span>
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    if (tab === "frames") {
+      return (
+        <div className="grid grid-cols-3 gap-2">
+          {FRAME_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ frame: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2.5 text-center transition-all ${
+                booth.frame === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <span
+                className={`block h-8 w-12 rounded ${
+                  item.id === "gold"
+                    ? "border-4 border-[#e8b86d] bg-[#0b182b]"
+                    : item.id === "candy"
+                    ? "border-4 border-dashed border-rose-500 bg-white"
+                    : item.id === "ice"
+                    ? "border-4 border-[#7dd3fc] bg-[#0b182b]"
+                    : item.id === "pine"
+                    ? "border-4 border-[#14532d] bg-[#0b182b]"
+                    : "border border-slate-300 bg-slate-100"
+                }`}
+              />
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-2 gap-2">
+        {BACKDROP_ITEMS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => updateBooth({ backdrop: item.id })}
+            className={`rounded-xl border-2 px-3 py-2.5 text-xs font-medium transition-all ${
+              booth.backdrop === item.id
+                ? "border-[#0369a1] bg-[#d7eaf9] text-[#0369a1]"
+                : "border-[#0c4a6e]/15 bg-white/80 text-[#334155] hover:bg-white"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className="frost-stripes-fjord frost-grain min-h-[100dvh] text-snow">
@@ -290,21 +852,16 @@ export function PhotoBoothStudio() {
 
           <p className="caps text-[0.58rem] text-aurora">Santa&apos;s Photo Booth</p>
 
-          {/* Illustrated Photo Booth Graphic */}
           <div className="my-7">
             <svg viewBox="0 0 260 220" className="mx-auto h-52 w-60 drop-shadow-[0_24px_32px_rgba(0,0,0,0.55)]" aria-hidden="true">
-              {/* Booth Frame */}
               <rect x="44" y="42" width="172" height="168" rx="4" fill="#6d0e14" />
               <rect x="64" y="46" width="132" height="164" fill="#2d090b" />
-              {/* Velvet Curtains */}
               <path d="M44 42 H88 Q68 120 96 210 H44 Z" fill="#8b1218" />
               <path d="M216 42 H172 Q192 120 164 210 H216 Z" fill="#8b1218" />
-              {/* Camera Lens */}
               <circle cx="130" cy="118" r="28" fill="#1e293b" />
               <circle cx="130" cy="118" r="19" fill="#334155" />
               <circle cx="130" cy="118" r="12" fill="#38bdf8" opacity="0.55" />
               <circle cx="123" cy="111" r="5" fill="#e0f2fe" opacity="0.65" />
-              {/* Brass Marquee Sign */}
               <rect x="26" y="16" width="208" height="32" rx="5" fill="#e8b86d" />
               <text
                 x="130"
@@ -318,7 +875,6 @@ export function PhotoBoothStudio() {
               >
                 PHOTO BOOTH
               </text>
-              {/* Glowing Fairy Lights under Sign */}
               {[
                 [66, 52, "#fb7185"],
                 [98, 56, "#2dd4bf"],
@@ -335,7 +891,7 @@ export function PhotoBoothStudio() {
             Say &ldquo;<span className="italic text-aurora">frost!</span>&rdquo;
           </h1>
           <p className="font-display mt-3 max-w-md text-lg italic leading-relaxed text-frost/80">
-            Try on Santa hats, antlers, elf ears and a shiny red nose. The booth uses your camera to see where your face is.
+            Try on Santa hats, antlers, elf ears and a shiny red nose. The booth tracks your face in real time.
           </p>
 
           <button
@@ -371,38 +927,43 @@ export function PhotoBoothStudio() {
           </div>
         </main>
       ) : (
-      <main className="mx-auto grid max-w-[1320px] gap-6 px-4 py-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:px-8">
-        {/* Polaroid Stage */}
-        <section className="frost-glass flex flex-col items-center rounded-3xl p-5 sm:p-6 lg:sticky lg:top-20">
-          {cameraError && (
-            <p role="alert" className="mb-3 rounded-xl border border-cranberry/50 bg-cranberry/20 px-4 py-2 text-xs text-snow">
-              {cameraError}
-            </p>
-          )}
-          {status && (
-            <div role="status" className="mb-3 flex items-center gap-2 rounded-xl border border-brass/50 bg-brass/20 px-4 py-2 text-xs text-brass">
-              <Check className="h-4 w-4" />
-              {status}
-            </div>
-          )}
+        <main className="mx-auto grid max-w-[1380px] gap-6 px-4 pb-16 pt-6 lg:grid-cols-[1.45fr_0.55fr] lg:items-start lg:px-8">
+          {/* Left Camera / Viewport Column */}
+          <section className="flex flex-col items-center">
+            {cameraError && (
+              <p role="alert" className="mb-3 rounded-xl border border-cranberry/50 bg-cranberry/20 px-4 py-2 text-xs text-snow">
+                {cameraError}
+              </p>
+            )}
 
-          {/* Polaroid Frame */}
-          <div className="w-full max-w-[440px] rounded-lg bg-snow p-4 pb-6 text-glacier shadow-2xl">
+            {status && (
+              <div
+                role="status"
+                className={`mb-3 flex flex-wrap items-center justify-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium ${
+                  status.isError
+                    ? "border-rose-400/50 bg-rose-900/40 text-rose-200"
+                    : "border-brass/50 bg-brass/20 text-brass"
+                }`}
+              >
+                <Check className="h-4 w-4" />
+                {status.text}
+                {!status.isError && (
+                  <button
+                    type="button"
+                    onClick={() => navigate("/playground/creations", { curtain: true, label: "my creations" })}
+                    className="ml-1 underline underline-offset-2 hover:text-snow"
+                  >
+                    View
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Wide Framed Booth Camera Stage */}
             <div
-              ref={stageRef}
-              onPointerMove={(e) => {
-                if (!draggingRef.current || !stageRef.current) return;
-                const rect = stageRef.current.getBoundingClientRect();
-                const x = Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100));
-                const y = Math.max(5, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100));
-                setProps((prev) =>
-                  prev.map((p) => (p.id === draggingRef.current ? { ...p, x, y } : p))
-                );
-              }}
-              onPointerUp={() => {
-                draggingRef.current = null;
-              }}
-              className="relative aspect-square w-full overflow-hidden rounded bg-midnight select-none"
+              className={`relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-midnight ${
+                FRAME_CLASSES[booth.frame] || FRAME_CLASSES.gold
+              }`}
             >
               {mode === "camera" && (
                 <video
@@ -410,7 +971,7 @@ export function PhotoBoothStudio() {
                   autoPlay
                   playsInline
                   muted
-                  style={{ filter: activeFilter }}
+                  style={{ filter: activeFilterCss }}
                   className="h-full w-full -scale-x-100 object-cover"
                 />
               )}
@@ -418,223 +979,447 @@ export function PhotoBoothStudio() {
                 <img
                   src={uploadedSrc}
                   alt="Uploaded portrait"
-                  style={{ filter: activeFilter }}
+                  style={{ filter: activeFilterCss }}
                   className="h-full w-full object-cover"
                 />
               )}
               {mode === "portrait" && (
                 <div
-                  style={{ filter: activeFilter }}
+                  style={{ filter: activeFilterCss }}
                   className="grid h-full w-full place-items-center bg-gradient-to-b from-midnight to-[#164e63]"
                 >
-                  <svg viewBox="0 0 240 240" className="h-full w-full" aria-label="Pip the Frost Elf">
-                    <path d="M40 240 A80 78 0 0 1 200 240Z" fill="#0f3d2e" />
-                    <path d="M74 110 L46 92 L78 128z M166 110 L194 92 L162 128z" fill="#f3cfb2" />
-                    <circle cx="120" cy="116" r="46" fill="#f3cfb2" />
-                    <circle cx="96" cy="128" r="9" fill="#fb7185" opacity="0.45" />
-                    <circle cx="144" cy="128" r="9" fill="#fb7185" opacity="0.45" />
-                    <circle cx="104" cy="112" r="5" fill="#0f172a" />
-                    <circle cx="136" cy="112" r="5" fill="#0f172a" />
-                    <path d="M106 130 q14 12 28 0" stroke="#9f1239" strokeWidth="4" fill="none" strokeLinecap="round" />
+                  <svg viewBox="0 0 320 200" className="h-full w-full" aria-label="Pip the Frost Elf">
+                    <path d="M96 200 A64 62 0 0 1 224 200Z" fill="#0f3d2e" />
+                    <path d="M124 88 L100 72 L126 102z M196 88 L220 72 L194 102z" fill="#f3cfb2" />
+                    <circle cx="160" cy="92" r="36" fill="#f3cfb2" />
+                    <circle cx="141" cy="100" r="7" fill="#fb7185" opacity="0.45" />
+                    <circle cx="179" cy="100" r="7" fill="#fb7185" opacity="0.45" />
+                    <circle cx="148" cy="88" r="4" fill="#0f172a" />
+                    <circle cx="172" cy="88" r="4" fill="#0f172a" />
+                    <path d="M148 103 q12 10 24 0" stroke="#9f1239" strokeWidth="3.2" fill="none" strokeLinecap="round" />
                   </svg>
                 </div>
               )}
 
-              {/* Placed Props */}
-              {props.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  aria-label={`Drag ${p.label}`}
-                  onPointerDown={(e) => {
-                    e.stopPropagation();
-                    draggingRef.current = p.id;
-                    setSelectedId(p.id);
-                    e.currentTarget.setPointerCapture?.(e.pointerId);
-                  }}
-                  style={{
-                    left: `${p.x}%`,
-                    top: `${p.y}%`,
-                    transform: `translate(-50%, -50%) scale(${p.scale})`,
-                  }}
-                  className={`absolute cursor-move text-4xl leading-none ${
-                    selectedId === p.id ? "ring-2 ring-brass rounded-full" : ""
-                  }`}
-                >
-                  {p.emoji}
-                </button>
-              ))}
+              {/* Snow / Sparkle Overlay */}
+              {booth.snow && (
+                <SnowCanvas
+                  density={booth.snow === "blizzard" ? 1.8 : booth.snow === "sparkle" ? 1.1 : 0.7}
+                  color={booth.snow === "sparkle" ? "254, 240, 138" : "235, 245, 255"}
+                  className="z-10"
+                />
+              )}
+
+              {/* Live Face-Tracked Props Overlay */}
+              <div ref={overlayLayerRef} className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+                {booth.character && (
+                  <div
+                    data-booth-prop="character"
+                    data-tilt={pose.tiltDeg}
+                    style={{
+                      left: px(pose.cx),
+                      top: py(pose.cy + pose.faceH * 0.16),
+                      width: `${fwPct * 2.1}%`,
+                      height: `${fhPct * 2.4}%`,
+                      transform: `translate(-50%, -50%) rotate(${pose.tiltDeg}deg)`,
+                    }}
+                    className="absolute"
+                  >
+                    <CharacterOverlaySvg id={booth.character} className="h-full w-full" />
+                  </div>
+                )}
+
+                {booth.ears && (
+                  <>
+                    <div
+                      data-booth-prop="ear-l"
+                      data-tilt={pose.tiltDeg}
+                      style={{
+                        left: px(pose.leftEarX - pose.faceW * 0.09),
+                        top: py(pose.earY),
+                        width: `${fwPct * 0.34}%`,
+                        transform: `translate(-50%, -50%) rotate(${pose.tiltDeg}deg)`,
+                      }}
+                      className="absolute"
+                    >
+                      <EarSvg side="left" className="h-auto w-full" />
+                    </div>
+                    <div
+                      data-booth-prop="ear-r"
+                      data-tilt={pose.tiltDeg}
+                      style={{
+                        left: px(pose.rightEarX + pose.faceW * 0.09),
+                        top: py(pose.earY),
+                        width: `${fwPct * 0.34}%`,
+                        transform: `translate(-50%, -50%) rotate(${pose.tiltDeg}deg)`,
+                      }}
+                      className="absolute"
+                    >
+                      <EarSvg side="right" className="h-auto w-full" />
+                    </div>
+                  </>
+                )}
+
+                {booth.hat && (
+                  <div
+                    data-booth-prop="hat"
+                    data-tilt={pose.tiltDeg}
+                    style={{
+                      left: px(pose.cx),
+                      top: py(pose.foreheadY - pose.faceH * 0.1),
+                      width: `${fwPct * 1.48}%`,
+                      transform: `translate(-50%, -62%) rotate(${pose.tiltDeg}deg)`,
+                    }}
+                    className="absolute"
+                  >
+                    <HatSvg id={booth.hat} className="h-auto w-full" />
+                  </div>
+                )}
+
+                {booth.beard && (
+                  <div
+                    data-booth-prop="beard"
+                    data-tilt={pose.tiltDeg}
+                    style={{
+                      left: px(pose.cx),
+                      top: py(booth.beard === "moustache" ? pose.mouthY - pose.faceH * 0.04 : pose.chinY - pose.faceH * 0.08),
+                      width: `${fwPct * (booth.beard === "moustache" ? 0.85 : 1.25)}%`,
+                      transform: `translate(-50%, ${booth.beard === "moustache" ? "-40%" : "-28%"}) rotate(${pose.tiltDeg}deg)`,
+                    }}
+                    className="absolute"
+                  >
+                    <BeardSvg id={booth.beard} className="h-auto w-full" />
+                  </div>
+                )}
+
+                {booth.glasses && (
+                  <div
+                    data-booth-prop="glasses"
+                    data-tilt={pose.tiltDeg}
+                    style={{
+                      left: px(pose.cx),
+                      top: py(pose.eyeY),
+                      width: `${fwPct * 1.15}%`,
+                      transform: `translate(-50%, -50%) rotate(${pose.tiltDeg}deg)`,
+                    }}
+                    className="absolute"
+                  >
+                    <GlassesSvg id={booth.glasses} className="h-auto w-full" />
+                  </div>
+                )}
+
+                {booth.nose && (
+                  <div
+                    data-booth-prop="nose"
+                    data-tilt={pose.tiltDeg}
+                    style={{
+                      left: px(pose.noseX),
+                      top: py(pose.noseY),
+                      width: `${fwPct * 0.34}%`,
+                      transform: `translate(-50%, -50%) rotate(${pose.tiltDeg}deg)`,
+                    }}
+                    className="absolute"
+                  >
+                    <NoseSvg id={booth.nose} className="h-auto w-full" />
+                  </div>
+                )}
+
+                {booth.earrings && (
+                  <>
+                    <div
+                      data-booth-prop="earring-l"
+                      data-emoji={booth.earrings === "baubles" ? "🔴" : booth.earrings === "stars" ? "⭐" : "🍬"}
+                      style={{
+                        left: px(pose.leftEarX),
+                        top: py(pose.earY + pose.faceH * 0.2),
+                        transform: "translate(-50%, -50%)",
+                        fontSize: `${Math.max(16, fwPct * 0.9)}px`,
+                      }}
+                      className="absolute leading-none"
+                    >
+                      {booth.earrings === "baubles" ? "🔴" : booth.earrings === "stars" ? "⭐" : "🍬"}
+                    </div>
+                    <div
+                      data-booth-prop="earring-r"
+                      data-emoji={booth.earrings === "baubles" ? "🔴" : booth.earrings === "stars" ? "⭐" : "🍬"}
+                      style={{
+                        left: px(pose.rightEarX),
+                        top: py(pose.earY + pose.faceH * 0.2),
+                        transform: "translate(-50%, -50%)",
+                        fontSize: `${Math.max(16, fwPct * 0.9)}px`,
+                      }}
+                      className="absolute leading-none"
+                    >
+                      {booth.earrings === "baubles" ? "🔴" : booth.earrings === "stars" ? "⭐" : "🍬"}
+                    </div>
+                  </>
+                )}
+
+                {booth.cheek && (
+                  <>
+                    <div
+                      data-booth-prop="cheek-l"
+                      data-emoji={booth.cheek === "blush" ? "🌸" : booth.cheek === "stars" ? "✨" : "🎄"}
+                      style={{
+                        left: px(pose.cheekLeftX),
+                        top: py(pose.cheekY),
+                        transform: "translate(-50%, -50%)",
+                        fontSize: `${Math.max(16, fwPct * 0.85)}px`,
+                      }}
+                      className="absolute leading-none opacity-85"
+                    >
+                      {booth.cheek === "blush" ? "🌸" : booth.cheek === "stars" ? "✨" : "🎄"}
+                    </div>
+                    <div
+                      data-booth-prop="cheek-r"
+                      data-emoji={booth.cheek === "blush" ? "🌸" : booth.cheek === "stars" ? "✨" : "🎄"}
+                      style={{
+                        left: px(pose.cheekRightX),
+                        top: py(pose.cheekY),
+                        transform: "translate(-50%, -50%)",
+                        fontSize: `${Math.max(16, fwPct * 0.85)}px`,
+                      }}
+                      className="absolute leading-none opacity-85"
+                    >
+                      {booth.cheek === "blush" ? "🌸" : booth.cheek === "stars" ? "✨" : "🎄"}
+                    </div>
+                  </>
+                )}
+
+                {booth.friend && (
+                  <div
+                    data-booth-prop="friend"
+                    data-emoji={booth.friend === "pip" ? "🧝" : booth.friend === "snowman" ? "⛄" : "🐧"}
+                    style={{ right: "6%", bottom: "6%", fontSize: "clamp(48px, 6.5vw, 84px)" }}
+                    className="absolute leading-none drop-shadow-xl"
+                  >
+                    {booth.friend === "pip" ? "🧝" : booth.friend === "snowman" ? "⛄" : "🐧"}
+                  </div>
+                )}
+              </div>
+
+              {/* Tracking Engine Badge */}
+              {mode === "camera" && (
+                <div className="pointer-events-none absolute left-3 top-3 z-30 rounded-full bg-black/55 px-2.5 py-1 text-[0.6rem] text-aurora backdrop-blur">
+                  {pose.engine === "mediapipe" ? "Face tracking: HD" : "Face tracking: active"}
+                </div>
+              )}
 
               {countdown !== null && (
-                <div className="absolute inset-0 grid place-items-center bg-glacier/55 text-7xl font-bold text-brass">
+                <div className="absolute inset-0 z-40 grid place-items-center bg-glacier/50 text-8xl font-bold text-brass">
                   {countdown}
                 </div>
               )}
+              {flash && <div className="pointer-events-none absolute inset-0 z-50 bg-white/90" />}
             </div>
 
-            <p className="mt-4 text-center font-script text-3xl text-glacier">{caption}</p>
-          </div>
-
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={triggerCountdownSnap}
-              className="caps inline-flex min-h-[44px] items-center gap-2 rounded-full border border-brass bg-brass px-6 text-[0.65rem] text-glacier"
-            >
-              <Save className="h-4 w-4" />
-              Snap &amp; Save Polaroid
-            </button>
-            {snapshotUrl && (
+            {/* Action Icon Bar beneath Camera matching screenshots */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-5">
               <button
                 type="button"
-                onClick={() => triggerDownload(snapshotUrl, "frost-photobooth.png")}
-                className="caps inline-flex min-h-[44px] items-center gap-2 rounded-full border border-aurora/40 bg-midnight px-5 text-[0.65rem] text-aurora"
+                onClick={handleSurprise}
+                className="group flex flex-col items-center gap-1"
               >
-                <Download className="h-4 w-4" />
-                Download Polaroid
+                <span className="grid h-11 w-11 place-items-center rounded-full border border-aurora/35 bg-midnight/85 text-snow transition-transform group-hover:-translate-y-0.5 group-hover:border-brass">
+                  <Dices className="h-4 w-4" />
+                </span>
+                <span className="caps text-[0.48rem] text-frost/80">Surprise</span>
               </button>
-            )}
-          </div>
-        </section>
 
-        {/* Controls */}
-        <section className="frost-glass flex flex-col gap-5 rounded-3xl p-5 sm:p-6">
-          <div>
-            <div className="flex items-center justify-between">
-              <p className="caps text-[0.6rem] text-aurora">1. Choose Portrait Source</p>
+              <button
+                type="button"
+                onClick={() => setBooth(EMPTY_STATE)}
+                className="group flex flex-col items-center gap-1"
+              >
+                <span className="grid h-11 w-11 place-items-center rounded-full border border-aurora/35 bg-midnight/85 text-snow transition-transform group-hover:-translate-y-0.5 group-hover:border-brass">
+                  <Eraser className="h-4 w-4" />
+                </span>
+                <span className="caps text-[0.48rem] text-frost/80">Clear all</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAdjustOpen((v) => !v)}
+                className="group flex flex-col items-center gap-1"
+              >
+                <span
+                  className={`grid h-11 w-11 place-items-center rounded-full border transition-transform group-hover:-translate-y-0.5 ${
+                    adjustOpen
+                      ? "border-brass bg-brass text-glacier"
+                      : "border-aurora/35 bg-midnight/85 text-snow group-hover:border-brass"
+                  }`}
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                </span>
+                <span className="caps text-[0.48rem] text-frost/80">Adjust</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setStripMode((v) => !v)}
+                className="group flex flex-col items-center gap-1"
+              >
+                <span
+                  className={`grid h-11 w-11 place-items-center rounded-full border transition-transform group-hover:-translate-y-0.5 ${
+                    stripMode
+                      ? "border-brass bg-brass text-glacier"
+                      : "border-aurora/35 bg-midnight/85 text-snow group-hover:border-brass"
+                  }`}
+                >
+                  <LayoutGrid className="h-4 w-4" />
+                </span>
+                <span className="caps text-[0.48rem] text-frost/80">Photo strip</span>
+              </button>
+
+              {/* Main Camera Shutter */}
+              <button
+                type="button"
+                onClick={() => void captureComposite()}
+                aria-label="Take and save photo"
+                className="grid h-16 w-16 place-items-center rounded-full border-4 border-snow bg-[#be123c] text-white shadow-xl transition-transform hover:scale-105 active:scale-95"
+              >
+                <Camera className="h-7 w-7" />
+              </button>
+
+              <button
+                type="button"
+                onClick={triggerCountdownSnap}
+                className="group flex flex-col items-center gap-1"
+              >
+                <span className="grid h-11 w-11 place-items-center rounded-full border border-aurora/35 bg-midnight/85 text-snow transition-transform group-hover:-translate-y-0.5 group-hover:border-brass">
+                  <Timer className="h-4 w-4" />
+                </span>
+                <span className="caps text-[0.48rem] text-frost/80">3 2 1</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
                   stopCamera();
                   setMode("intro");
                 }}
-                className="inline-flex items-center gap-1 text-xs text-frost/75 hover:text-brass"
+                className="group flex flex-col items-center gap-1"
               >
-                <ArrowLeft className="h-3.5 w-3.5" /> Booth entrance
+                <span className="grid h-11 w-11 place-items-center rounded-full border border-aurora/35 bg-midnight/85 text-snow transition-transform group-hover:-translate-y-0.5 group-hover:border-brass">
+                  <CameraOff className="h-4 w-4" />
+                </span>
+                <span className="caps text-[0.48rem] text-frost/80">Camera off</span>
               </button>
-            </div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={startCamera}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-aurora/30 bg-midnight px-3.5 text-xs text-snow hover:border-brass"
-              >
-                <Camera className="h-4 w-4 text-brass" />
-                Use Camera
-              </button>
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl border border-aurora/30 bg-midnight px-3.5 text-xs text-snow hover:border-brass">
-                <ImagePlus className="h-4 w-4 text-aurora" />
-                Upload Photo
+
+              <label className="group flex cursor-pointer flex-col items-center gap-1">
+                <span className="grid h-11 w-11 place-items-center rounded-full border border-aurora/35 bg-midnight/85 text-snow transition-transform group-hover:-translate-y-0.5 group-hover:border-brass">
+                  <ImagePlus className="h-4 w-4" />
+                </span>
+                <span className="caps text-[0.48rem] text-frost/80">Photo</span>
                 <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
               </label>
-              <button
-                type="button"
-                onClick={() => {
-                  stopCamera();
-                  setMode("portrait");
-                }}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-aurora/30 bg-midnight px-3.5 text-xs text-frost/80"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Silhouette
-              </button>
             </div>
-          </div>
 
-          <div>
-            <p className="caps text-[0.6rem] text-aurora">2. Add Props (Drag to position)</p>
-            <div className="mt-2 grid grid-cols-4 gap-2">
-              {PROPS_CATALOG.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => addProp(item)}
-                  className="flex flex-col items-center gap-1 rounded-xl border border-aurora/20 bg-glacier/70 p-2 text-xs text-snow hover:border-brass"
-                >
-                  <span className="text-2xl">{item.emoji}</span>
-                  <span className="truncate text-[0.68rem]">{item.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {selectedProp && (
-            <div className="rounded-xl border border-brass/35 bg-glacier/70 p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-brass">
-                  Selected: {selectedProp.emoji} {selectedProp.label}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProps((prev) => prev.filter((p) => p.id !== selectedProp.id));
-                    setSelectedId(null);
-                  }}
-                  className="rounded p-1 text-cranberry hover:bg-cranberry/15"
-                  aria-label="Remove selected prop"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+            {/* Fine-tune Sliders (when Adjust toggled) */}
+            {adjustOpen && (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-5 rounded-xl border border-aurora/25 bg-midnight/90 px-5 py-3 text-xs">
+                <label className="flex items-center gap-2">
+                  <span className="text-aurora">Size</span>
+                  <input
+                    type="range"
+                    min="0.6"
+                    max="1.6"
+                    step="0.05"
+                    value={adjustScale}
+                    onChange={(e) => setAdjustScale(Number(e.target.value))}
+                    className="w-24 accent-brass"
+                  />
+                </label>
+                <label className="flex items-center gap-2">
+                  <span className="text-aurora">Left/Right</span>
+                  <input
+                    type="range"
+                    min="-0.2"
+                    max="0.2"
+                    step="0.01"
+                    value={adjustX}
+                    onChange={(e) => setAdjustX(Number(e.target.value))}
+                    className="w-24 accent-brass"
+                  />
+                </label>
+                <label className="flex items-center gap-2">
+                  <span className="text-aurora">Up/Down</span>
+                  <input
+                    type="range"
+                    min="-0.2"
+                    max="0.2"
+                    step="0.01"
+                    value={adjustY}
+                    onChange={(e) => setAdjustY(Number(e.target.value))}
+                    className="w-24 accent-brass"
+                  />
+                </label>
               </div>
-              <label className="mt-2 flex flex-col gap-1 text-xs text-frost/80">
-                <span>Prop Size ({selectedProp.scale.toFixed(1)}×)</span>
-                <input
-                  type="range"
-                  min="0.6"
-                  max="3.2"
-                  step="0.1"
-                  value={selectedProp.scale}
-                  onChange={(e) =>
-                    setProps((prev) =>
-                      prev.map((p) =>
-                        p.id === selectedProp.id ? { ...p, scale: Number(e.target.value) } : p
-                      )
-                    )
-                  }
-                  className="accent-brass"
+            )}
+
+            {/* Latest Saved Snapshot Preview Strip */}
+            {snapshotUrl && (
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-4 rounded-2xl border border-brass/40 bg-midnight/85 p-4">
+                <img
+                  src={snapshotUrl}
+                  alt="Latest snapped photo"
+                  className="h-24 w-auto rounded border border-snow/30 shadow-lg"
                 />
-              </label>
-            </div>
-          )}
+                <div className="flex flex-col gap-2 text-left">
+                  <p className="caps text-[0.58rem] text-brass">Latest Snapshot Ready</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => triggerDownload(snapshotUrl, stripMode ? "frost-strip.png" : "frost-photo.png")}
+                      className="caps inline-flex items-center gap-1.5 rounded-full bg-brass px-4 py-2 text-[0.56rem] font-semibold text-glacier"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Download PNG
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/playground/creations", { curtain: true, label: "my creations" })}
+                      className="caps rounded-full border border-aurora/40 px-4 py-2 text-[0.56rem] text-aurora hover:border-snow hover:text-snow"
+                    >
+                      My Creations
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
 
-          <div>
-            <p className="caps text-[0.6rem] text-aurora">3. Filter</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={filterId === f.id}
-                  onClick={() => setFilterId(f.id)}
-                  className={`rounded-xl border px-3 py-2 text-xs ${
-                    filterId === f.id
-                      ? "border-brass bg-brass/20 text-brass"
-                      : "border-aurora/20 bg-glacier/70 text-frost/85"
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
+          {/* Right Frosted Ice 12-Tab Customizer Panel */}
+          <div className="flex flex-col gap-5">
+            <section className="rounded-xl bg-[#e6f0f9] p-4 text-[#0a1d36] shadow-2xl sm:p-5">
+              {/* Tab Pills */}
+              <div className="flex flex-wrap gap-1 border-b border-[#0c4a6e]/15 pb-3">
+                {BOOTH_TABS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id)}
+                    className={`caps rounded-full px-2.5 py-1.5 text-[0.48rem] transition-colors ${
+                      tab === t.id
+                        ? "bg-[#0369a1] text-white shadow"
+                        : "text-[#0a1d36]/70 hover:bg-white"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-4">{renderTabGrid()}</div>
+            </section>
+
+            <ChallengePanel challenges={pbChallenges} completedIds={completedChallenges} />
+
+            <p className="font-display text-center text-xs italic text-frost/60">
+              Nothing from your camera is recorded or uploaded. Photos only leave this device if you save, download or share them.
+            </p>
           </div>
-
-          <div>
-            <label htmlFor="pb-caption" className="caps block text-[0.6rem] text-aurora">
-              4. Polaroid Caption
-            </label>
-            <input
-              id="pb-caption"
-              type="text"
-              maxLength={36}
-              value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 py-2.5 text-sm text-snow"
-            />
-          </div>
-
-          <ChallengePanel challenges={pbChallenges} completedIds={completedChallenges} />
-        </section>
-      </main>
+        </main>
       )}
     </div>
   );
