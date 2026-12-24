@@ -38,8 +38,13 @@ export interface SnowGlobeConfig {
   base: "walnut" | "velvet" | "marble" | "brass" | "ice";
   sky: "midnight" | "aurora" | "sunset" | "daytime" | "rose";
   particle: "snow" | "glitter" | "gold" | "stars" | "confetti";
-  weather: "gentle" | "blizzard" | "starfall" | "mist" | "fireflies";
+  weather: "gentle" | "blizzard" | "golden" | "starfall" | "aurora" | "mist" | "fireflies";
   lighting: "warm" | "cool" | "golden" | "aurora";
+  snowfallAmount?: number;
+  particleSpeed?: number;
+  brightness?: number;
+  alignmentGuides?: boolean;
+  showNames?: boolean;
   terrain: "hills" | "mountains" | "forest" | "lake" | "flat";
   tune: "jingle" | "silent" | "wish" | "frost";
   items: GlobeItem[];

@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
+  CloudFog,
+  CloudSnow,
   Download,
   FlipHorizontal2,
   Maximize2,
@@ -20,6 +22,8 @@ import {
   Sun,
   Trash2,
   Undo2,
+  Waves,
+  Wind,
   X,
   ZoomIn,
   ZoomOut,
@@ -82,6 +86,52 @@ const PARTICLE_SWATCHES: { id: SnowGlobeConfig["particle"]; label: string; color
   { id: "gold", label: "Gold", color: "#fde047", count: 42 },
   { id: "stars", label: "Stars", color: "#fef3c7", count: 36 },
   { id: "confetti", label: "Festive", color: "#fb7185", count: 40 },
+];
+
+const WEATHER_OPTIONS: {
+  id: SnowGlobeConfig["weather"];
+  label: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "gentle", label: "Soft", Icon: CloudSnow },
+  { id: "blizzard", label: "Blizzard", Icon: Wind },
+  { id: "golden", label: "Golden", Icon: Sun },
+  { id: "starfall", label: "Starfall", Icon: Star },
+  { id: "aurora", label: "Aurora", Icon: Waves },
+  { id: "mist", label: "Frosty", Icon: CloudFog },
+  { id: "fireflies", label: "Fireflies", Icon: Sparkles },
+];
+
+const LIGHT_ORBS: {
+  id: SnowGlobeConfig["lighting"];
+  label: string;
+  bg: string;
+  tint: string;
+}[] = [
+  {
+    id: "warm",
+    label: "Warm",
+    bg: "radial-gradient(circle at 36% 32%, #fff8ec 0%, #fbd2a4 52%, #eaa46d 100%)",
+    tint: "rgba(255, 198, 138, 0.14)",
+  },
+  {
+    id: "cool",
+    label: "Ice blue",
+    bg: "radial-gradient(circle at 36% 32%, #f4f9ff 0%, #bad7ff 52%, #7fb2ff 100%)",
+    tint: "rgba(125, 185, 255, 0.14)",
+  },
+  {
+    id: "golden",
+    label: "Golden",
+    bg: "radial-gradient(circle at 36% 32%, #fffef2 0%, #fae9a6 52%, #e6cb74 100%)",
+    tint: "rgba(253, 224, 71, 0.12)",
+  },
+  {
+    id: "aurora",
+    label: "Rose glow",
+    bg: "radial-gradient(circle at 36% 32%, #fff4fa 0%, #dfa5cb 52%, #a86495 100%)",
+    tint: "rgba(216, 132, 192, 0.14)",
+  },
 ];
 
 const TUNES: { id: SnowGlobeConfig["tune"]; label: string }[] = [
@@ -348,8 +398,13 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
       drag.recorded = true;
     }
     const p = toNorm(e.clientX, e.clientY);
-    const nx = Math.max(-0.82, Math.min(0.82, p.x - drag.offsetX));
-    const ny = Math.max(-0.7, Math.min(0.32, p.y - drag.offsetY));
+    let nx = Math.max(-0.82, Math.min(0.82, p.x - drag.offsetX));
+    let ny = Math.max(-0.7, Math.min(0.32, p.y - drag.offsetY));
+    if (config.alignmentGuides ?? true) {
+      if (Math.abs(nx) < 0.05) nx = 0;
+      const matchY = config.items.find((it) => it.id !== drag.id && Math.abs(it.y - ny) < 0.045);
+      if (matchY) ny = matchY.y;
+    }
     setConfig((prev) => ({
       ...prev,
       items: prev.items.map((it) => (it.id === drag.id ? { ...it, x: nx, y: ny } : it)),
@@ -359,19 +414,45 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
   const activeBase = BASE_STYLES.find((b) => b.id === config.base) || BASE_STYLES[1];
   const activeSky = SKY_SWATCHES.find((s) => s.id === config.sky) || SKY_SWATCHES[1];
   const activeParticle = PARTICLE_SWATCHES.find((p) => p.id === config.particle) || PARTICLE_SWATCHES[0];
+  const activeLight = LIGHT_ORBS.find((l) => l.id === config.lighting) || LIGHT_ORBS[0];
+  const snowfallAmount = config.snowfallAmount ?? 55;
+  const particleSpeed = config.particleSpeed ?? 100;
+  const brightness = config.brightness ?? 100;
+  const alignmentGuides = config.alignmentGuides ?? true;
+  const showNames = config.showNames ?? false;
 
   const particles = useMemo(() => {
     const mult = shaking ? 1.8 : 1;
-    const count = Math.round(activeParticle.count * (config.weather === "blizzard" ? 1.4 : 1));
+    const baseCount = Math.round((activeParticle.count * (snowfallAmount / 55)));
+    const count = Math.max(0, Math.round(baseCount * (config.weather === "blizzard" ? 1.45 : 1)));
+    const speedFactor = Math.max(0.25, particleSpeed / 100);
     return Array.from({ length: count }, (_, i) => ({
       id: i,
       x: 56 + ((i * 67) % 328),
       y: 36 + ((i * 53) % 280),
-      r: 1.6 + (i % 4) * 0.9,
-      dur: (shaking ? 2.2 : 5.5) + (i % 6) * 1.1,
-      drift: (i % 2 === 0 ? 1 : -1) * (14 + (i % 5) * 6) * mult,
+      r: (config.weather === "fireflies" ? 2.4 : 1.6) + (i % 4) * 0.9,
+      dur: ((shaking ? 2.2 : config.weather === "blizzard" ? 3.2 : 5.5) + (i % 6) * 1.1) / speedFactor,
+      drift: (i % 2 === 0 ? 1 : -1) * (14 + (i % 5) * 6) * mult * (config.weather === "blizzard" ? 1.6 : 1),
+      color:
+        config.weather === "golden"
+          ? "#fde047"
+          : config.weather === "fireflies"
+          ? "#fef08a"
+          : config.weather === "starfall"
+          ? "#fff8dc"
+          : config.weather === "aurora"
+          ? i % 2 === 0
+            ? "#5eead4"
+            : "#bae6fd"
+          : config.particle === "confetti"
+          ? ["#fb7185", "#fde047", "#38bdf8", "#4ade80"][pMod(i, 4)]
+          : activeParticle.color,
     }));
-  }, [activeParticle.count, config.weather, shaking]);
+  }, [activeParticle.color, activeParticle.count, config.particle, config.weather, particleSpeed, shaking, snowfallAmount]);
+
+  function pMod(n: number, m: number) {
+    return ((n % m) + m) % m;
+  }
 
   const visibleDecorations =
     category === "favourites"
@@ -640,12 +721,20 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                 })()}
 
                 {/* Glass Interior */}
-                <g clipPath="url(#edDomeClip)">
+                <g clipPath="url(#edDomeClip)" style={{ filter: `brightness(${brightness}%)` }}>
                   <rect x="30" y="16" width="380" height="350" fill="url(#edSkyGrad)" />
 
-                  {/* Aurora glow when aurora sky chosen */}
-                  {config.sky === "aurora" && (
+                  {/* Aurora glow when aurora sky or aurora weather chosen */}
+                  {(config.sky === "aurora" || config.weather === "aurora") && (
                     <path d="M20 120 Q120 42 230 130 T420 92 V190 Q290 220 160 155 T20 185 Z" fill="#2dd4bf" opacity="0.34" />
+                  )}
+
+                  {/* Light orb atmosphere tint */}
+                  <rect x="30" y="16" width="380" height="350" fill={activeLight.tint} className="pointer-events-none" />
+
+                  {/* Frosty mist veil */}
+                  {config.weather === "mist" && (
+                    <rect x="30" y="210" width="380" height="160" fill="#eef6fc" opacity="0.28" className="pointer-events-none" />
                   )}
 
                   {/* Background Terrain */}
@@ -714,9 +803,36 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                             />
                           )}
                           <GlobeDecorationGlyph kind={it.kind} />
+                          {showNames && (
+                            <text
+                              y="40"
+                              textAnchor="middle"
+                              fill="#0a1d36"
+                              fontSize="8.5"
+                              fontFamily="Cormorant Garamond, Georgia, serif"
+                              transform={it.flip ? "scale(-1 1)" : undefined}
+                            >
+                              {GLOBE_DECORATIONS.find((d) => d.id === it.kind)?.label || it.kind}
+                            </text>
+                          )}
                         </g>
                       );
                     })}
+
+                  {/* Alignment Center Guide while dragging */}
+                  {alignmentGuides && selectedItem && dragRef.current && (
+                    <line
+                      x1="220"
+                      y1="28"
+                      x2="220"
+                      y2="345"
+                      stroke="#e8b86d"
+                      strokeWidth="1.2"
+                      strokeDasharray="4 4"
+                      opacity="0.7"
+                      className="pointer-events-none"
+                    />
+                  )}
 
                   {/* Swirling Particles */}
                   <g className="pointer-events-none">
@@ -726,12 +842,8 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                         cx={p.x}
                         cy={p.y}
                         r={p.r}
-                        fill={
-                          config.particle === "confetti"
-                            ? ["#fb7185", "#fde047", "#38bdf8", "#4ade80"][p.id % 4]
-                            : activeParticle.color
-                        }
-                        opacity={0.72 + (p.id % 3) * 0.09}
+                        fill={p.color}
+                        opacity={config.weather === "fireflies" ? 0.85 : 0.72 + (p.id % 3) * 0.09}
                       >
                         <animateTransform
                           attributeName="transform"
@@ -971,6 +1083,142 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                         <span className="font-display text-[0.6rem]">{p.label}</span>
                       </button>
                     ))}
+                  </div>
+                </div>
+
+                {/* WEATHER */}
+                <div>
+                  <p className="caps text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">Weather</p>
+                  <div className="mt-2 grid grid-cols-4 gap-1.5">
+                    {WEATHER_OPTIONS.map(({ id, label, Icon }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => updateConfig({ weather: id })}
+                        className={`flex flex-col items-center gap-1 rounded-lg border-2 p-1.5 transition-all ${
+                          config.weather === id ? "border-[#0369a1] bg-[#d7eaf9]" : "border-transparent hover:bg-white"
+                        }`}
+                      >
+                        <span className="grid h-10 w-10 place-items-center rounded-full bg-[#0a2335] text-white">
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="font-display text-[0.66rem] text-[#0a1d36]">{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* LIGHT */}
+                <div>
+                  <p className="caps text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">Light</p>
+                  <div className="mt-2 grid grid-cols-4 gap-2">
+                    {LIGHT_ORBS.map((orb) => (
+                      <button
+                        key={orb.id}
+                        type="button"
+                        onClick={() => updateConfig({ lighting: orb.id })}
+                        title={orb.label}
+                        className={`grid aspect-square place-items-center rounded-lg border-2 p-1.5 transition-all ${
+                          config.lighting === orb.id ? "border-[#0369a1] bg-[#d7eaf9]" : "border-transparent hover:bg-white"
+                        }`}
+                      >
+                        <span
+                          className="block h-full w-full rounded-full shadow-inner"
+                          style={{ background: orb.bg }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* SLIDERS */}
+                <div className="space-y-3.5 pt-1">
+                  <label className="block">
+                    <span className="caps flex items-center justify-between text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">
+                      Snowfall <span className="font-display text-xs font-normal tracking-normal text-[#334155]">{snowfallAmount}%</span>
+                    </span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={snowfallAmount}
+                      onChange={(e) => setConfig((p) => ({ ...p, snowfallAmount: Number(e.target.value) }))}
+                      className="mt-1.5 w-full accent-[#0369a1]"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="caps flex items-center justify-between text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">
+                      Particle speed <span className="font-display text-xs font-normal tracking-normal text-[#334155]">{particleSpeed}%</span>
+                    </span>
+                    <input
+                      type="range"
+                      min="25"
+                      max="250"
+                      value={particleSpeed}
+                      onChange={(e) => setConfig((p) => ({ ...p, particleSpeed: Number(e.target.value) }))}
+                      className="mt-1.5 w-full accent-[#0369a1]"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="caps flex items-center justify-between text-[0.52rem] font-semibold tracking-[0.18em] text-[#0369a1]">
+                      Brightness <span className="font-display text-xs font-normal tracking-normal text-[#334155]">{brightness}%</span>
+                    </span>
+                    <input
+                      type="range"
+                      min="50"
+                      max="150"
+                      value={brightness}
+                      onChange={(e) => setConfig((p) => ({ ...p, brightness: Number(e.target.value) }))}
+                      className="mt-1.5 w-full accent-[#0369a1]"
+                    />
+                  </label>
+                </div>
+
+                {/* TOGGLES */}
+                <div className="space-y-3 border-t border-[#0c4a6e]/10 pt-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-display text-sm font-medium text-[#0a1d36]">Alignment guides</p>
+                      <p className="font-display text-xs italic text-[#64748b]">Snap things into line as you move them.</p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={alignmentGuides}
+                      onClick={() => updateConfig({ alignmentGuides: !alignmentGuides })}
+                      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                        alignmentGuides ? "bg-[#0a2335]" : "bg-slate-300"
+                      }`}
+                    >
+                      <span
+                        className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                          alignmentGuides ? "translate-x-5" : "translate-x-0.5"
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-display text-sm font-medium text-[#0a1d36]">Show character names</p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={showNames}
+                      onClick={() => updateConfig({ showNames: !showNames })}
+                      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+                        showNames ? "bg-[#0a2335]" : "bg-slate-300"
+                      }`}
+                    >
+                      <span
+                        className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                          showNames ? "translate-x-5" : "translate-x-0.5"
+                        }`}
+                      />
+                    </button>
                   </div>
                 </div>
               </>
