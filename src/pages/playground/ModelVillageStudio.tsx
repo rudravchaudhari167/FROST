@@ -323,34 +323,121 @@ export function ModelVillageStudio({ id }: { id?: string }) {
 
   const handleSurprise = () => {
     pushHistory();
+    const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
+    const pickOther = <T,>(arr: T[], current: T) => {
+      const others = arr.filter((v) => v !== current);
+      return others.length > 0 ? pick(others) : arr[0];
+    };
+    const shuffle = <T,>(arr: T[]) => {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+    const randBetween = (min: number, max: number) => min + Math.random() * (max - min);
+
     const skies: VillageSky[] = ["starry", "pink", "snowy", "aurora"];
     const times: VillageTime[] = ["day", "dusk", "night"];
     const horizons: VillageHorizon[] = ["mountains", "hills", "flat"];
-    const snows: VillageSnow[] = ["little", "snowy", "blizzard"];
+    const snows: VillageSnow[] = ["none", "little", "snowy", "blizzard"];
+
     const nextOpts: VillageOpts = {
-      sky: skies[Math.floor(Math.random() * skies.length)],
-      time: times[Math.floor(Math.random() * times.length)],
-      horizon: horizons[Math.floor(Math.random() * horizons.length)],
-      pond: Math.random() > 0.35,
-      path: Math.random() > 0.25,
-      snow: snows[Math.floor(Math.random() * snows.length)],
+      sky: pickOther(skies, opts.sky),
+      time: pick(times),
+      horizon: pickOther(horizons, opts.horizon),
+      pond: Math.random() > 0.4,
+      path: Math.random() > 0.3,
+      snow: pick(snows),
     };
-    const nextItems: VillagePlacedItem[] = [
-      { id: uid("mv"), type: "t-snowy", x: 75, y: 335, scale: 1.15 },
-      { id: uid("mv"), type: "h-bakery", x: 185, y: 345, scale: 1.38 },
-      { id: uid("mv"), type: "h-chapel", x: 350, y: 325, scale: 1.48 },
-      { id: uid("mv"), type: "h-toys", x: 520, y: 345, scale: 1.38 },
-      { id: uid("mv"), type: "h-cafe", x: 675, y: 355, scale: 1.36 },
-      { id: uid("mv"), type: "t-lit", x: 438, y: 365, scale: 1.12 },
-      { id: uid("mv"), type: "x-lamp", x: 265, y: 405, scale: 1.0 },
-      { id: uid("mv"), type: "x-lamp", x: 440, y: 430, scale: 1.0 },
-      { id: uid("mv"), type: "x-lamp", x: 605, y: 405, scale: 1.0 },
-      { id: uid("mv"), type: "p-child", x: 215, y: 452, scale: 0.92 },
-      { id: uid("mv"), type: "p-caroller", x: 315, y: 455, scale: 0.92 },
-      { id: uid("mv"), type: "p-snowman", x: 530, y: 452, scale: 1.0 },
-      { id: uid("mv"), type: "p-skater", x: 645, y: 458, scale: 0.92 },
-      { id: uid("mv"), type: "p-dog", x: 355, y: 465, scale: 0.85 },
-    ];
+
+    const nextItems: VillagePlacedItem[] = [];
+
+    // 1. Random houses & shops arranged cleanly across the village street
+    const houseCount = 3 + Math.floor(Math.random() * 3); // 3 to 5 buildings
+    const chosenHouses = shuffle(VILLAGE_HOUSES_CATALOG).slice(0, houseCount);
+    const slotWidth = 640 / houseCount;
+    chosenHouses.forEach((house, idx) => {
+      const baseX = 80 + slotWidth * idx + slotWidth * 0.5;
+      const x = Math.max(78, Math.min(722, baseX + randBetween(-26, 26)));
+      const y = randBetween(308, 368);
+      const scale = Number((house.defaultScale * randBetween(1.18, 1.46)).toFixed(2));
+      nextItems.push({
+        id: uid("mv"),
+        type: house.id,
+        x,
+        y,
+        scale,
+        rotation: 0,
+        flip: Math.random() > 0.65,
+      });
+    });
+
+    // 2. Random trees & bushes (avoid duplicate pond sticker when ground pond is enabled)
+    const treePool = VILLAGE_TREES_CATALOG.filter((t) => !(nextOpts.pond && t.id === "t-pond"));
+    const treeCount = 4 + Math.floor(Math.random() * 3); // 4 to 6 trees/nature items
+    for (let i = 0; i < treeCount; i++) {
+      const tree = pick(treePool);
+      const isPond = tree.id === "t-pond";
+      const isBush = tree.id === "t-bush";
+      nextItems.push({
+        id: uid("mv"),
+        type: tree.id,
+        x: isPond ? randBetween(420, 650) : randBetween(46, 754),
+        y: isPond ? randBetween(405, 458) : isBush ? randBetween(385, 468) : randBetween(295, 392),
+        scale: Number((tree.defaultScale * randBetween(0.85, 1.24)).toFixed(2)),
+        rotation: 0,
+        flip: Math.random() > 0.5,
+      });
+    }
+
+    // 3. Random lampposts & street props (benches, fences, well, bunting, signpost)
+    const lampCount = 2 + Math.floor(Math.random() * 3); // 2 to 4 glowing lampposts
+    for (let i = 0; i < lampCount; i++) {
+      nextItems.push({
+        id: uid("mv"),
+        type: "x-lamp",
+        x: Math.max(58, Math.min(742, 95 + (610 / Math.max(1, lampCount - 1)) * i + randBetween(-48, 48))),
+        y: randBetween(388, 444),
+        scale: Number(randBetween(0.88, 1.12).toFixed(2)),
+        rotation: 0,
+        flip: false,
+      });
+    }
+    const extraStreetPool = VILLAGE_STREET_CATALOG.filter((s) => s.id !== "x-lamp");
+    const extraStreetCount = 2 + Math.floor(Math.random() * 2); // 2 to 3 street details
+    shuffle(extraStreetPool)
+      .slice(0, extraStreetCount)
+      .forEach((prop) => {
+        nextItems.push({
+          id: uid("mv"),
+          type: prop.id,
+          x: randBetween(90, 710),
+          y: prop.id === "x-bunting" ? randBetween(335, 378) : randBetween(386, 456),
+          scale: Number((prop.defaultScale * randBetween(0.88, 1.12)).toFixed(2)),
+          rotation: 0,
+          flip: Math.random() > 0.5,
+        });
+      });
+
+    // 4. Random villagers & animals (skater on pond when available!)
+    const folkCount = 4 + Math.floor(Math.random() * 3); // 4 to 6 villagers/animals
+    const chosenFolk = shuffle(VILLAGE_FOLK_CATALOG);
+    for (let i = 0; i < folkCount; i++) {
+      const folk = chosenFolk[i % chosenFolk.length];
+      const onPond = nextOpts.pond && folk.id === "p-skater";
+      nextItems.push({
+        id: uid("mv"),
+        type: folk.id,
+        x: onPond ? randBetween(525, 665) : randBetween(70, 725),
+        y: onPond ? randBetween(398, 426) : randBetween(415, 474),
+        scale: Number((folk.defaultScale * randBetween(0.88, 1.12)).toFixed(2)),
+        rotation: 0,
+        flip: Math.random() > 0.5,
+      });
+    }
+
     setOpts(nextOpts);
     setItems(nextItems);
     setSelectedId(null);
