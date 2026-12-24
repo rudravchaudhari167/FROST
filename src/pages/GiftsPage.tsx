@@ -642,9 +642,104 @@ function ShopItemArt({ itemKey }: { itemKey: string }) {
 }
 
 /* =========================== GIFT BUILDER (/gifts/new & /gifts/edit/:id) =========================== */
+type HandwritingId = "script" | "display" | "elegant" | "classic";
+type PaperId = "plain" | "lined" | "parchment" | "snow" | "framed";
+type SealId = "crimson" | "pine" | "gold";
+type StampId = "tree" | "holly" | "snowman" | "star";
+
+interface LetterStyle {
+  handwriting: HandwritingId;
+  paper: PaperId;
+  signature: string;
+  waxSeal: SealId;
+  stamp: StampId;
+}
+
+const DEFAULT_LETTER_STYLE: LetterStyle = {
+  handwriting: "script",
+  paper: "plain",
+  signature: "",
+  waxSeal: "crimson",
+  stamp: "tree",
+};
+
+function readLetterStyle(variant?: string): LetterStyle {
+  if (!variant || !variant.startsWith("{")) return DEFAULT_LETTER_STYLE;
+  try {
+    return { ...DEFAULT_LETTER_STYLE, ...(JSON.parse(variant) as Partial<LetterStyle>) };
+  } catch {
+    return DEFAULT_LETTER_STYLE;
+  }
+}
+
+const HANDWRITING_CLASSES: Record<HandwritingId, string> = {
+  script: "font-script text-2xl",
+  display: "font-display italic text-xl",
+  elegant: "font-serif italic text-lg tracking-wide",
+  classic: "font-display text-lg",
+};
+
+const SEAL_HEX: Record<SealId, string> = {
+  crimson: "#991b1b",
+  pine: "#0f3d2e",
+  gold: "#d4a24c",
+};
+
+function StampArtwork({ stamp }: { stamp: StampId }) {
+  return (
+    <div className="grid h-10 w-9 place-items-center border border-dashed border-[#0369a1]/50 bg-[#e6f0f9]">
+      <svg viewBox="0 0 28 32" className="h-7 w-6" aria-hidden="true">
+        {stamp === "tree" && (
+          <>
+            <rect width="28" height="32" fill="#e6f4f1" />
+            <polygon points="14,5 5,22 23,22" fill="#0f3d2e" />
+            <rect x="12" y="22" width="4" height="5" fill="#78350f" />
+          </>
+        )}
+        {stamp === "holly" && (
+          <>
+            <rect width="28" height="32" fill="#f5ede4" />
+            <circle cx="14" cy="16" r="8" fill="#15803d" />
+            <circle cx="14" cy="16" r="3" fill="#dc2626" />
+          </>
+        )}
+        {stamp === "snowman" && (
+          <>
+            <rect width="28" height="32" fill="#dbeafe" />
+            <circle cx="14" cy="21" r="6" fill="#ffffff" />
+            <circle cx="14" cy="11" r="4" fill="#ffffff" />
+          </>
+        )}
+        {stamp === "star" && (
+          <>
+            <rect width="28" height="32" fill="#0f3d2e" />
+            <path d="M14 6 L16.5 13 L23 13 L18 17.5 L20 24 L14 20 L8 24 L10 17.5 L5 13 L11.5 13 Z" fill="#fbbf24" />
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+function getPaperClass(paper: PaperId): string {
+  switch (paper) {
+    case "lined":
+      return "bg-white [background-image:repeating-linear-gradient(180deg,transparent_0_27px,rgba(3,105,161,0.14)_27px_28px)]";
+    case "parchment":
+      return "bg-[#e7d8be]";
+    case "snow":
+      return "bg-[#eff6ff] [background-image:radial-gradient(rgba(3,105,161,0.22)_1px,transparent_1px)] [background-size:16px_16px]";
+    case "framed":
+      return "bg-white ring-2 ring-inset ring-[#0369a1]/45 border-[6px] border-[#e6f0f9]";
+    default:
+      return "bg-white";
+  }
+}
+
 function GiftBuilder({ initial }: { initial: VirtualGift }) {
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
   const [gift, setGift] = useState<VirtualGift>(initial);
+  const [activeItemIdx, setActiveItemIdx] = useState(0);
   const [recipientTouched, setRecipientTouched] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -998,24 +1093,41 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
         </main>
       )}
 
-      {/* ==================== STEP 2: FILL YOUR GIFTS ==================== */}
-      {step === 1 && (
-        <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-8">
-          <div className="mb-8 text-center">
-            <p className="caps text-[0.58rem] text-aurora">Step two · Personalise</p>
-            <h1 className="font-display mt-2 text-4xl font-normal uppercase tracking-wide text-snow sm:text-5xl">
-              Fill Your Gifts
-            </h1>
-            <p className="font-display mt-2 text-lg italic text-frost/80">
-              Write your notes and add personal details inside each gift in your bag.
-            </p>
-          </div>
+      {/* ==================== STEP 2: MAKE IT PERSONAL ==================== */}
+      {step === 1 && (() => {
+        const safeIdx = Math.min(activeItemIdx, Math.max(0, gift.items.length - 1));
+        const activeItem = gift.items[safeIdx];
+        const lStyle = readLetterStyle(activeItem?.variant);
 
-          <div className="space-y-4">
+        const patchStyle = (patch: Partial<LetterStyle>) => {
+          if (!activeItem) return;
+          const next = { ...lStyle, ...patch };
+          updateItem(activeItem.id, { variant: JSON.stringify(next) });
+        };
+
+        const appendFormat = (snippet: string) => {
+          if (!activeItem) return;
+          updateItem(activeItem.id, {
+            body: activeItem.body ? `${activeItem.body}${snippet}` : snippet.trimStart(),
+          });
+        };
+
+        return (
+          <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-8">
+            <div className="mb-6 text-center">
+              <p className="caps text-[0.58rem] text-aurora">Step two · Fill it</p>
+              <h1 className="font-display mt-2 text-4xl font-normal uppercase tracking-wide text-snow sm:text-6xl">
+                Make It Personal
+              </h1>
+              <p className="font-display mt-2 text-lg italic text-frost/80">
+                Each gift from the bag gets its own little workbench.
+              </p>
+            </div>
+
             {gift.items.length === 0 ? (
-              <div className="frost-glass rounded-2xl p-8 text-center">
-                <p className="font-display text-xl italic text-frost/80">
-                  Your bag is empty! Add a keepsake below or go back to the shop shelves.
+              <div className="frost-glass mx-auto max-w-xl rounded-2xl p-8 text-center">
+                <p className="font-display text-xl italic text-frost/85">
+                  Your bag is empty! Add a keepsake below or head back to the shop shelves.
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {ITEM_TYPES.map((t) => (
@@ -1032,60 +1144,260 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
                 </div>
               </div>
             ) : (
-              gift.items.map((item, idx) => (
-                <div key={item.id} className="frost-glass rounded-2xl p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="caps text-[0.58rem] text-brass">
-                      #{idx + 1} · {item.type}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeItem(item.id)}
-                      aria-label={`Remove ${item.title}`}
-                      className="rounded p-1 text-rose-300 hover:bg-cranberry/20"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+              <>
+                {/* Item Switcher Strip if multiple gifts in bag */}
+                {gift.items.length > 1 && (
+                  <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
+                    {gift.items.map((it, idx) => (
+                      <button
+                        key={it.id}
+                        type="button"
+                        onClick={() => setActiveItemIdx(idx)}
+                        className={`caps rounded-full border px-3.5 py-1.5 text-[0.54rem] transition-colors ${
+                          idx === safeIdx
+                            ? "border-brass bg-brass text-glacier"
+                            : "border-aurora/30 bg-midnight/70 text-frost/80 hover:border-aurora"
+                        }`}
+                      >
+                        #{idx + 1} · {it.title || it.type}
+                      </button>
+                    ))}
                   </div>
-                  <input
-                    type="text"
-                    aria-label="Item title"
-                    value={item.title}
-                    onChange={(e) => updateItem(item.id, { title: e.target.value })}
-                    className="mt-2.5 w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 py-2 text-sm font-semibold text-snow"
-                  />
-                  <textarea
-                    rows={3}
-                    aria-label="Item message"
-                    value={item.body}
-                    onChange={(e) => updateItem(item.id, { body: e.target.value })}
-                    className="mt-2.5 w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 py-2 text-sm text-frost/90"
-                  />
-                </div>
-              ))
-            )}
-          </div>
+                )}
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setStep(0)}
-              className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-aurora/35 bg-midnight px-5 text-[0.6rem] text-snow hover:border-brass"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to shop
-            </button>
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0369a1] px-6 text-[0.6rem] font-semibold text-white hover:bg-[#0284c7]"
-            >
-              Next: Wrap it
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </main>
-      )}
+                <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+                  {/* Left Workbench Editor Card */}
+                  <section className="rounded-xl bg-[#e6f0f9] p-5 text-[#0a1d36] shadow-2xl sm:p-6">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gift-item-title" className="caps text-[0.56rem] text-[#0369a1]">
+                        Gift title (optional)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removeItem(activeItem.id);
+                          setActiveItemIdx(0);
+                        }}
+                        className="inline-flex items-center gap-1 text-xs text-rose-700 hover:underline"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Remove
+                      </button>
+                    </div>
+                    <input
+                      id="gift-item-title"
+                      type="text"
+                      value={activeItem.title}
+                      onChange={(e) => updateItem(activeItem.id, { title: e.target.value })}
+                      placeholder="Letters from the heart"
+                      className="mt-2 w-full rounded-lg border border-[#0c4a6e]/20 bg-white px-4 py-2.5 text-sm text-[#0a1d36] placeholder:text-[#64748b]"
+                    />
+
+                    {/* Rich Formatting Toolbar + Textarea */}
+                    <div className="mt-4 overflow-hidden rounded-lg border border-[#0c4a6e]/20 bg-white">
+                      <div className="flex items-center gap-3 border-b border-[#0c4a6e]/10 bg-[#f4f8fc] px-3 py-2 text-xs font-semibold text-[#334155]">
+                        <button type="button" onClick={() => appendFormat(" **bold**")} className="px-1 font-bold hover:text-[#0369a1]">
+                          B
+                        </button>
+                        <button type="button" onClick={() => appendFormat(" *italic*")} className="px-1 italic hover:text-[#0369a1]">
+                          I
+                        </button>
+                        <button type="button" onClick={() => appendFormat("\n• ")} className="px-1 hover:text-[#0369a1]">
+                          • List
+                        </button>
+                        <button type="button" onClick={() => appendFormat("\n“ ”")} className="px-1 font-serif hover:text-[#0369a1]">
+                          ” Quote
+                        </button>
+                      </div>
+                      <textarea
+                        rows={5}
+                        aria-label="Gift message"
+                        value={activeItem.body}
+                        onChange={(e) => updateItem(activeItem.id, { body: e.target.value })}
+                        placeholder="Dear you,"
+                        className="w-full resize-y bg-white px-4 py-3 font-display text-lg italic text-[#0a1d36] outline-none placeholder:text-[#94a3b8]"
+                      />
+                    </div>
+
+                    {/* Handwriting Font Selector */}
+                    <div className="mt-5">
+                      <p className="caps mb-2 text-[0.56rem] text-[#0369a1]">Handwriting</p>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {(["script", "display", "elegant", "classic"] as HandwritingId[]).map((hw) => (
+                          <button
+                            key={hw}
+                            type="button"
+                            onClick={() => patchStyle({ handwriting: hw })}
+                            className={`rounded-lg border-2 px-2 py-2.5 text-center transition-all ${
+                              lStyle.handwriting === hw
+                                ? "border-[#0369a1] bg-[#d7eaf9] text-[#0a1d36]"
+                                : "border-[#0c4a6e]/15 bg-white/75 text-[#334155] hover:bg-white"
+                            }`}
+                          >
+                            <span className={HANDWRITING_CLASSES[hw]}>Dear you</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Paper Style Selector */}
+                    <div className="mt-5">
+                      <p className="caps mb-2 text-[0.56rem] text-[#0369a1]">Paper</p>
+                      <div className="grid grid-cols-5 gap-2">
+                        {(["plain", "lined", "parchment", "snow", "framed"] as PaperId[]).map((pp) => (
+                          <button
+                            key={pp}
+                            type="button"
+                            aria-label={`${pp} paper`}
+                            onClick={() => patchStyle({ paper: pp })}
+                            className={`flex h-14 items-center justify-center rounded-lg border-2 p-1.5 transition-all ${
+                              lStyle.paper === pp
+                                ? "border-[#0369a1] bg-[#d7eaf9]"
+                                : "border-[#0c4a6e]/15 bg-white/75 hover:bg-white"
+                            }`}
+                          >
+                            <span className={`block h-full w-8 rounded-sm shadow-sm ${getPaperClass(pp)}`} />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Signature + Wax Seal */}
+                    <div className="mt-5 grid gap-4 sm:grid-cols-[1.2fr_0.8fr]">
+                      <div>
+                        <label htmlFor="gift-signature" className="caps mb-1.5 block text-[0.56rem] text-[#0369a1]">
+                          Signature
+                        </label>
+                        <input
+                          id="gift-signature"
+                          type="text"
+                          value={lStyle.signature}
+                          onChange={(e) => patchStyle({ signature: e.target.value })}
+                          placeholder="Love, me"
+                          className="w-full rounded-lg border border-[#0c4a6e]/20 bg-white px-3.5 py-2 text-sm text-[#0a1d36]"
+                        />
+                      </div>
+                      <div>
+                        <p className="caps mb-2 text-[0.56rem] text-[#0369a1]">Wax seal</p>
+                        <div className="flex items-center gap-2.5 pt-1">
+                          {(["crimson", "pine", "gold"] as SealId[]).map((sl) => (
+                            <button
+                              key={sl}
+                              type="button"
+                              aria-label={`${sl} wax seal`}
+                              onClick={() => patchStyle({ waxSeal: sl })}
+                              className={`h-8 w-8 rounded-full border-2 transition-transform ${
+                                lStyle.waxSeal === sl
+                                  ? "scale-110 border-[#0369a1] ring-2 ring-[#0369a1]/30"
+                                  : "border-black/15"
+                              }`}
+                              style={{ backgroundColor: SEAL_HEX[sl] }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Stamp Selector */}
+                    <div className="mt-5">
+                      <p className="caps mb-2 text-[0.56rem] text-[#0369a1]">Stamp</p>
+                      <div className="grid grid-cols-4 gap-2.5">
+                        {(["tree", "holly", "snowman", "star"] as StampId[]).map((st) => (
+                          <button
+                            key={st}
+                            type="button"
+                            aria-label={`${st} stamp`}
+                            onClick={() => patchStyle({ stamp: st })}
+                            className={`flex justify-center rounded-lg border-2 py-2 transition-all ${
+                              lStyle.stamp === st
+                                ? "border-[#0369a1] bg-[#d7eaf9]"
+                                : "border-[#0c4a6e]/15 bg-white/75 hover:bg-white"
+                            }`}
+                          >
+                            <StampArtwork stamp={st} />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Right Live Preview Card */}
+                  <section className="lg:sticky lg:top-20">
+                    <p className="caps mb-2.5 flex items-center justify-center gap-1.5 text-[0.56rem] text-aurora">
+                      <Eye className="h-3.5 w-3.5" />
+                      Live preview · What they will see
+                    </p>
+                    <div className="rounded-xl bg-[#dce9f5] p-6 text-[#0a1d36] shadow-2xl">
+                      {/* Sealed Envelope Preview */}
+                      <div className="relative mx-auto h-36 w-56 overflow-hidden rounded-sm bg-[#ede6d8] shadow-md">
+                        <svg viewBox="0 0 224 144" className="absolute inset-0 h-full w-full" aria-hidden="true">
+                          <polygon points="0,0 112,78 224,0" fill="#e2d7c3" />
+                          <path d="M0 0 L112 78 L224 0 M0 144 L92 64 M224 144 L132 64" fill="none" stroke="#c5b49b" strokeWidth="1.5" />
+                        </svg>
+                        <div className="absolute right-3 top-3">
+                          <StampArtwork stamp={lStyle.stamp} />
+                        </div>
+                        <div
+                          className="absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-snow shadow-md"
+                          style={{ backgroundColor: SEAL_HEX[lStyle.waxSeal] }}
+                        >
+                          <span className="font-script text-lg">F</span>
+                        </div>
+                        <p className="font-script absolute bottom-2.5 left-3.5 text-lg text-[#334155]">
+                          {gift.recipient.trim() ? `for ${gift.recipient}` : "for you"}
+                        </p>
+                      </div>
+
+                      {/* Live Letter Paper */}
+                      <div
+                        className={`mt-6 min-h-[150px] rounded-lg p-5 shadow-md transition-colors ${getPaperClass(
+                          lStyle.paper
+                        )}`}
+                      >
+                        {activeItem.title && (
+                          <p className="caps mb-2 text-[0.52rem] text-[#0369a1]">
+                            {activeItem.title}
+                          </p>
+                        )}
+                        <p
+                          className={`whitespace-pre-line leading-relaxed ${
+                            activeItem.body ? "text-[#1e293b]" : "text-[#94a3b8]"
+                          } ${HANDWRITING_CLASSES[lStyle.handwriting]}`}
+                        >
+                          {activeItem.body || "Your letter will appear here..."}
+                        </p>
+                        {lStyle.signature && (
+                          <p className={`mt-4 text-right text-[#0369a1] ${HANDWRITING_CLASSES[lStyle.handwriting]}`}>
+                            {lStyle.signature}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </>
+            )}
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(0)}
+                className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-aurora/35 bg-midnight px-5 text-[0.6rem] text-snow hover:border-brass"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Shop
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0369a1] px-6 text-[0.6rem] font-semibold text-white hover:bg-[#0284c7]"
+              >
+                Next: Wrap it
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </main>
+        );
+      })()}
 
       {/* ==================== STEP 3: WRAP IT ==================== */}
       {step === 2 && (
