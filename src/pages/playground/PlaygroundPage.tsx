@@ -1,11 +1,11 @@
 import { VillageMap } from "./VillageMap";
 import { CreationsPage } from "./CreationsPage";
 import {
-  GingerbreadStudio,
   SnowmanStudio,
   TreeStudio,
   VillageStudio,
 } from "./SceneStudios";
+import { GingerbreadStudio } from "./GingerbreadStudio";
 import { ColouringStudio } from "./ColouringStudio";
 import { PhotoBoothStudio } from "./PhotoBoothStudio";
 
