@@ -25,6 +25,11 @@ import {
   unlockSticker,
 } from "../../lib/storage";
 
+const W = 800;
+const H = 600;
+const FRAME = { x: 48, y: 32, w: 704, h: 536, r: 28 };
+const INK = "#141824";
+
 const PALETTE = [
   "#be123c", "#e11d48", "#f97316", "#eab308",
   "#15803d", "#0f3d2e", "#0d9488", "#0284c7",
@@ -52,182 +57,195 @@ const TEMPLATES: ReadonlyArray<{ id: Exclude<TemplateId, "wreath">; label: strin
   { id: "winter", label: "Winter scene" },
 ];
 
-function drawStar6(ctx: CanvasRenderingContext2D, cx: number, cy: number, r = 9) {
+function lerpPt(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  t: number
+): [number, number] {
+  return [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t];
+}
+
+function drawSparkStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r = 8) {
   ctx.save();
-  ctx.lineWidth = 3.2;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
   for (let i = 0; i < 3; i++) {
-    const a = (i * Math.PI) / 3;
+    const a = (i * Math.PI) / 3 + Math.PI / 6;
     ctx.beginPath();
     ctx.moveTo(cx - Math.cos(a) * r, cy - Math.sin(a) * r);
     ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
     ctx.stroke();
   }
   ctx.beginPath();
-  ctx.arc(cx, cy, r * 0.35, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
   ctx.fillStyle = "#ffffff";
   ctx.fill();
-  ctx.stroke();
   ctx.restore();
 }
 
 function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, 800, 600);
-  ctx.strokeStyle = "#0f172a";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(FRAME.x, FRAME.y, FRAME.w, FRAME.h, FRAME.r);
+  ctx.clip();
+
+  ctx.strokeStyle = INK;
+  ctx.fillStyle = "#ffffff";
   ctx.lineWidth = 5;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // Framed border card inside canvas like hand-drawn colouring page
-  ctx.beginPath();
-  ctx.roundRect(45, 32, 710, 536, 26);
-  ctx.stroke();
+  const frameBottom = FRAME.y + FRAME.h;
+  const frameRight = FRAME.x + FRAME.w;
 
   if (template === "santa") {
-    // Stars
     [
-      [115, 130], [108, 285], [685, 225], [690, 355],
-    ].forEach(([sx, sy]) => drawStar6(ctx, sx, sy, 9));
+      [112, 130], [108, 290], [688, 225], [688, 360],
+    ].forEach(([sx, sy]) => drawSparkStar(ctx, sx, sy, 8));
 
-    // Coat & shoulders
+    // Coat & shoulders anchored to bottom frame edge
     ctx.beginPath();
-    ctx.moveTo(165, 568);
-    ctx.quadraticCurveTo(185, 390, 400, 385);
-    ctx.quadraticCurveTo(615, 390, 635, 568);
+    ctx.moveTo(160, frameBottom);
+    ctx.quadraticCurveTo(175, 395, 400, 390);
+    ctx.quadraticCurveTo(625, 395, 640, frameBottom);
     ctx.closePath();
-    ctx.fillStyle = "#ffffff";
     ctx.fill();
     ctx.stroke();
 
-    // Arms
+    // Sleeve seams anchored cleanly from exact Bezier coat edge to bottom
     ctx.beginPath();
-    ctx.moveTo(240, 435);
-    ctx.lineTo(222, 568);
-    ctx.moveTo(560, 435);
-    ctx.lineTo(578, 568);
+    ctx.moveTo(227, 437);
+    ctx.lineTo(222, frameBottom);
+    ctx.moveTo(573, 437);
+    ctx.lineTo(578, frameBottom);
     ctx.stroke();
 
-    // Belt
+    // Belt + Buckle
     ctx.beginPath();
-    ctx.rect(225, 488, 350, 42);
+    ctx.rect(225, 488, 350, 40);
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.roundRect(352, 472, 96, 74, 8);
+    ctx.roundRect(354, 472, 92, 72, 8);
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.roundRect(374, 490, 52, 38, 4);
+    ctx.roundRect(376, 490, 48, 36, 4);
+    ctx.fill();
     ctx.stroke();
 
-    // Beard
+    // Rounded Beard
     ctx.beginPath();
-    ctx.arc(400, 295, 135, 0.1 * Math.PI, 0.9 * Math.PI);
-    ctx.quadraticCurveTo(260, 300, 275, 235);
-    ctx.lineTo(525, 235);
-    ctx.quadraticCurveTo(540, 300, 522, 345);
+    ctx.moveTo(268, 240);
+    ctx.bezierCurveTo(255, 375, 315, 445, 400, 445);
+    ctx.bezierCurveTo(485, 445, 545, 375, 532, 240);
     ctx.closePath();
-    ctx.fillStyle = "#ffffff";
     ctx.fill();
     ctx.stroke();
 
-    // Face
+    // Face oval
     ctx.beginPath();
-    ctx.ellipse(400, 230, 128, 86, 0, 0, Math.PI * 2);
+    ctx.ellipse(400, 232, 124, 84, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Eyes, cheeks, nose
+    // Eyes, Rosy Cheeks, Round Nose
     [
-      [350, 212, 16],
-      [450, 212, 16],
-      [314, 245, 18],
-      [486, 245, 18],
-      [400, 238, 22],
+      [352, 212, 14],
+      [448, 212, 14],
+      [314, 244, 17],
+      [486, 244, 17],
     ].forEach(([cx, cy, r]) => {
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
       ctx.fill();
       ctx.stroke();
     });
 
-    // Moustache
+    // Nose
     ctx.beginPath();
-    ctx.ellipse(355, 265, 52, 22, -0.18, 0, Math.PI * 2);
+    ctx.arc(400, 236, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Symmetrical Moustache
+    ctx.beginPath();
+    ctx.ellipse(354, 266, 48, 20, -0.15, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.ellipse(445, 265, 52, 22, 0.18, 0, Math.PI * 2);
+    ctx.ellipse(446, 266, 48, 20, 0.15, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Smile
     ctx.beginPath();
-    ctx.arc(400, 310, 36, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.arc(400, 306, 34, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
 
-    // Santa Hat
+    // Santa Hat Body
     ctx.beginPath();
-    ctx.moveTo(265, 160);
-    ctx.quadraticCurveTo(395, 38, 540, 130);
-    ctx.quadraticCurveTo(575, 152, 588, 178);
-    ctx.lineTo(265, 168);
+    ctx.moveTo(270, 158);
+    ctx.quadraticCurveTo(400, 38, 544, 128);
+    ctx.quadraticCurveTo(582, 152, 596, 178);
+    ctx.lineTo(270, 168);
     ctx.closePath();
-    ctx.fillStyle = "#ffffff";
     ctx.fill();
     ctx.stroke();
 
-    // Hat Brim
+    // Fluffy Brim
     ctx.beginPath();
-    ctx.roundRect(245, 148, 295, 48, 24);
+    ctx.roundRect(248, 146, 304, 48, 24);
     ctx.fill();
     ctx.stroke();
 
     // Pom-pom
     ctx.beginPath();
-    ctx.arc(595, 168, 36, 0, Math.PI * 2);
+    ctx.arc(598, 172, 34, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   } else if (template === "reindeer") {
     [
-      [400, 92], [115, 345], [685, 345], [140, 480], [660, 480],
-    ].forEach(([sx, sy]) => drawStar6(ctx, sx, sy, 9));
+      [400, 92], [115, 345], [685, 345], [140, 485], [660, 485],
+    ].forEach(([sx, sy]) => drawSparkStar(ctx, sx, sy, 8));
 
-    // Neck & Scarf
+    // Neck anchored cleanly to bottom frame
     ctx.beginPath();
-    ctx.rect(325, 415, 150, 153);
-    ctx.fillStyle = "#ffffff";
+    ctx.rect(325, 420, 150, frameBottom - 420);
     ctx.fill();
     ctx.stroke();
 
-    // Antlers
+    // Smooth Symmetrical Antlers
     [1, -1].forEach((dir) => {
       ctx.beginPath();
-      ctx.moveTo(400 + dir * 55, 175);
-      ctx.lineTo(400 + dir * 92, 68);
-      ctx.lineTo(400 + dir * 118, 80);
-      ctx.lineTo(400 + dir * 102, 132);
-      ctx.lineTo(400 + dir * 145, 92);
-      ctx.lineTo(400 + dir * 165, 110);
-      ctx.lineTo(400 + dir * 116, 175);
-      ctx.lineTo(400 + dir * 155, 150);
-      ctx.lineTo(400 + dir * 166, 172);
-      ctx.lineTo(400 + dir * 95, 222);
+      ctx.moveTo(400 + dir * 56, 184);
+      ctx.quadraticCurveTo(400 + dir * 75, 118, 400 + dir * 94, 72);
+      ctx.quadraticCurveTo(400 + dir * 108, 66, 400 + dir * 116, 80);
+      ctx.lineTo(400 + dir * 104, 128);
+      ctx.lineTo(400 + dir * 144, 92);
+      ctx.quadraticCurveTo(400 + dir * 160, 92, 400 + dir * 162, 110);
+      ctx.lineTo(400 + dir * 118, 172);
+      ctx.lineTo(400 + dir * 154, 152);
+      ctx.quadraticCurveTo(400 + dir * 168, 158, 400 + dir * 162, 174);
+      ctx.lineTo(400 + dir * 92, 224);
       ctx.closePath();
-      ctx.fillStyle = "#ffffff";
       ctx.fill();
       ctx.stroke();
     });
 
     // Ears
     [
-      [255, 250, -0.35],
-      [545, 250, 0.35],
+      [252, 252, -0.32],
+      [548, 252, 0.32],
     ].forEach(([ex, ey, rot]) => {
       ctx.beginPath();
       ctx.ellipse(ex, ey, 58, 22, rot, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
       ctx.fill();
       ctx.stroke();
     });
@@ -238,29 +256,26 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
     ctx.fill();
     ctx.stroke();
 
-    // Snout
+    // Muzzle
     ctx.beginPath();
-    ctx.ellipse(400, 368, 92, 68, 0, 0, Math.PI * 2);
+    ctx.ellipse(400, 370, 92, 66, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Eyes
-    [
-      [350, 272],
-      [450, 272],
-    ].forEach(([ex, ey]) => {
+    [350, 450].forEach((ex) => {
       ctx.beginPath();
-      ctx.arc(ex, ey, 22, 0, Math.PI * 2);
+      ctx.arc(ex, 272, 22, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(ex, ey, 8, 0, Math.PI * 2);
-      ctx.fillStyle = "#0f172a";
+      ctx.arc(ex, 272, 7, 0, Math.PI * 2);
+      ctx.fillStyle = INK;
       ctx.fill();
       ctx.fillStyle = "#ffffff";
     });
 
-    // Shiny Nose
+    // Rudolph Nose
     ctx.beginPath();
     ctx.arc(400, 344, 34, 0, Math.PI * 2);
     ctx.fill();
@@ -268,176 +283,194 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
 
     // Smile
     ctx.beginPath();
-    ctx.arc(400, 385, 36, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.arc(400, 386, 36, 0.16 * Math.PI, 0.84 * Math.PI);
     ctx.stroke();
 
-    // Cozy Scarf
+    // Scarf Collar + Hanging Tail
     ctx.beginPath();
-    ctx.roundRect(290, 442, 220, 48, 20);
+    ctx.roundRect(288, 444, 224, 46, 20);
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.rect(420, 485, 58, 83);
+    ctx.rect(420, 490, 56, frameBottom - 490);
     ctx.fill();
     ctx.stroke();
   } else if (template === "snowman") {
-    // Moon & Stars
     [
-      [115, 112], [235, 295], [565, 295], [680, 410],
-    ].forEach(([sx, sy]) => drawStar6(ctx, sx, sy, 8));
+      [115, 112], [235, 295], [565, 295], [680, 405],
+    ].forEach(([sx, sy]) => drawSparkStar(ctx, sx, sy, 8));
 
+    // Proper Crescent Moon (closed)
     ctx.beginPath();
-    ctx.arc(640, 128, 42, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    ctx.stroke();
-
-    // Ground & background pine
-    ctx.beginPath();
-    ctx.moveTo(45, 455);
-    ctx.quadraticCurveTo(400, 415, 755, 455);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(155, 315);
-    ctx.lineTo(105, 445);
-    ctx.lineTo(205, 445);
+    ctx.arc(640, 128, 42, -0.45 * Math.PI, 0.72 * Math.PI);
+    ctx.arc(660, 116, 34, 0.65 * Math.PI, -0.45 * Math.PI, true);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Snow Horizon spanning full frame width
+    ctx.beginPath();
+    ctx.moveTo(FRAME.x, 456);
+    ctx.quadraticCurveTo(400, 418, frameRight, 456);
+    ctx.stroke();
+
+    // Left Mini Pine Tree anchored cleanly onto the snow hill
+    ctx.beginPath();
+    ctx.rect(147, 414, 16, 32);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(155, 312);
+    ctx.lineTo(106, 418);
+    ctx.lineTo(204, 418);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Arms + Mittens (drawn behind torso)
+    ctx.beginPath();
+    ctx.moveTo(332, 286);
+    ctx.lineTo(192, 226);
+    ctx.lineTo(184, 240);
+    ctx.lineTo(324, 302);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(468, 286);
+    ctx.lineTo(608, 226);
+    ctx.lineTo(616, 240);
+    ctx.lineTo(476, 302);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    [182, 618].forEach((mx) => {
+      ctx.beginPath();
+      ctx.arc(mx, 224, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
 
     // Snowballs
     [
-      [400, 435, 96],
-      [400, 295, 72],
-      [400, 185, 48],
+      [400, 434, 96],
+      [400, 294, 72],
+      [400, 184, 48],
     ].forEach(([cx, cy, r]) => {
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
       ctx.fill();
       ctx.stroke();
     });
 
-    // Branches for arms
+    // Top Hat + Ribbon
     ctx.beginPath();
-    ctx.moveTo(330, 285);
-    ctx.lineTo(190, 225);
-    ctx.lineTo(182, 238);
-    ctx.lineTo(324, 300);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(470, 285);
-    ctx.lineTo(610, 225);
-    ctx.lineTo(618, 238);
-    ctx.lineTo(476, 300);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    [
-      [182, 224], [618, 224],
-    ].forEach(([mx, my]) => {
-      ctx.beginPath();
-      ctx.arc(mx, my, 20, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    });
-
-    // Top hat
-    ctx.beginPath();
-    ctx.rect(334, 134, 132, 18);
     ctx.rect(356, 70, 88, 64);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.rect(356, 114, 88, 20);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(334, 132, 132, 18, 6);
     ctx.fill();
     ctx.stroke();
 
     // Scarf
     ctx.beginPath();
-    ctx.roundRect(348, 222, 104, 24, 10);
+    ctx.rect(424, 242, 32, 72);
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.rect(424, 246, 32, 74);
+    ctx.roundRect(348, 220, 104, 24, 10);
     ctx.fill();
     ctx.stroke();
 
-    // Eyes, Carrot & Buttons
-    [
-      [382, 175, 6],
-      [418, 175, 6],
-      [400, 285, 11],
-      [400, 325, 11],
-      [400, 412, 12],
-      [400, 452, 12],
-    ].forEach(([cx, cy, r], i) => {
+    // Eyes & Buttons
+    [382, 418].forEach((ex) => {
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = i < 2 ? "#0f172a" : "#ffffff";
+      ctx.arc(ex, 174, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = INK;
       ctx.fill();
-      if (i >= 2) ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+    });
+    [282, 320, 412, 452].forEach((by) => {
+      ctx.beginPath();
+      ctx.arc(400, by, 10.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     });
 
+    // Carrot Nose
     ctx.beginPath();
-    ctx.moveTo(400, 185);
-    ctx.lineTo(465, 194);
+    ctx.moveTo(400, 184);
+    ctx.lineTo(466, 194);
     ctx.lineTo(400, 204);
     ctx.closePath();
-    ctx.fillStyle = "#ffffff";
     ctx.fill();
     ctx.stroke();
   } else if (template === "tree") {
     [
       [115, 125], [105, 295], [685, 130], [692, 295],
-    ].forEach(([sx, sy]) => drawStar6(ctx, sx, sy, 9));
+    ].forEach(([sx, sy]) => drawSparkStar(ctx, sx, sy, 8));
 
-    // Ground line
+    // Snow Ground spanning full frame width
     ctx.beginPath();
-    ctx.moveTo(45, 505);
-    ctx.lineTo(755, 505);
+    ctx.moveTo(FRAME.x, 512);
+    ctx.lineTo(frameRight, 512);
     ctx.stroke();
 
     // Trunk
     ctx.beginPath();
-    ctx.rect(368, 442, 64, 63);
-    ctx.fillStyle = "#ffffff";
+    ctx.rect(368, 444, 64, 68);
     ctx.fill();
     ctx.stroke();
 
-    // Tree Tiers
-    [
-      [400, 125, 295, 240, 505, 240],
-      [400, 205, 240, 345, 560, 345],
-      [400, 305, 185, 445, 615, 445],
-    ].forEach(([x1, y1, x2, y2, x3, y3]) => {
+    // Three Overlapping Tree Tiers (bottom -> middle -> top)
+    const tiers: Array<[number, number, number, number, number, number]> = [
+      [400, 300, 185, 446, 615, 446],
+      [400, 200, 240, 344, 560, 344],
+      [400, 122, 295, 242, 505, 242],
+    ];
+    tiers.forEach(([x1, y1, x2, y2, x3, y3]) => {
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.lineTo(x3, y3);
       ctx.closePath();
-      ctx.fillStyle = "#ffffff";
       ctx.fill();
       ctx.stroke();
     });
 
-    // Garlands
-    [
-      [318, 226, 482, 208],
-      [268, 326, 532, 308],
-      [216, 426, 584, 405],
-    ].forEach(([x1, y1, x2, y2]) => {
+    // Exact slope-snapped garland bands dividing the tiers cleanly
+    const drawGarland = (
+      x1: number,
+      y1: number,
+      x2: number,
+      y2: number,
+      x3: number,
+      y3: number,
+      tL: number,
+      tR: number
+    ) => {
+      const [lx, ly] = lerpPt(x1, y1, x2, y2, tL);
+      const [rx, ry] = lerpPt(x1, y1, x3, y3, tR);
       ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + 24, x2, y2);
+      ctx.moveTo(lx, ly);
+      ctx.quadraticCurveTo((lx + rx) / 2, (ly + ry) / 2 + 24, rx, ry);
       ctx.stroke();
-    });
+    };
+    drawGarland(...tiers[2], 0.85, 0.72);
+    drawGarland(...tiers[1], 0.86, 0.74);
+    drawGarland(...tiers[0], 0.86, 0.74);
 
-    // 5-Point Star on top
+    // 5-Point Star Topper sitting flush on peak
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
-      const r = i % 2 === 0 ? 44 : 18;
+      const r = i % 2 === 0 ? 42 : 17;
       const a = -Math.PI / 2 + (i * Math.PI) / 5;
       const px = 400 + Math.cos(a) * r;
       const py = 96 + Math.sin(a) * r;
@@ -448,22 +481,21 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
     ctx.fill();
     ctx.stroke();
 
-    // Baubles
+    // Baubles centered cleanly inside tier areas
     [
-      [365, 202], [412, 275], [335, 315], [468, 392], [395, 385], [300, 415],
+      [392, 186], [352, 276], [442, 272], [320, 384], [406, 376], [486, 388],
     ].forEach(([bx, by]) => {
       ctx.beginPath();
-      ctx.arc(bx, by, 18, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
+      ctx.arc(bx, by, 17, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     });
 
-    // Presents
+    // Wrapped Presents sitting squarely on ground line y = 512
     [
-      [115, 456, 130, 88],
-      [485, 486, 82, 58],
-      [582, 466, 128, 78],
+      [118, 444, 128, 68],
+      [482, 466, 84, 46],
+      [584, 448, 118, 64],
     ].forEach(([px, py, pw, ph]) => {
       ctx.beginPath();
       ctx.rect(px, py, pw, ph);
@@ -479,18 +511,17 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
   } else if (template === "gingerbread") {
     [
       [105, 115], [148, 82], [692, 92], [692, 225],
-    ].forEach(([sx, sy]) => drawStar6(ctx, sx, sy, 8));
+    ].forEach(([sx, sy]) => drawSparkStar(ctx, sx, sy, 8));
 
-    // Snow ground
+    // Snow ground spanning full frame
     ctx.beginPath();
-    ctx.moveTo(45, 495);
-    ctx.lineTo(755, 495);
+    ctx.moveTo(FRAME.x, 496);
+    ctx.lineTo(frameRight, 496);
     ctx.stroke();
 
-    // Chimney
+    // Chimney + Cap
     ctx.beginPath();
     ctx.rect(520, 108, 62, 118);
-    ctx.fillStyle = "#ffffff";
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
@@ -498,31 +529,37 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
     ctx.fill();
     ctx.stroke();
 
-    // Walls
+    // Main Walls resting on y = 496
     ctx.beginPath();
-    ctx.rect(180, 265, 440, 230);
+    ctx.rect(180, 266, 440, 230);
     ctx.fill();
     ctx.stroke();
 
-    // Roof
+    // Roof Triangle
     ctx.beginPath();
-    ctx.moveTo(135, 275);
-    ctx.lineTo(400, 92);
-    ctx.lineTo(665, 275);
+    ctx.moveTo(136, 272);
+    ctx.lineTo(400, 94);
+    ctx.lineTo(664, 272);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Scalloped Icing Edge
+    // Closed Scalloped Roof Icing Eaves Band
     ctx.beginPath();
-    for (let x = 148; x < 650; x += 48) {
-      ctx.arc(x + 24, 278, 24, 0, Math.PI);
+    ctx.moveTo(136, 272);
+    ctx.lineTo(664, 272);
+    for (let x = 664; x > 136; x -= 48) {
+      const nextX = Math.max(136, x - 48);
+      const midX = (x + nextX) / 2;
+      ctx.quadraticCurveTo(midX, 304, nextX, 272);
     }
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
 
     // Roof Smarties
     [
-      [400, 160], [345, 200], [455, 200], [295, 242], [400, 236], [505, 242],
+      [400, 158], [345, 198], [455, 198], [295, 240], [400, 234], [505, 240],
     ].forEach(([cx, cy]) => {
       ctx.beginPath();
       ctx.arc(cx, cy, 14, 0, Math.PI * 2);
@@ -533,42 +570,49 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
     // Windows
     [225, 490].forEach((wx) => {
       ctx.beginPath();
-      ctx.rect(wx, 325, 85, 76);
+      ctx.rect(wx, 330, 84, 76);
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(wx + 42.5, 325);
-      ctx.lineTo(wx + 42.5, 401);
-      ctx.moveTo(wx, 363);
-      ctx.lineTo(wx + 85, 363);
+      ctx.moveTo(wx + 42, 330);
+      ctx.lineTo(wx + 42, 406);
+      ctx.moveTo(wx, 368);
+      ctx.lineTo(wx + 84, 368);
       ctx.stroke();
     });
 
-    // Door
+    // Arched Door resting on y = 496
     ctx.beginPath();
-    ctx.moveTo(352, 495);
+    ctx.moveTo(352, 496);
     ctx.lineTo(352, 415);
     ctx.arc(400, 415, 48, Math.PI, 0);
-    ctx.lineTo(448, 495);
+    ctx.lineTo(448, 496);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(428, 435, 9, 0, Math.PI * 2);
+    ctx.arc(428, 435, 8, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
 
-    // Candy canes
-    [212, 588].forEach((cx) => {
+    // Closed J-shaped Candy Canes on left & right walls
+    [194, 574].forEach((cx) => {
       ctx.beginPath();
-      ctx.arc(cx, 378, 20, Math.PI, 0);
-      ctx.lineTo(cx + 20, 495);
+      ctx.moveTo(cx, 378);
+      ctx.arc(cx + 18, 378, 18, Math.PI, 0);
+      ctx.lineTo(cx + 36, 496);
+      ctx.lineTo(cx + 22, 496);
+      ctx.lineTo(cx + 22, 378);
+      ctx.arc(cx + 18, 378, 4, 0, Math.PI, true);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
     });
 
-    // Gumdrops
+    // Gumdrop domes on ground strip
     [225, 315, 485, 575].forEach((gx) => {
       ctx.beginPath();
-      ctx.arc(gx, 542, 24, Math.PI, 0);
+      ctx.arc(gx, 542, 22, Math.PI, 0);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -576,32 +620,35 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
   } else if (template === "cottage") {
     [
       [255, 88], [390, 72], [512, 108], [675, 195],
-    ].forEach(([sx, sy]) => drawStar6(ctx, sx, sy, 8));
+    ].forEach(([sx, sy]) => drawSparkStar(ctx, sx, sy, 8));
 
-    // Moon & Chimney smoke
+    // Full Moon + Chimney Smoke
     ctx.beginPath();
-    ctx.arc(140, 118, 46, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
+    ctx.arc(140, 118, 44, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.ellipse(608, 170, 58, 28, 0, 0, Math.PI * 2);
+    ctx.ellipse(608, 170, 56, 26, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Rolling snow hill
+    // Rolling Snow Horizon spanning full frame width
     ctx.beginPath();
-    ctx.moveTo(45, 345);
-    ctx.quadraticCurveTo(400, 305, 755, 345);
+    ctx.moveTo(FRAME.x, 345);
+    ctx.quadraticCurveTo(400, 308, frameRight, 345);
     ctx.stroke();
 
-    // Side Pine Trees
+    // Side Pine Trees with trunks
     [135, 665].forEach((tx) => {
       ctx.beginPath();
+      ctx.rect(tx - 10, 466, 20, 24);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
       ctx.moveTo(tx, 330);
-      ctx.lineTo(tx - 54, 490);
-      ctx.lineTo(tx + 54, 490);
+      ctx.lineTo(tx - 54, 466);
+      ctx.lineTo(tx + 54, 466);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -613,23 +660,23 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
     ctx.fill();
     ctx.stroke();
 
-    // Cottage Body
+    // Walls
     ctx.beginPath();
-    ctx.rect(235, 295, 330, 195);
+    ctx.rect(235, 296, 330, 194);
     ctx.fill();
     ctx.stroke();
 
-    // Path
+    // Curved Front Path spanning cleanly to bottom frame
     ctx.beginPath();
     ctx.moveTo(352, 490);
-    ctx.quadraticCurveTo(335, 535, 300, 568);
-    ctx.lineTo(500, 568);
+    ctx.quadraticCurveTo(335, 535, 300, frameBottom);
+    ctx.lineTo(500, frameBottom);
     ctx.quadraticCurveTo(465, 535, 448, 490);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Roof
+    // Roof + Closed Snow Eaves
     ctx.beginPath();
     ctx.moveTo(190, 302);
     ctx.lineTo(400, 152);
@@ -638,7 +685,18 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
     ctx.fill();
     ctx.stroke();
 
-    // Attic round window
+    ctx.beginPath();
+    ctx.moveTo(190, 302);
+    ctx.lineTo(610, 302);
+    for (let x = 610; x > 190; x -= 42) {
+      const nextX = Math.max(190, x - 42);
+      ctx.quadraticCurveTo((x + nextX) / 2, 326, nextX, 302);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Attic Circle Window
     ctx.beginPath();
     ctx.arc(400, 232, 26, 0, Math.PI * 2);
     ctx.fill();
@@ -647,14 +705,14 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
     // Windows
     [272, 462].forEach((wx) => {
       ctx.beginPath();
-      ctx.rect(wx, 348, 66, 62);
+      ctx.rect(wx, 352, 66, 62);
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(wx + 33, 348);
-      ctx.lineTo(wx + 33, 410);
-      ctx.moveTo(wx, 379);
-      ctx.lineTo(wx + 66, 379);
+      ctx.moveTo(wx + 33, 352);
+      ctx.lineTo(wx + 33, 414);
+      ctx.moveTo(wx, 383);
+      ctx.lineTo(wx + 66, 383);
       ctx.stroke();
     });
 
@@ -670,62 +728,88 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
   } else if (template === "winter") {
     [
       [130, 82], [250, 72], [440, 108], [678, 86], [135, 520], [635, 525],
-    ].forEach(([sx, sy]) => drawStar6(ctx, sx, sy, 8));
+    ].forEach(([sx, sy]) => drawSparkStar(ctx, sx, sy, 8));
 
-    // Sun/Moon
+    // Sun / Full Moon
     ctx.beginPath();
     ctx.arc(572, 112, 40, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
     ctx.fill();
     ctx.stroke();
 
-    // Mountains
+    // Mountains with exact edge connections to frame left (48) & frame right (752)
+    const mPts: Array<[number, number]> = [
+      [FRAME.x, 315],
+      [175, 112],
+      [310, 255],
+      [435, 96],
+      [545, 226],
+      [665, 112],
+      [frameRight, 260],
+    ];
     ctx.beginPath();
-    ctx.moveTo(45, 315);
-    ctx.lineTo(175, 110);
-    ctx.lineTo(310, 255);
-    ctx.lineTo(435, 95);
-    ctx.lineTo(545, 225);
-    ctx.lineTo(665, 112);
-    ctx.lineTo(755, 265);
+    ctx.moveTo(FRAME.x, 356);
+    mPts.forEach(([px, py]) => ctx.lineTo(px, py));
+    ctx.lineTo(frameRight, 356);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
 
-    // Snow caps
-    [
-      [175, 110, 140, 165, 212, 158],
-      [435, 95, 395, 155, 480, 150],
-      [665, 112, 622, 165, 705, 168],
-    ].forEach(([x1, y1, x2, y2, x3, y3]) => {
+    // Exact flush Snow Caps computed with lerp along each peak's two slopes!
+    const drawSnowCap = (
+      lx: number,
+      ly: number,
+      px: number,
+      py: number,
+      rx: number,
+      ry: number,
+      ratio: number
+    ) => {
+      const [clx, cly] = lerpPt(px, py, lx, ly, ratio);
+      const [crx, cry] = lerpPt(px, py, rx, ry, ratio);
       ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.lineTo(x3, y3);
+      ctx.moveTo(px, py);
+      ctx.lineTo(clx, cly);
+      ctx.lineTo(crx, cry);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-    });
+    };
+    drawSnowCap(...mPts[0], ...mPts[1], ...mPts[2], 0.34);
+    drawSnowCap(...mPts[2], ...mPts[3], ...mPts[4], 0.36);
+    drawSnowCap(...mPts[4], ...mPts[5], ...mPts[6], 0.36);
 
-    // Horizon snow line
+    // Snow Horizon spanning cleanly left -> right
     ctx.beginPath();
-    ctx.moveTo(45, 355);
-    ctx.quadraticCurveTo(400, 310, 755, 355);
+    ctx.moveTo(FRAME.x, 356);
+    ctx.quadraticCurveTo(400, 314, frameRight, 356);
+    ctx.lineTo(frameRight, frameBottom);
+    ctx.lineTo(FRAME.x, frameBottom);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
 
-    // Frozen pond
+    // Frozen Skating Pond
     ctx.beginPath();
     ctx.ellipse(400, 472, 232, 66, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Trees flanking pond
+    // Pine Trees flanking pond with trunks
     [
-      [105, 415, 0.9], [182, 410, 0.78], [595, 412, 0.78], [665, 418, 0.92],
+      [105, 412, 0.9],
+      [182, 404, 0.78],
+      [595, 406, 0.78],
+      [665, 414, 0.92],
     ].forEach(([tx, ty, sc]) => {
       ctx.save();
       ctx.translate(tx, ty);
       ctx.scale(sc, sc);
       ctx.beginPath();
-      ctx.moveTo(0, -105);
+      ctx.rect(-8, -2, 16, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -104);
       ctx.lineTo(-42, 0);
       ctx.lineTo(42, 0);
       ctx.closePath();
@@ -734,31 +818,40 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
       ctx.restore();
     });
 
-    // Little skater on pond
+    // Little Skater on Pond (all body parts closed cleanly!)
+    // Arms & Legs behind torso
     ctx.beginPath();
-    ctx.arc(400, 395, 18, 0, Math.PI * 2);
+    ctx.moveTo(384, 424);
+    ctx.lineTo(352, 444);
+    ctx.moveTo(416, 424);
+    ctx.lineTo(448, 444);
+    ctx.moveTo(389, 468);
+    ctx.lineTo(383, 494);
+    ctx.moveTo(411, 468);
+    ctx.lineTo(417, 494);
+    ctx.stroke();
+    // Skates
+    ctx.beginPath();
+    ctx.moveTo(372, 496);
+    ctx.lineTo(391, 496);
+    ctx.moveTo(409, 496);
+    ctx.lineTo(428, 496);
+    ctx.stroke();
+    // Head
+    ctx.beginPath();
+    ctx.arc(400, 394, 18, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    // Coat
     ctx.beginPath();
-    ctx.moveTo(385, 415);
-    ctx.lineTo(415, 415);
-    ctx.lineTo(425, 468);
-    ctx.lineTo(375, 468);
+    ctx.moveTo(384, 414);
+    ctx.lineTo(416, 414);
+    ctx.lineTo(426, 468);
+    ctx.lineTo(374, 468);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(385, 425);
-    ctx.lineTo(352, 448);
-    ctx.moveTo(415, 425);
-    ctx.lineTo(448, 448);
-    ctx.moveTo(390, 468);
-    ctx.lineTo(385, 495);
-    ctx.moveTo(410, 468);
-    ctx.lineTo(415, 495);
-    ctx.stroke();
   } else {
-    // Legacy Winter Wreath fallback
     ctx.beginPath();
     ctx.arc(400, 300, 175, 0, Math.PI * 2);
     ctx.stroke();
@@ -771,11 +864,60 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: TemplateId) {
       const by = 300 + Math.sin(ang) * 134;
       ctx.beginPath();
       ctx.arc(bx, by, 18, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
       ctx.fill();
       ctx.stroke();
     }
   }
+
+  ctx.restore();
+
+  // Crisp Outer Rounded Card Frame on top
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.roundRect(FRAME.x, FRAME.y, FRAME.w, FRAME.h, FRAME.r);
+  ctx.stroke();
+}
+
+function buildTemplateLayers(template: TemplateId): {
+  inkCanvas: HTMLCanvasElement;
+  inkMask: Uint8Array;
+} {
+  const refCanvas = document.createElement("canvas");
+  refCanvas.width = W;
+  refCanvas.height = H;
+  const refCtx = refCanvas.getContext("2d")!;
+  drawTemplate(refCtx, template);
+
+  const src = refCtx.getImageData(0, 0, W, H);
+  const sd = src.data;
+
+  const inkCanvas = document.createElement("canvas");
+  inkCanvas.width = W;
+  inkCanvas.height = H;
+  const inkCtx = inkCanvas.getContext("2d")!;
+  const inkImg = inkCtx.createImageData(W, H);
+  const id = inkImg.data;
+  const inkMask = new Uint8Array(W * H);
+
+  for (let p = 0; p < W * H; p++) {
+    const i = p * 4;
+    const luma = (sd[i] + sd[i + 1] + sd[i + 2]) / 3;
+    const darkness = Math.max(0, 255 - luma);
+    if (darkness >= 115) {
+      inkMask[p] = 1;
+    }
+    if (darkness > 14) {
+      id[i] = 20;
+      id[i + 1] = 24;
+      id[i + 2] = 36;
+      id[i + 3] = Math.min(255, Math.round(darkness * 1.15));
+    } else {
+      id[i + 3] = 0;
+    }
+  }
+  inkCtx.putImageData(inkImg, 0, 0);
+  return { inkCanvas, inkMask };
 }
 
 function TemplateThumb({ template }: { template: TemplateId }) {
@@ -807,51 +949,80 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-function floodFill(ctx: CanvasRenderingContext2D, startX: number, startY: number, fillHex: string) {
-  const w = ctx.canvas.width;
-  const h = ctx.canvas.height;
-  const img = ctx.getImageData(0, 0, w, h);
-  const d = img.data;
+function floodFill(
+  ctx: CanvasRenderingContext2D,
+  inkMask: Uint8Array,
+  startX: number,
+  startY: number,
+  fillHex: string
+) {
   const sx = Math.floor(startX);
   const sy = Math.floor(startY);
-  if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
+  if (sx < 0 || sy < 0 || sx >= W || sy >= H) return;
 
-  const idx0 = (sy * w + sx) * 4;
+  // Don't fill right on top of a line border
+  if (inkMask[sy * W + sx] === 1) return;
+
+  const img = ctx.getImageData(0, 0, W, H);
+  const d = img.data;
+  const idx0 = (sy * W + sx) * 4;
   const sr = d[idx0];
   const sg = d[idx0 + 1];
   const sb = d[idx0 + 2];
 
-  // Don't fill dark outlines
-  if (sr < 55 && sg < 55 && sb < 55) return;
-
   const [fr, fg, fb] = hexToRgb(fillHex);
-  if (Math.abs(sr - fr) < 8 && Math.abs(sg - fg) < 8 && Math.abs(sb - fb) < 8) return;
+  if (Math.abs(sr - fr) < 6 && Math.abs(sg - fg) < 6 && Math.abs(sb - fb) < 6) return;
 
   const matchesStart = (i: number) =>
-    Math.abs(d[i] - sr) < 38 && Math.abs(d[i + 1] - sg) < 38 && Math.abs(d[i + 2] - sb) < 38;
+    Math.abs(d[i] - sr) < 32 && Math.abs(d[i + 1] - sg) < 32 && Math.abs(d[i + 2] - sb) < 32;
 
   const stack = [sx, sy];
-  const visited = new Uint8Array(w * h);
+  const visited = new Uint8Array(W * H);
+  const filledPixels: number[] = [];
 
   while (stack.length > 0) {
     const y = stack.pop()!;
     const x = stack.pop()!;
-    const p = y * w + x;
-    if (visited[p]) continue;
+    const p = y * W + x;
+    if (visited[p] || inkMask[p] === 1) continue;
     const i = p * 4;
     if (!matchesStart(i)) continue;
 
     visited[p] = 1;
+    filledPixels.push(p);
     d[i] = fr;
     d[i + 1] = fg;
     d[i + 2] = fb;
     d[i + 3] = 255;
 
     if (x > 0) stack.push(x - 1, y);
-    if (x < w - 1) stack.push(x + 1, y);
+    if (x < W - 1) stack.push(x + 1, y);
     if (y > 0) stack.push(x, y - 1);
-    if (y < h - 1) stack.push(x, y + 1);
+    if (y < H - 1) stack.push(x, y + 1);
   }
+
+  // Seal anti-aliased fringe immediately under the top ink layer (zero white halo!)
+  for (let k = 0; k < filledPixels.length; k++) {
+    const p = filledPixels[k];
+    const x = p % W;
+    const y = (p - x) / W;
+    const neighbors = [
+      x > 0 ? p - 1 : -1,
+      x < W - 1 ? p + 1 : -1,
+      y > 0 ? p - W : -1,
+      y < H - 1 ? p + W : -1,
+    ];
+    for (const np of neighbors) {
+      if (np >= 0 && inkMask[np] === 1) {
+        const ni = np * 4;
+        d[ni] = fr;
+        d[ni + 1] = fg;
+        d[ni + 2] = fb;
+        d[ni + 3] = 255;
+      }
+    }
+  }
+
   ctx.putImageData(img, 0, 0);
 }
 
@@ -874,6 +1045,9 @@ export function ColouringStudio({ id }: { id?: string }) {
   );
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const paintCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const inkCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const inkMaskRef = useRef<Uint8Array>(new Uint8Array(W * H));
   const undoStack = useRef<ImageData[]>([]);
   const drawing = useRef(false);
 
@@ -881,6 +1055,20 @@ export function ColouringStudio({ id }: { id?: string }) {
 
   useEffect(() => {
     document.title = "Art Studio · Colouring · FROST";
+  }, []);
+
+  const syncDisplay = useCallback(() => {
+    const display = canvasRef.current?.getContext("2d");
+    const paintCanvas = paintCanvasRef.current;
+    const inkCanvas = inkCanvasRef.current;
+    if (!display || !paintCanvas) return;
+
+    display.fillStyle = "#ffffff";
+    display.fillRect(0, 0, W, H);
+    display.drawImage(paintCanvas, 0, 0);
+    if (inkCanvas) {
+      display.drawImage(inkCanvas, 0, 0);
+    }
   }, []);
 
   const checkArtChallenges = (nextColors: string[], nextBucket: number, savedKeep = false) => {
@@ -898,26 +1086,41 @@ export function ColouringStudio({ id }: { id?: string }) {
   };
 
   const pushUndo = useCallback(() => {
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx) return;
-    undoStack.current = [...undoStack.current.slice(-14), ctx.getImageData(0, 0, 800, 600)];
+    const pCtx = paintCanvasRef.current?.getContext("2d");
+    if (!pCtx) return;
+    undoStack.current = [...undoStack.current.slice(-14), pCtx.getImageData(0, 0, W, H)];
   }, []);
 
   useEffect(() => {
     if (stage !== "paint") return;
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!ctx) return;
+
+    if (!paintCanvasRef.current) {
+      const pc = document.createElement("canvas");
+      pc.width = W;
+      pc.height = H;
+      paintCanvasRef.current = pc;
+    }
+
+    const paintCtx = paintCanvasRef.current.getContext("2d")!;
+    const { inkCanvas, inkMask } = buildTemplateLayers(template);
+    inkCanvasRef.current = inkCanvas;
+    inkMaskRef.current = inkMask;
+
+    paintCtx.fillStyle = "#ffffff";
+    paintCtx.fillRect(0, 0, W, H);
 
     if (existing?.thumbnail && existing.data?.template === template) {
       const img = new Image();
-      img.onload = () => ctx.drawImage(img, 0, 0, 800, 600);
+      img.onload = () => {
+        paintCtx.drawImage(img, 0, 0, W, H);
+        syncDisplay();
+      };
       img.src = existing.thumbnail;
     } else {
-      drawTemplate(ctx, template);
+      syncDisplay();
     }
     undoStack.current = [];
-  }, [stage, template, existing]);
+  }, [stage, template, existing, syncDisplay]);
 
   const handleSelectPicture = (chosen: Exclude<TemplateId, "wreath">, label: string) => {
     frostAudio.playTone("pop");
@@ -938,8 +1141,8 @@ export function ColouringStudio({ id }: { id?: string }) {
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx) return;
+    const pCtx = paintCanvasRef.current?.getContext("2d");
+    if (!pCtx) return;
     const { x, y } = getCoords(e);
     pushUndo();
 
@@ -947,7 +1150,8 @@ export function ColouringStudio({ id }: { id?: string }) {
     if (nextColors.length !== usedColors.length) setUsedColors(nextColors);
 
     if (tool === "bucket") {
-      floodFill(ctx, x, y, color);
+      floodFill(pCtx, inkMaskRef.current, x, y, color);
+      syncDisplay();
       const nextBucket = bucketCount + 1;
       setBucketCount(nextBucket);
       checkArtChallenges(nextColors, nextBucket);
@@ -958,34 +1162,36 @@ export function ColouringStudio({ id }: { id?: string }) {
 
     drawing.current = true;
     e.currentTarget.setPointerCapture(e.pointerId);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
+    pCtx.beginPath();
+    pCtx.moveTo(x, y);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawing.current) return;
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx) return;
+    const pCtx = paintCanvasRef.current?.getContext("2d");
+    if (!pCtx) return;
     const { x, y } = getCoords(e);
 
     if (tool === "sparkle") {
       for (let i = 0; i < 4; i++) {
         const ox = x + (Math.random() - 0.5) * brushSize * 2.2;
         const oy = y + (Math.random() - 0.5) * brushSize * 2.2;
-        ctx.fillStyle = PALETTE[Math.floor(Math.random() * 12)];
-        ctx.beginPath();
-        ctx.arc(ox, oy, 2 + Math.random() * 3.5, 0, Math.PI * 2);
-        ctx.fill();
+        pCtx.fillStyle = PALETTE[Math.floor(Math.random() * 12)];
+        pCtx.beginPath();
+        pCtx.arc(ox, oy, 2 + Math.random() * 3.5, 0, Math.PI * 2);
+        pCtx.fill();
       }
+      syncDisplay();
       return;
     }
 
-    ctx.lineTo(x, y);
-    ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
-    ctx.lineWidth = brushSize;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.stroke();
+    pCtx.lineTo(x, y);
+    pCtx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
+    pCtx.lineWidth = brushSize;
+    pCtx.lineCap = "round";
+    pCtx.lineJoin = "round";
+    pCtx.stroke();
+    syncDisplay();
   };
 
   const handlePointerUp = () => {
@@ -993,10 +1199,20 @@ export function ColouringStudio({ id }: { id?: string }) {
   };
 
   const handleUndo = () => {
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx || undoStack.current.length === 0) return;
+    const pCtx = paintCanvasRef.current?.getContext("2d");
+    if (!pCtx || undoStack.current.length === 0) return;
     const prev = undoStack.current.pop()!;
-    ctx.putImageData(prev, 0, 0);
+    pCtx.putImageData(prev, 0, 0);
+    syncDisplay();
+  };
+
+  const handleReset = () => {
+    const pCtx = paintCanvasRef.current?.getContext("2d");
+    if (!pCtx) return;
+    pushUndo();
+    pCtx.fillStyle = "#ffffff";
+    pCtx.fillRect(0, 0, W, H);
+    syncDisplay();
   };
 
   const handleSave = () => {
@@ -1113,13 +1329,7 @@ export function ColouringStudio({ id }: { id?: string }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    const ctx = canvasRef.current?.getContext("2d");
-                    if (ctx) {
-                      pushUndo();
-                      drawTemplate(ctx, template);
-                    }
-                  }}
+                  onClick={handleReset}
                   className="caps inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-cranberry/40 bg-midnight px-3 text-[0.58rem] text-frost/85 hover:border-cranberry"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -1141,8 +1351,8 @@ export function ColouringStudio({ id }: { id?: string }) {
             <div className="overflow-hidden rounded-2xl border border-aurora/25 bg-white">
               <canvas
                 ref={canvasRef}
-                width={800}
-                height={600}
+                width={W}
+                height={H}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
