@@ -82,42 +82,45 @@ export const BEARD_ITEMS: BoothCatalogItem[] = [
 export const EAR_ITEMS: BoothCatalogItem[] = [{ id: "elf", label: "Elf ears" }];
 
 export const EARRING_ITEMS: BoothCatalogItem[] = [
-  { id: "baubles", label: "Bauble drops" },
-  { id: "stars", label: "Star drops" },
-  { id: "canes", label: "Candy canes" },
+  { id: "baubles", label: "Bauble earrings" },
+  { id: "stars", label: "Star earrings" },
+  { id: "canes", label: "Candy cane earrings" },
 ];
 
 export const CHEEK_ITEMS: BoothCatalogItem[] = [
-  { id: "blush", label: "Rosy blush" },
-  { id: "stars", label: "Cheek stars" },
-  { id: "holly", label: "Holly cheek" },
+  { id: "blush", label: "Rosy cheeks" },
+  { id: "hearts", label: "Heart stickers" },
+  { id: "flakes", label: "Snowflake stickers" },
+  { id: "holly", label: "Holly stickers" },
 ];
 
 export const FRIEND_ITEMS: BoothCatalogItem[] = [
   { id: "pip", label: "Pip the elf" },
+  { id: "rudolph", label: "Rudolph" },
   { id: "snowman", label: "Snowman" },
+  { id: "santa", label: "Santa" },
   { id: "penguin", label: "Penguin" },
 ];
 
 export const SNOW_ITEMS: BoothCatalogItem[] = [
-  { id: "gentle", label: "Gentle snow" },
-  { id: "sparkle", label: "Sparkle dust" },
-  { id: "blizzard", label: "Blizzard" },
+  { id: "gentle", label: "Falling snow" },
+  { id: "sparkle", label: "Sparkles" },
 ];
 
 export const FRAME_ITEMS: BoothCatalogItem[] = [
-  { id: "gold", label: "Gold brass" },
-  { id: "candy", label: "Candy stripe" },
-  { id: "ice", label: "Ice crystal" },
-  { id: "pine", label: "Pine wreath" },
-  { id: "none", label: "None" },
+  { id: "none", label: "No frame" },
+  { id: "holly", label: "Holly frame" },
+  { id: "candy", label: "Candy cane frame" },
+  { id: "lights", label: "Fairy lights" },
+  { id: "merry", label: "Merry Christmas" },
 ];
 
 export const BACKDROP_ITEMS: { id: string; label: string; css: string }[] = [
-  { id: "none", label: "Natural", css: "none" },
-  { id: "frost", label: "Arctic Frost", css: "contrast(1.08) saturate(0.85) hue-rotate(12deg)" },
-  { id: "warm", label: "Warm Hearth", css: "sepia(0.24) saturate(1.22) brightness(1.04)" },
-  { id: "mono", label: "Vintage Silver", css: "grayscale(1) contrast(1.15)" },
+  { id: "none", label: "None (my room)", css: "none" },
+  { id: "starry", label: "Starry night", css: "contrast(1.06) brightness(0.95)" },
+  { id: "fireplace", label: "Cosy fireplace", css: "sepia(0.18) saturate(1.18)" },
+  { id: "aurora", label: "Northern lights", css: "contrast(1.08) hue-rotate(8deg)" },
+  { id: "forest", label: "Pine forest", css: "contrast(1.06) saturate(0.92)" },
 ];
 
 /**
@@ -479,6 +482,277 @@ export function CharacterOverlaySvg({
           <rect x="-44" y="60" width="88" height="16" rx="6" fill="#dc2626" />
           <ellipse cx="-26" cy="162" rx="16" ry="8" fill="#f97316" />
           <ellipse cx="26" cy="162" rx="16" ry="8" fill="#f97316" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+export function EarringSvg({ id, className }: { id: string; className?: string }): React.ReactElement {
+  return (
+    <svg viewBox="-20 -6 40 58" className={className} aria-hidden="true">
+      <line x1="0" y1="0" x2="0" y2="18" stroke="#e8b86d" strokeWidth="2.5" />
+      {id === "baubles" && (
+        <>
+          <rect x="-4" y="14" width="8" height="5" rx="1" fill="#e8b86d" />
+          <circle cx="0" cy="30" r="12" fill="#dc2626" />
+          <circle cx="-4" cy="26" r="3" fill="#ffffff" opacity="0.5" />
+        </>
+      )}
+      {id === "stars" && (
+        <path
+          d="M0 14 L4 25 L16 26 L7 33 L10 45 L0 38 L-10 45 L-7 33 L-16 26 L-4 25 Z"
+          fill="#fbbf24"
+          stroke="#92400e"
+          strokeWidth="1.5"
+        />
+      )}
+      {id === "canes" && (
+        <g fill="none" strokeLinecap="round">
+          <path d="M-2 46 V18 A7 7 0 0 1 12 18" stroke="#f8fbff" strokeWidth="6" />
+          <path d="M-2 46 V18 A7 7 0 0 1 12 18" stroke="#dc2626" strokeWidth="6" strokeDasharray="5 5" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+export function CheekSvg({ id, className }: { id: string; className?: string }): React.ReactElement {
+  return (
+    <svg viewBox="-24 -20 48 40" className={className} aria-hidden="true">
+      {id === "blush" && <ellipse cx="0" cy="0" rx="19" ry="12" fill="#f48fb1" opacity="0.62" />}
+      {id === "hearts" && (
+        <path
+          d="M0 12 C-16 2 -16 -12 -6 -12 C-2 -12 0 -7 0 -7 C0 -7 2 -12 6 -12 C16 -12 16 2 0 12Z"
+          fill="#e11d48"
+        />
+      )}
+      {id === "flakes" && (
+        <g stroke="#38bdf8" strokeWidth="3.2" strokeLinecap="round">
+          <line x1="0" y1="-15" x2="0" y2="15" />
+          <line x1="-13" y1="-7.5" x2="13" y2="7.5" />
+          <line x1="13" y1="-7.5" x2="-13" y2="7.5" />
+        </g>
+      )}
+      {id === "holly" && (
+        <g>
+          <path d="M0 0 Q-14 -10 -18 4 Q-6 10 0 0Z M0 0 Q14 -10 18 4 Q6 10 0 0Z" fill="#14532d" />
+          <circle cx="-2.5" cy="1" r="3.5" fill="#dc2626" />
+          <circle cx="3" cy="2" r="3.5" fill="#dc2626" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+export function FriendSvg({ id, className }: { id: string; className?: string }): React.ReactElement {
+  return (
+    <svg viewBox="0 0 120 190" className={className} aria-hidden="true">
+      {id === "pip" && (
+        <g>
+          {/* Tall Elf Hat */}
+          <path d="M32 68 Q56 6 92 18 Q84 44 92 68 Z" fill="#15803d" />
+          <circle cx="94" cy="18" r="7" fill="#fbbf24" />
+          <rect x="26" y="64" width="68" height="12" rx="6" fill="#dc2626" />
+          {/* Waving arm */}
+          <path d="M34 114 L12 82" stroke="#15803d" strokeWidth="14" strokeLinecap="round" />
+          <circle cx="10" cy="79" r="7" fill="#f3cfb2" />
+          {/* Right arm */}
+          <path d="M86 114 L104 148" stroke="#15803d" strokeWidth="14" strokeLinecap="round" />
+          <circle cx="105" cy="150" r="7" fill="#f3cfb2" />
+          {/* Coat */}
+          <path d="M30 108 H90 V188 H30 Z" fill="#15803d" />
+          <rect x="30" y="140" width="60" height="10" fill="#b91c1c" />
+          <rect x="52" y="136" width="16" height="18" rx="2" fill="#fbbf24" />
+          <path d="M30 108 L44 124 L60 108 L76 124 L90 108" fill="#dc2626" />
+          {/* Face */}
+          <circle cx="60" cy="90" r="24" fill="#f3cfb2" />
+          <circle cx="46" cy="96" r="5" fill="#fb7185" opacity="0.55" />
+          <circle cx="74" cy="96" r="5" fill="#fb7185" opacity="0.55" />
+          <circle cx="51" cy="88" r="2.8" fill="#0f172a" />
+          <circle cx="69" cy="88" r="2.8" fill="#0f172a" />
+          <path d="M51 99 q9 8 18 0" stroke="#9f1239" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {id === "rudolph" && (
+        <g>
+          <path d="M44 58 L26 16 M35 38 L16 32 M76 58 L94 16 M85 38 L104 32" stroke="#78350f" strokeWidth="7" strokeLinecap="round" />
+          <ellipse cx="30" cy="70" rx="14" ry="7" fill="#7c4728" transform="rotate(-24 30 70)" />
+          <ellipse cx="90" cy="70" rx="14" ry="7" fill="#7c4728" transform="rotate(24 90 70)" />
+          <rect x="36" y="114" width="48" height="72" rx="16" fill="#7c4728" />
+          <rect x="32" y="112" width="56" height="14" rx="5" fill="#dc2626" />
+          <circle cx="60" cy="86" r="26" fill="#7c4728" />
+          <ellipse cx="60" cy="94" rx="14" ry="11" fill="#e5c8a6" />
+          <circle cx="50" cy="80" r="3" fill="#0f172a" />
+          <circle cx="70" cy="80" r="3" fill="#0f172a" />
+          <circle cx="60" cy="90" r="6" fill="#dc2626" />
+        </g>
+      )}
+      {id === "snowman" && (
+        <g>
+          <path d="M36 126 L12 104 M84 126 L108 104" stroke="#5c3422" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="60" cy="148" r="34" fill="#f8fbff" />
+          <circle cx="60" cy="108" r="26" fill="#f8fbff" />
+          <rect x="44" y="118" width="32" height="9" rx="4" fill="#14532d" />
+          <circle cx="60" cy="142" r="3.5" fill="#0f172a" />
+          <circle cx="60" cy="156" r="3.5" fill="#0f172a" />
+          <circle cx="60" cy="74" r="20" fill="#f8fbff" />
+          <circle cx="53" cy="70" r="2.8" fill="#0f172a" />
+          <circle cx="67" cy="70" r="2.8" fill="#0f172a" />
+          <polygon points="60,74 78,78 60,82" fill="#f97316" />
+          <rect x="40" y="54" width="40" height="7" rx="2" fill="#0f172a" />
+          <rect x="47" y="28" width="26" height="27" rx="2" fill="#0f172a" />
+          <rect x="47" y="47" width="26" height="6" fill="#dc2626" />
+        </g>
+      )}
+      {id === "santa" && (
+        <g>
+          <path d="M26 112 H94 V188 H26 Z" fill="#b91c1c" />
+          <rect x="26" y="148" width="68" height="12" fill="#0f172a" />
+          <rect x="52" y="144" width="16" height="20" rx="2" fill="#eab308" />
+          <path d="M36 92 Q36 138 60 144 Q84 138 84 92 Z" fill="#f8fbff" />
+          <circle cx="60" cy="84" r="22" fill="#f3cfb2" />
+          <circle cx="52" cy="80" r="2.8" fill="#0f172a" />
+          <circle cx="68" cy="80" r="2.8" fill="#0f172a" />
+          <path d="M36 68 Q60 22 92 60 Z" fill="#b91c1c" />
+          <rect x="34" y="62" width="52" height="12" rx="6" fill="#f8fbff" />
+          <circle cx="94" cy="60" r="8" fill="#f8fbff" />
+        </g>
+      )}
+      {id === "penguin" && (
+        <g>
+          <ellipse cx="60" cy="128" rx="34" ry="44" fill="#0f172a" />
+          <ellipse cx="60" cy="134" rx="23" ry="34" fill="#f8fbff" />
+          <circle cx="60" cy="78" r="24" fill="#0f172a" />
+          <circle cx="52" cy="75" r="5" fill="#ffffff" />
+          <circle cx="68" cy="75" r="5" fill="#ffffff" />
+          <circle cx="52" cy="75" r="2.4" fill="#0f172a" />
+          <circle cx="68" cy="75" r="2.4" fill="#0f172a" />
+          <polygon points="54,82 66,82 60,92" fill="#f97316" />
+          <rect x="38" y="96" width="44" height="10" rx="4" fill="#dc2626" />
+          <path d="M38 62 Q60 36 82 62 Z" fill="#dc2626" />
+          <circle cx="60" cy="36" r="6" fill="#f8fbff" />
+          <ellipse cx="46" cy="172" rx="10" ry="5" fill="#f97316" />
+          <ellipse cx="74" cy="172" rx="10" ry="5" fill="#f97316" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+export function FrameOverlaySvg({ id, className }: { id: string; className?: string }): React.ReactElement | null {
+  if (!id || id === "none") return null;
+  return (
+    <svg viewBox="0 0 800 500" className={className} preserveAspectRatio="none" aria-hidden="true">
+      {id === "holly" && (
+        <g>
+          <rect x="0" y="0" width="800" height="500" fill="none" stroke="#14532d" strokeWidth="28" />
+          {[
+            [28, 28],
+            [772, 28],
+            [28, 472],
+            [772, 472],
+          ].map(([cx, cy], idx) => (
+            <g key={idx} transform={`translate(${cx} ${cy})`}>
+              <circle cx="-10" cy="0" r="14" fill="#166534" />
+              <circle cx="10" cy="0" r="14" fill="#166534" />
+              <circle cx="0" cy="-6" r="6" fill="#dc2626" />
+              <circle cx="-6" cy="4" r="5.5" fill="#dc2626" />
+              <circle cx="6" cy="4" r="5.5" fill="#dc2626" />
+            </g>
+          ))}
+        </g>
+      )}
+      {id === "candy" && (
+        <g>
+          <defs>
+            <pattern id="boothCandyStripe" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+              <rect width="28" height="28" fill="#ffffff" />
+              <rect width="14" height="28" fill="#dc2626" />
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="800" height="500" fill="none" stroke="url(#boothCandyStripe)" strokeWidth="32" />
+        </g>
+      )}
+      {id === "lights" && (
+        <g>
+          <path d="M0 16 Q200 68 400 22 T800 18" fill="none" stroke="#1e293b" strokeWidth="3" />
+          <path d="M0 484 Q200 432 400 478 T800 482" fill="none" stroke="#1e293b" strokeWidth="3" />
+          {Array.from({ length: 12 }, (_, i) => {
+            const x = 40 + i * 65;
+            const col = ["#fb7185", "#fde047", "#38bdf8", "#4ade80"][i % 4];
+            const yt = 24 + (i % 2 === 0 ? 18 : 2);
+            const yb = 476 - (i % 2 === 0 ? 18 : 2);
+            return (
+              <g key={i}>
+                <circle cx={x} cy={yt} r="14" fill={col} opacity="0.28" />
+                <circle cx={x} cy={yt} r="6.5" fill={col} />
+                <circle cx={x} cy={yb} r="14" fill={col} opacity="0.28" />
+                <circle cx={x} cy={yb} r="6.5" fill={col} />
+              </g>
+            );
+          })}
+        </g>
+      )}
+      {id === "merry" && (
+        <g>
+          <rect x="0" y="0" width="800" height="500" fill="none" stroke="#f8fbff" strokeWidth="36" />
+          <rect x="0" y="426" width="800" height="74" fill="#f8fbff" />
+          <text
+            x="400"
+            y="474"
+            textAnchor="middle"
+            fill="#991b1b"
+            fontSize="38"
+            fontStyle="italic"
+            fontFamily="Cormorant Garamond, Georgia, serif"
+          >
+            Merry Christmas
+          </text>
+        </g>
+      )}
+    </svg>
+  );
+}
+
+export function BackdropSceneSvg({ id, className }: { id: string; className?: string }): React.ReactElement | null {
+  if (!id || id === "none") return null;
+  return (
+    <svg viewBox="0 0 800 500" className={className} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {id === "starry" && (
+        <g>
+          <rect width="800" height="500" fill="#0d1e3a" />
+          <circle cx="630" cy="105" r="46" fill="#fef3c7" opacity="0.92" />
+          {[[120, 80], [260, 120], [420, 65], [540, 150], [720, 75], [85, 190]].map(([sx, sy], i) => (
+            <circle key={i} cx={sx} cy={sy} r={i % 2 === 0 ? 3 : 2} fill="#fff7dc" />
+          ))}
+          <path d="M0 390 Q400 345 800 390 L800 500 L0 500Z" fill="#eef6fc" />
+        </g>
+      )}
+      {id === "fireplace" && (
+        <g>
+          <rect width="800" height="500" fill="#3a1e12" />
+          <rect x="65" y="120" width="160" height="220" fill="#172c4d" stroke="#e2e8f0" strokeWidth="10" />
+          <rect x="520" y="180" width="230" height="320" fill="#6d432c" />
+          <rect x="560" y="250" width="150" height="250" fill="#140c09" />
+          <path d="M590 500 Q610 380 635 440 Q655 370 680 500Z" fill="#f59e0b" />
+        </g>
+      )}
+      {id === "aurora" && (
+        <g>
+          <rect width="800" height="500" fill="#061629" />
+          <path d="M0 150 Q220 70 440 160 T800 120 L800 280 Q560 220 320 290 T0 230 Z" fill="#2dd4bf" opacity="0.45" />
+          <path d="M0 200 Q240 120 480 200 T800 180 L800 330 Q520 270 280 340 T0 280 Z" fill="#38bdf8" opacity="0.35" />
+          <path d="M0 405 Q400 365 800 405 L800 500 L0 500Z" fill="#e2effa" />
+        </g>
+      )}
+      {id === "forest" && (
+        <g>
+          <rect width="800" height="500" fill="#0e2a20" />
+          {[[100, 390], [220, 410], [580, 405], [700, 385]].map(([tx, ty]) => (
+            <polygon key={tx} points={`${tx},${ty - 170} ${tx - 58},${ty} ${tx + 58},${ty}`} fill="#14532d" />
+          ))}
+          <path d="M0 410 Q400 385 800 410 L800 500 L0 500Z" fill="#eef6fc" />
         </g>
       )}
     </svg>

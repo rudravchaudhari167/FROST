@@ -17,6 +17,7 @@ import { ChallengePanel } from "../../components/ChallengePanel";
 import { SnowCanvas } from "../../components/SnowCanvas";
 import {
   BACKDROP_ITEMS,
+  BackdropSceneSvg,
   BEARD_ITEMS,
   BOOTH_TABS,
   type BoothTabId,
@@ -24,11 +25,15 @@ import {
   CHARACTER_ITEMS,
   CharacterOverlaySvg,
   CHEEK_ITEMS,
+  CheekSvg,
   EAR_ITEMS,
   EARRING_ITEMS,
+  EarringSvg,
   EarSvg,
   FRAME_ITEMS,
+  FrameOverlaySvg,
   FRIEND_ITEMS,
+  FriendSvg,
   GLASSES_ITEMS,
   GlassesSvg,
   HAT_ITEMS,
@@ -84,16 +89,8 @@ const EMPTY_STATE: BoothState = {
   cheek: null,
   friend: null,
   snow: null,
-  frame: "gold",
+  frame: "none",
   backdrop: "none",
-};
-
-const FRAME_CLASSES: Record<string, string> = {
-  gold: "border-[8px] border-[#e8b86d] shadow-[0_0_30px_rgba(232,184,109,0.28)]",
-  candy: "border-[10px] border-dashed border-rose-500 ring-4 ring-inset ring-white",
-  ice: "border-[8px] border-[#7dd3fc] shadow-[0_0_30px_rgba(125,211,252,0.35)]",
-  pine: "border-[10px] border-[#14532d] ring-2 ring-inset ring-[#e8b86d]",
-  none: "border-2 border-aurora/30",
 };
 
 function renderElementToImage(
@@ -446,14 +443,7 @@ export function PhotoBoothStudio() {
       }
     }
 
-    // 3. Border frame
-    if (booth.frame !== "none") {
-      ctx.strokeStyle =
-        booth.frame === "ice" ? "#7dd3fc" : booth.frame === "pine" ? "#14532d" : booth.frame === "candy" ? "#f43f5e" : "#e8b86d";
-      ctx.lineWidth = Math.max(10, Math.round(width * 0.016));
-      ctx.strokeRect(0, 0, width, height);
-    }
-
+    // 3. The gold frame border matches the live booth viewport; custom frames are rendered via FrameOverlaySvg above.
     return canvas;
   };
 
@@ -739,7 +729,7 @@ export function PhotoBoothStudio() {
                   : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
               }`}
             >
-              <span className="text-2xl">{item.id === "baubles" ? "🔴" : item.id === "stars" ? "⭐" : "🍬"}</span>
+              <EarringSvg id={item.id} className="h-12 w-10" />
               <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
             </button>
           ))}
@@ -762,7 +752,7 @@ export function PhotoBoothStudio() {
                   : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
               }`}
             >
-              <span className="text-2xl">{item.id === "blush" ? "🌸" : item.id === "stars" ? "✨" : "🎄"}</span>
+              <CheekSvg id={item.id} className="h-10 w-12" />
               <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
             </button>
           ))}
@@ -779,13 +769,13 @@ export function PhotoBoothStudio() {
               key={item.id}
               type="button"
               onClick={() => updateBooth({ friend: item.id })}
-              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2.5 text-center transition-all ${
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-center transition-all ${
                 booth.friend === item.id
                   ? "border-[#0369a1] bg-[#d7eaf9]"
                   : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
               }`}
             >
-              <span className="text-3xl">{item.id === "pip" ? "🧝" : item.id === "snowman" ? "⛄" : "🐧"}</span>
+              <FriendSvg id={item.id} className="h-16 w-12" />
               <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
             </button>
           ))}
@@ -808,7 +798,7 @@ export function PhotoBoothStudio() {
                   : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
               }`}
             >
-              <span className="text-2xl">{item.id === "gentle" ? "❄️" : item.id === "sparkle" ? "✨" : "🌨️"}</span>
+              <span className="text-2xl">{item.id === "gentle" ? "❄️" : "✨"}</span>
               <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
             </button>
           ))}
@@ -824,25 +814,19 @@ export function PhotoBoothStudio() {
               key={item.id}
               type="button"
               onClick={() => updateBooth({ frame: item.id })}
-              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2.5 text-center transition-all ${
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-center transition-all ${
                 booth.frame === item.id
                   ? "border-[#0369a1] bg-[#d7eaf9]"
                   : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
               }`}
             >
-              <span
-                className={`block h-8 w-12 rounded ${
-                  item.id === "gold"
-                    ? "border-4 border-[#e8b86d] bg-[#0b182b]"
-                    : item.id === "candy"
-                    ? "border-4 border-dashed border-rose-500 bg-white"
-                    : item.id === "ice"
-                    ? "border-4 border-[#7dd3fc] bg-[#0b182b]"
-                    : item.id === "pine"
-                    ? "border-4 border-[#14532d] bg-[#0b182b]"
-                    : "border border-slate-300 bg-slate-100"
-                }`}
-              />
+              <div className="relative h-10 w-16 overflow-hidden rounded bg-[#94a3b8]/45">
+                {item.id === "none" ? (
+                  <span className="grid h-full w-full place-items-center text-sm text-white">✕</span>
+                ) : (
+                  <FrameOverlaySvg id={item.id} className="h-full w-full" />
+                )}
+              </div>
               <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
             </button>
           ))}
@@ -851,21 +835,33 @@ export function PhotoBoothStudio() {
     }
 
     return (
-      <div className="grid grid-cols-2 gap-2">
-        {BACKDROP_ITEMS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => updateBooth({ backdrop: item.id })}
-            className={`rounded-xl border-2 px-3 py-2.5 text-xs font-medium transition-all ${
-              booth.backdrop === item.id
-                ? "border-[#0369a1] bg-[#d7eaf9] text-[#0369a1]"
-                : "border-[#0c4a6e]/15 bg-white/80 text-[#334155] hover:bg-white"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div>
+        <div className="grid grid-cols-3 gap-2">
+          {BACKDROP_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => updateBooth({ backdrop: item.id })}
+              className={`flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-center transition-all ${
+                booth.backdrop === item.id
+                  ? "border-[#0369a1] bg-[#d7eaf9]"
+                  : "border-[#0c4a6e]/15 bg-white/80 hover:bg-white"
+              }`}
+            >
+              <div className="grid h-10 w-16 place-items-center overflow-hidden rounded bg-slate-100">
+                {item.id === "none" ? (
+                  <Camera className="h-4 w-4 text-slate-500" />
+                ) : (
+                  <BackdropSceneSvg id={item.id} className="h-full w-full" />
+                )}
+              </div>
+              <span className="font-display text-[0.7rem] leading-tight text-[#0a1d36]">{item.label}</span>
+            </button>
+          ))}
+        </div>
+        <p className="font-display mt-3 text-xs italic text-[#334155]">
+          Adds a festive winter scene atmosphere behind your portrait. Works best with good light.
+        </p>
       </div>
     );
   };
@@ -992,11 +988,13 @@ export function PhotoBoothStudio() {
             )}
 
             {/* Wide Framed Booth Camera Stage */}
-            <div
-              className={`relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-midnight ${
-                FRAME_CLASSES[booth.frame] || FRAME_CLASSES.gold
-              }`}
-            >
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border-[8px] border-[#e8b86d] bg-midnight shadow-[0_0_32px_rgba(232,184,109,0.28)]">
+              {booth.backdrop !== "none" && mode === "portrait" && (
+                <BackdropSceneSvg
+                  id={booth.backdrop}
+                  className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+                />
+              )}
               {mode === "camera" && (
                 <video
                   ref={videoRef}
@@ -1005,6 +1003,12 @@ export function PhotoBoothStudio() {
                   muted
                   style={{ filter: activeFilterCss }}
                   className="h-full w-full -scale-x-100 object-cover"
+                />
+              )}
+              {booth.backdrop !== "none" && mode !== "portrait" && (
+                <BackdropSceneSvg
+                  id={booth.backdrop}
+                  className="pointer-events-none absolute inset-0 z-[5] h-full w-full opacity-35 mix-blend-screen"
                 />
               )}
               {mode === "upload" && uploadedSrc && (
@@ -1165,29 +1169,29 @@ export function PhotoBoothStudio() {
                   <>
                     <div
                       data-booth-prop="earring-l"
-                      data-emoji={booth.earrings === "baubles" ? "🔴" : booth.earrings === "stars" ? "⭐" : "🍬"}
+                      data-tilt={pose.tiltDeg}
                       style={{
-                        left: px(pose.leftEarX),
-                        top: py(pose.earY + pose.faceH * 0.2),
-                        transform: "translate(-50%, -50%)",
-                        fontSize: `${Math.max(16, fwPct * 0.9)}px`,
+                        left: px(pose.leftEarX - pose.faceW * 0.02),
+                        top: py(pose.earY + pose.faceH * 0.14),
+                        width: `${fwPct * 0.22}%`,
+                        transform: `translate(-50%, -10%) rotate(${pose.tiltDeg * 0.4}deg)`,
                       }}
-                      className="absolute leading-none"
+                      className="absolute"
                     >
-                      {booth.earrings === "baubles" ? "🔴" : booth.earrings === "stars" ? "⭐" : "🍬"}
+                      <EarringSvg id={booth.earrings} className="h-auto w-full drop-shadow" />
                     </div>
                     <div
                       data-booth-prop="earring-r"
-                      data-emoji={booth.earrings === "baubles" ? "🔴" : booth.earrings === "stars" ? "⭐" : "🍬"}
+                      data-tilt={pose.tiltDeg}
                       style={{
-                        left: px(pose.rightEarX),
-                        top: py(pose.earY + pose.faceH * 0.2),
-                        transform: "translate(-50%, -50%)",
-                        fontSize: `${Math.max(16, fwPct * 0.9)}px`,
+                        left: px(pose.rightEarX + pose.faceW * 0.02),
+                        top: py(pose.earY + pose.faceH * 0.14),
+                        width: `${fwPct * 0.22}%`,
+                        transform: `translate(-50%, -10%) rotate(${pose.tiltDeg * 0.4}deg)`,
                       }}
-                      className="absolute leading-none"
+                      className="absolute"
                     >
-                      {booth.earrings === "baubles" ? "🔴" : booth.earrings === "stars" ? "⭐" : "🍬"}
+                      <EarringSvg id={booth.earrings} className="h-auto w-full drop-shadow" />
                     </div>
                   </>
                 )}
@@ -1196,29 +1200,29 @@ export function PhotoBoothStudio() {
                   <>
                     <div
                       data-booth-prop="cheek-l"
-                      data-emoji={booth.cheek === "blush" ? "🌸" : booth.cheek === "stars" ? "✨" : "🎄"}
+                      data-tilt={pose.tiltDeg}
                       style={{
                         left: px(pose.cheekLeftX),
                         top: py(pose.cheekY),
-                        transform: "translate(-50%, -50%)",
-                        fontSize: `${Math.max(16, fwPct * 0.85)}px`,
+                        width: `${fwPct * 0.26}%`,
+                        transform: `translate(-50%, -50%) rotate(${pose.tiltDeg}deg)`,
                       }}
-                      className="absolute leading-none opacity-85"
+                      className="absolute"
                     >
-                      {booth.cheek === "blush" ? "🌸" : booth.cheek === "stars" ? "✨" : "🎄"}
+                      <CheekSvg id={booth.cheek} className="h-auto w-full" />
                     </div>
                     <div
                       data-booth-prop="cheek-r"
-                      data-emoji={booth.cheek === "blush" ? "🌸" : booth.cheek === "stars" ? "✨" : "🎄"}
+                      data-tilt={pose.tiltDeg}
                       style={{
                         left: px(pose.cheekRightX),
                         top: py(pose.cheekY),
-                        transform: "translate(-50%, -50%)",
-                        fontSize: `${Math.max(16, fwPct * 0.85)}px`,
+                        width: `${fwPct * 0.26}%`,
+                        transform: `translate(-50%, -50%) rotate(${pose.tiltDeg}deg)`,
                       }}
-                      className="absolute leading-none opacity-85"
+                      className="absolute"
                     >
-                      {booth.cheek === "blush" ? "🌸" : booth.cheek === "stars" ? "✨" : "🎄"}
+                      <CheekSvg id={booth.cheek} className="h-auto w-full" />
                     </div>
                   </>
                 )}
@@ -1226,11 +1230,19 @@ export function PhotoBoothStudio() {
                 {booth.friend && (
                   <div
                     data-booth-prop="friend"
-                    data-emoji={booth.friend === "pip" ? "🧝" : booth.friend === "snowman" ? "⛄" : "🐧"}
-                    style={{ right: "6%", bottom: "6%", fontSize: "clamp(48px, 6.5vw, 84px)" }}
-                    className="absolute leading-none drop-shadow-xl"
+                    style={{ right: "8%", bottom: "0%", width: "22%" }}
+                    className="absolute drop-shadow-2xl"
                   >
-                    {booth.friend === "pip" ? "🧝" : booth.friend === "snowman" ? "⛄" : "🐧"}
+                    <FriendSvg id={booth.friend} className="block h-auto w-full" />
+                  </div>
+                )}
+
+                {booth.frame !== "none" && (
+                  <div
+                    data-booth-prop="frame"
+                    className="pointer-events-none absolute inset-0"
+                  >
+                    <FrameOverlaySvg id={booth.frame} className="block h-full w-full" />
                   </div>
                 )}
               </div>
