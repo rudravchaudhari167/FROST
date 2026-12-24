@@ -17,6 +17,7 @@ import { StudioHeader } from "../components/StudioHeader";
 import { SnowGlobe3D } from "../components/SnowGlobe3D";
 import { FrostButton } from "../components/FrostButton";
 import { FrostElf } from "../components/FrostElf";
+import { GlobeWorldChooser } from "../components/GlobeWorldChooser";
 import { SnowCanvas } from "../components/SnowCanvas";
 import { frostAudio } from "../lib/audio";
 import { navigate, matchRoute } from "../lib/router";
@@ -647,6 +648,7 @@ function GlobeBuilder({ initial }: { initial: SnowGlobeConfig }) {
 
 export function GlobePage({ pathname, query }: { pathname: string; query: URLSearchParams }) {
   const [savedGlobes, setSavedGlobes] = useState<SnowGlobeConfig[]>(() => listGlobes());
+  const [pickedTemplate, setPickedTemplate] = useState<SnowGlobeConfig | null>(null);
   const [elfTip, setElfTip] = useState(
     "I've polished the glass and swept the snow. It's all ready for you!"
   );
@@ -657,6 +659,9 @@ export function GlobePage({ pathname, query }: { pathname: string; query: URLSea
 
   useEffect(() => {
     setSavedGlobes(listGlobes());
+    if (pathname !== "/globe/new") {
+      setPickedTemplate(null);
+    }
   }, [pathname]);
 
   if (sharedPayload) {
@@ -667,7 +672,10 @@ export function GlobePage({ pathname, query }: { pathname: string; query: URLSea
   }
 
   if (pathname === "/globe/new") {
-    return <GlobeBuilder initial={createBlankGlobe()} />;
+    if (pickedTemplate) {
+      return <GlobeBuilder initial={pickedTemplate} />;
+    }
+    return <GlobeWorldChooser onSelect={(cfg) => setPickedTemplate(cfg)} />;
   }
 
   if (editMatch) {
