@@ -27,6 +27,12 @@ import { StudioHeader } from "../components/StudioHeader";
 import { FrostButton } from "../components/FrostButton";
 import { FrostElf } from "../components/FrostElf";
 import { SnowCanvas } from "../components/SnowCanvas";
+import {
+  createDefaultScrapbook,
+  isScrapbookVariant,
+  readScrapbookData,
+  ScrapbookWorkbench,
+} from "../components/ScrapbookWorkbench";
 import { frostAudio } from "../lib/audio";
 import { matchRoute, navigate } from "../lib/router";
 import {
@@ -740,6 +746,7 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
   const [gift, setGift] = useState<VirtualGift>(initial);
   const [activeItemIdx, setActiveItemIdx] = useState(0);
+  const [forceMode, setForceMode] = useState<"auto" | "letter" | "scrapbook">("auto");
   const [recipientTouched, setRecipientTouched] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -1141,18 +1148,42 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
                       {t.label}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const sb = createDefaultScrapbook();
+                      const created: GiftItem = {
+                        id: uid("gi"),
+                        type: "letter",
+                        title: "Memory scrapbook",
+                        body: "Our little memories",
+                        variant: JSON.stringify(sb),
+                      };
+                      setGift((prev) => ({ ...prev, items: [...prev.items, created] }));
+                      setActiveItemIdx(0);
+                      setForceMode("scrapbook");
+                      frostAudio.playTone("pop");
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-brass bg-brass/20 px-3 py-2 text-xs font-medium text-brass hover:bg-brass hover:text-glacier"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Memory Scrapbook
+                  </button>
                 </div>
               </div>
             ) : (
               <>
-                {/* Item Switcher Strip if multiple gifts in bag */}
-                {gift.items.length > 1 && (
-                  <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
-                    {gift.items.map((it, idx) => (
+                {/* Item Switcher + Workbench Mode Toggle (Scrapbook / Letter) */}
+                <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
+                  {gift.items.length > 1 &&
+                    gift.items.map((it, idx) => (
                       <button
                         key={it.id}
                         type="button"
-                        onClick={() => setActiveItemIdx(idx)}
+                        onClick={() => {
+                          setActiveItemIdx(idx);
+                          setForceMode("auto");
+                        }}
                         className={`caps rounded-full border px-3.5 py-1.5 text-[0.54rem] transition-colors ${
                           idx === safeIdx
                             ? "border-brass bg-brass text-glacier"
@@ -1162,9 +1193,65 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
                         #{idx + 1} · {it.title || it.type}
                       </button>
                     ))}
+                  <div className="ml-2 inline-flex rounded-full border border-aurora/30 bg-midnight/80 p-0.5">
+                    {(
+                      [
+                        { id: "scrapbook", label: "Scrapbook" },
+                        { id: "letter", label: "Letter" },
+                      ] as const
+                    ).map((m) => {
+                      const activeMode =
+                        forceMode === "auto"
+                          ? isScrapbookVariant(activeItem?.variant)
+                            ? "scrapbook"
+                            : "letter"
+                          : forceMode;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setForceMode(m.id)}
+                          className={`caps rounded-full px-3 py-1 text-[0.5rem] transition-colors ${
+                            activeMode === m.id
+                              ? "bg-aurora text-glacier"
+                              : "text-frost/75 hover:text-snow"
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                )}
+                </div>
 
+                {(forceMode === "scrapbook" ||
+                  (forceMode === "auto" && isScrapbookVariant(activeItem?.variant))) ? (
+                  <ScrapbookWorkbench
+                    giftTitle={activeItem.title}
+                    onGiftTitleChange={(nextTitle) =>
+                      updateItem(activeItem.id, { title: nextTitle })
+                    }
+                    onRemoveItem={() => {
+                      removeItem(activeItem.id);
+                      setActiveItemIdx(0);
+                    }}
+                    value={readScrapbookData(activeItem.variant)}
+                    onChange={(nextData) => {
+                      const updatedItems = gift.items.map((it) =>
+                        it.id === activeItem.id
+                          ? { ...it, variant: JSON.stringify(nextData) }
+                          : it
+                      );
+                      const updatedGift: VirtualGift = {
+                        ...gift,
+                        items: updatedItems,
+                        updatedAt: new Date().toISOString(),
+                      };
+                      setGift(updatedGift);
+                      saveLocalGift(updatedGift);
+                    }}
+                  />
+                ) : (
                 <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
                   {/* Left Workbench Editor Card */}
                   <section className="rounded-xl bg-[#e6f0f9] p-5 text-[#0a1d36] shadow-2xl sm:p-6">
@@ -1374,6 +1461,7 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
                     </div>
                   </section>
                 </div>
+                )}
               </>
             )}
 
