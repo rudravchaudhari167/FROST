@@ -5,6 +5,8 @@ import {
   ArrowRight,
   BookmarkPlus,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Coffee,
   Copy,
   Eye,
@@ -32,6 +34,7 @@ import {
   isScrapbookVariant,
   readScrapbookData,
   ScrapbookWorkbench,
+  StickerIcon,
 } from "../components/ScrapbookWorkbench";
 import {
   DEFAULT_WRAP_CONFIG,
@@ -171,10 +174,176 @@ function readSavedWrapConfig(gift: VirtualGift): WrapConfig {
   return DEFAULT_WRAP_CONFIG;
 }
 
+function CozyGiftRoomBackdrop() {
+  return (
+    <div
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      aria-hidden="true"
+      style={{
+        backgroundColor: "#081c30",
+        backgroundImage:
+          "repeating-linear-gradient(90deg, rgba(125,211,252,0.04) 0px, rgba(125,211,252,0.04) 36px, transparent 36px, transparent 72px)",
+      }}
+    >
+      {/* Top Draped Garland + Fairy Lights + Crimson Bows */}
+      <svg viewBox="0 0 1440 120" className="absolute inset-x-0 top-0 h-28 w-full" preserveAspectRatio="xMidYMin slice">
+        {Array.from({ length: 6 }, (_, s) => {
+          const x0 = s * 240;
+          return (
+            <g key={s}>
+              <path
+                d={`M${x0} 18 Q${x0 + 120} 86 ${x0 + 240} 18`}
+                fill="none"
+                stroke="#0f3d2e"
+                strokeWidth="20"
+                strokeLinecap="round"
+              />
+              <path
+                d={`M${x0} 18 Q${x0 + 120} 86 ${x0 + 240} 18`}
+                fill="none"
+                stroke="#155e43"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              {[0.2, 0.4, 0.6, 0.8].map((t, bi) => {
+                const bx = x0 + 240 * t;
+                const by = 18 + Math.sin(t * Math.PI) * 34;
+                const col = ["#fef08a", "#fb7185", "#7dd3fc", "#fbbf24"][(s + bi) % 4];
+                return (
+                  <g key={bi}>
+                    <circle cx={bx} cy={by} r="12" fill={col} opacity="0.28" />
+                    <circle cx={bx} cy={by} r="5" fill={col} />
+                  </g>
+                );
+              })}
+              {/* Small bow between swags */}
+              <g transform={`translate(${x0} 18)`}>
+                <path d="M0 0 L-12 -8 L-10 8 Z M0 0 L12 -8 L10 8 Z" fill="#b91c1c" />
+                <circle r="4" fill="#991b1b" />
+              </g>
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Left Side: Curtained Snowy Window + Tree Peek + Wrapped Gifts */}
+      <svg
+        viewBox="0 0 360 720"
+        className="absolute bottom-14 left-0 hidden h-[82vh] w-[26vw] max-w-[340px] lg:block"
+        preserveAspectRatio="xMinYMax meet"
+      >
+        {/* Window Frame & Night Sky */}
+        <rect x="28" y="135" width="220" height="310" fill="#1e293b" />
+        <clipPath id="giftRoomWin">
+          <rect x="42" y="149" width="192" height="282" />
+        </clipPath>
+        <g clipPath="url(#giftRoomWin)">
+          <rect x="42" y="149" width="192" height="282" fill="#0d1e3a" />
+          <circle cx="176" cy="206" r="24" fill="#fef3c7" opacity="0.92" />
+          <path d="M40 365 Q138 334 236 372 L236 435 L40 435Z" fill="#e2effa" />
+          <polygon points="88,368 68,308 108,308" fill="#0f3d2e" />
+          <polygon points="88,370 62,370 88,296 114,370" fill="#14532d" />
+          {Array.from({ length: 18 }, (_, i) => {
+            const sx = 50 + ((i * 31) % 175);
+            const sy = 158 + ((i * 47) % 245);
+            const dur = 4.2 + (i % 4) * 0.8;
+            return (
+              <circle key={i} cx={sx} cy={sy} r={i % 3 === 0 ? 3 : 2} fill="#ffffff" opacity="0.88">
+                <animate
+                  attributeName="cy"
+                  from="148"
+                  to="434"
+                  dur={`${dur.toFixed(1)}s`}
+                  begin={`-${(i * 0.45).toFixed(2)}s`}
+                  repeatCount="indefinite"
+                />
+              </circle>
+            );
+          })}
+        </g>
+        <rect x="135" y="149" width="6" height="282" fill="#e2e8f0" />
+        <rect x="42" y="286" width="192" height="6" fill="#e2e8f0" />
+        <rect x="24" y="428" width="228" height="16" rx="2" fill="#e2e8f0" />
+        {/* Velvet Curtains */}
+        <path d="M16 122 H62 L52 465 H10Z" fill="#991b1b" />
+        <path d="M214 122 H260 L264 465 H224Z" fill="#991b1b" />
+        <rect x="4" y="112" width="268" height="12" rx="6" fill="#7c4728" />
+
+        {/* Christmas Tree Edge Peeking on Left */}
+        <g transform="translate(268 680)">
+          <polygon points="0,-320 -95,-180 95,-180" fill="#14532d" />
+          <polygon points="0,-240 -118,-75 118,-75" fill="#0f3d2e" />
+          <polygon points="0,-160 -132,12 132,12" fill="#14532d" />
+          <circle cx="-38" cy="-190" r="8" fill="#ef4444" />
+          <circle cx="-22" cy="-125" r="7" fill="#fbbf24" />
+          <circle cx="-62" cy="-95" r="7" fill="#7dd3fc" />
+          <circle cx="-48" cy="-35" r="8" fill="#f4a8c4" />
+        </g>
+
+        {/* Floor Presents */}
+        <g transform="translate(185 660)">
+          <rect x="0" y="0" width="54" height="54" rx="3" fill="#b91c1c" />
+          <rect x="23" y="0" width="8" height="54" fill="#f8fbff" />
+        </g>
+        <g transform="translate(295 668)">
+          <rect x="0" y="0" width="60" height="46" rx="3" fill="#14532d" />
+          <rect x="26" y="0" width="8" height="46" fill="#e8b86d" />
+        </g>
+      </svg>
+
+      {/* Right Side: Crackling Brick Fireplace + Garland + 3 Stockings */}
+      <svg
+        viewBox="0 0 320 520"
+        className="absolute bottom-14 right-0 hidden h-[64vh] w-[24vw] max-w-[300px] lg:block"
+        preserveAspectRatio="xMaxYMax meet"
+      >
+        <defs>
+          <radialGradient id="giftHearthGlow" cx="50%" cy="68%" r="58%">
+            <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.48" />
+            <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="185" cy="390" rx="150" ry="125" fill="url(#giftHearthGlow)" />
+        <rect x="52" y="185" width="248" height="335" fill="#7c533c" />
+        <rect x="92" y="255" width="168" height="265" fill="#140c09" />
+        {/* Fire Flames */}
+        <path d="M126 520 Q138 418 164 468 Q178 398 202 456 Q220 434 228 520Z" fill="#d97706" />
+        <path d="M148 520 Q158 456 176 484 Q188 446 206 520Z" fill="#fde047" />
+        {/* White Mantel */}
+        <rect x="36" y="160" width="280" height="32" rx="4" fill="#e2e8f0" />
+        {/* Garland */}
+        <path d="M48 188 Q120 218 190 186 Q250 172 304 196" fill="none" stroke="#166534" strokeWidth="14" strokeLinecap="round" />
+        {/* Three Stockings */}
+        {[
+          { x: 96, col: "#991b1b" },
+          { x: 168, col: "#14532d" },
+          { x: 240, col: "#e2e8f0" },
+        ].map((st) => (
+          <g key={st.x} transform={`translate(${st.x} 200)`}>
+            <path d="M-16 0 H18 V54 Q18 76 40 80 Q46 98 18 100 Q-16 100 -16 70Z" fill={st.col} />
+            <rect x="-20" y="-6" width="42" height="16" rx="4" fill="#ffffff" />
+          </g>
+        ))}
+      </svg>
+
+      {/* Bottom Wooden Floorboards */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-16 border-t-4 border-[#2b1a10]"
+        style={{
+          backgroundColor: "#462b1b",
+          backgroundImage:
+            "repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 2px, transparent 2px, transparent 140px)",
+        }}
+      />
+    </div>
+  );
+}
+
 /* =========================== UNWRAP VIEW (/g/:id & /gifts/preview/:id) =========================== */
 function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: boolean }) {
   const [opened, setOpened] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [sbPageIdx, setSbPageIdx] = useState(0);
   const [reacted, setReacted] = useState<string | null>(null);
   const [playingCarol, setPlayingCarol] = useState(false);
 
@@ -190,22 +359,53 @@ function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: bo
   };
 
   const currentItem = gift.items[activeIdx];
+  const stickerPositions = [
+    "-left-3 -top-3 -rotate-12",
+    "-right-3 -top-3 rotate-12",
+    "-left-3 -bottom-3 rotate-12",
+    "-right-3 -bottom-3 -rotate-12",
+  ];
 
   return (
-    <div className="relative min-h-[100dvh] overflow-hidden bg-glacier text-snow">
-      <SnowCanvas density={0.45} />
-      <StudioHeader
-        back={isPreview ? `/gifts/edit/${gift.id}` : "/gifts"}
-        backLabel={isPreview ? "Back to Editor" : "Winter Post Office"}
-        title={isPreview ? "Gift Preview" : "Special Delivery"}
-      />
+    <div className="relative min-h-[100dvh] overflow-x-clip text-snow">
+      <CozyGiftRoomBackdrop />
+      <SnowCanvas density={0.25} className="z-[1]" />
 
-      <main className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 py-12 text-center sm:py-16">
+      {/* Top Slim Header Bar */}
+      {isPreview ? (
+        <header className="sticky top-0 z-30 flex items-center justify-center gap-6 border-b border-aurora/20 bg-[#e6f0f9]/95 px-4 py-2.5 text-[#0a1d36] shadow-sm backdrop-blur">
+          <button
+            type="button"
+            onClick={() => navigate(`/gifts/edit/${gift.id}`, { curtain: true, label: "editing gift" })}
+            className="caps inline-flex items-center gap-1.5 text-[0.56rem] text-[#0369a1] hover:underline"
+          >
+            ← Back to editing
+          </button>
+          <span className="font-display hidden text-sm italic text-[#334155] sm:inline">
+            Preview: this is what they will see
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setOpened(false);
+              setActiveIdx(0);
+              setSbPageIdx(0);
+            }}
+            className="caps text-[0.56rem] text-[#0369a1] underline underline-offset-2 hover:text-[#0c4a6e]"
+          >
+            Start again
+          </button>
+        </header>
+      ) : (
+        <StudioHeader back="/gifts" backLabel="Winter Post Office" title="Special Delivery" />
+      )}
+
+      <main className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 pb-24 pt-12 text-center sm:pt-16">
         {!opened ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="frost-glass flex w-full max-w-lg flex-col items-center rounded-3xl p-8 sm:p-12"
+            className="frost-glass flex w-full max-w-lg flex-col items-center rounded-3xl p-8 shadow-2xl sm:p-12"
           >
             <p className="caps text-[0.65rem] text-brass">A Winter Parcel Has Arrived</p>
             <h2 className="font-display mt-3 text-4xl text-snow sm:text-5xl">
@@ -239,18 +439,8 @@ function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: bo
           <motion.div
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full space-y-6"
+            className="w-full space-y-5"
           >
-            <div>
-              <p className="caps text-[0.65rem] text-brass">{gift.heading}</p>
-              <h2 className="font-display mt-2 text-4xl text-snow sm:text-5xl">
-                For <span className="italic text-aurora">{gift.recipient || "You"}</span>
-              </h2>
-              {gift.sender && (
-                <p className="mt-1 font-script text-3xl text-brass">with love from {gift.sender}</p>
-              )}
-            </div>
-
             {/* Item Tabs if multiple */}
             {gift.items.length > 1 && (
               <div className="flex flex-wrap justify-center gap-2">
@@ -260,21 +450,22 @@ function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: bo
                     type="button"
                     onClick={() => {
                       setActiveIdx(idx);
+                      setSbPageIdx(0);
                       frostAudio.playTone("pop");
                     }}
                     className={`caps rounded-full px-4 py-2 text-[0.6rem] transition-colors ${
                       activeIdx === idx
                         ? "bg-brass text-glacier"
-                        : "border border-aurora/30 bg-midnight/70 text-frost/80 hover:border-brass"
+                        : "border border-aurora/30 bg-midnight/85 text-frost/90 hover:border-brass"
                     }`}
                   >
-                    {idx + 1}. {item.type}
+                    {idx + 1}. {item.title || item.type}
                   </button>
                 ))}
               </div>
             )}
 
-            {/* Active Unwrapped Keepsake */}
+            {/* Centered Warm Parchment / Frost Keepsake Card */}
             <AnimatePresence mode="wait">
               {currentItem && (
                 <motion.article
@@ -282,83 +473,121 @@ function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: bo
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
-                  className="frost-glass mx-auto max-w-xl rounded-3xl p-8 text-center shadow-2xl"
+                  className="mx-auto w-full max-w-2xl rounded-xl bg-[#f4efe6] p-7 text-center text-[#0a1d36] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.65)] sm:p-10"
                 >
-                  <div className="mx-auto grid h-20 w-20 place-items-center rounded-full border border-brass/50 bg-midnight text-4xl">
-                    {currentItem.type === "letter" && "✉️"}
-                    {currentItem.type === "flowers" && "💐"}
-                    {currentItem.type === "music" && "🎵"}
-                    {currentItem.type === "teddy" && "🧸"}
-                    {currentItem.type === "coupon" && "🎟️"}
-                    {currentItem.type === "mystery" && "🔮"}
-                  </div>
+                  <p className="caps text-[0.54rem] text-[#0369a1]/75">
+                    For {gift.recipient || "You"}
+                    {gift.sender ? ` · from ${gift.sender}` : ""}
+                  </p>
+                  <h3 className="font-display mt-1 text-3xl text-[#0369a1] sm:text-4xl">
+                    {currentItem.title}
+                  </h3>
 
-                  <p className="caps mt-4 text-[0.6rem] text-aurora">{currentItem.type}</p>
-                  <h3 className="font-display mt-2 text-3xl text-snow">{currentItem.title}</h3>
                   {isScrapbookVariant(currentItem.variant) ? (
                     (() => {
                       const sb = readScrapbookData(currentItem.variant);
-                      const firstPg = sb.pages[0];
+                      const safeP = Math.min(sbPageIdx, Math.max(0, sb.pages.length - 1));
+                      const pg = sb.pages[safeP];
                       return (
-                        <div className="mt-5 rounded-2xl bg-[#f8fbff] p-4 text-center text-[#0a1d36] shadow-inner">
+                        <div className="mt-2">
                           {sb.scrapbookTitle && (
-                            <p className="font-display mb-3 text-2xl italic text-[#0369a1]">
+                            <p className="font-display mb-5 text-2xl italic text-[#0c4a6e]">
                               {sb.scrapbookTitle}
                             </p>
                           )}
-                          <div className="space-y-4">
-                            {sb.pages.map((pg, pIdx) => (
-                              <div key={pg.id} className="rounded-xl border-4 border-[#0c4a6e] bg-white p-3">
-                                {sb.pages.length > 1 && (
-                                  <p className="caps mb-2 text-[0.5rem] text-[#0369a1]">
-                                    Page {pIdx + 1}
-                                  </p>
-                                )}
-                                {pg.photos.length > 0 && (
-                                  <div className={pg.photos.length > 1 ? "grid grid-cols-2 gap-2" : "mx-auto max-w-sm"}>
-                                    {pg.photos.map((ph) => (
-                                      <figure key={ph.id} className="rounded bg-white p-1 shadow">
-                                        <img
-                                          src={ph.dataUrl}
-                                          alt={ph.caption}
-                                          className="max-h-56 w-full rounded object-cover"
-                                        />
-                                        {ph.caption && (
-                                          <figcaption className="font-display mt-1 text-xs italic text-[#334155]">
-                                            {ph.caption}
-                                          </figcaption>
-                                        )}
-                                      </figure>
-                                    ))}
-                                  </div>
-                                )}
-                                {pg.doodle && (
-                                  <img
-                                    src={pg.doodle}
-                                    alt="Doodle"
-                                    className="mx-auto mt-3 max-h-24 rounded bg-[#f8fbff] p-1"
-                                  />
-                                )}
-                                {pg.memory && (
-                                  <p className="font-display mt-3 whitespace-pre-line text-lg italic text-[#1e293b]">
-                                    {pg.memory}
-                                  </p>
-                                )}
+
+                          <div className="relative rounded-lg border-[10px] border-[#0c4a6e] bg-[#f8fbff] p-4 shadow-xl sm:p-5">
+                            {/* Corner Stickers */}
+                            {pg.stickers.slice(0, 4).map((sid, sIdx) => (
+                              <div
+                                key={sid}
+                                className={`pointer-events-none absolute z-20 ${stickerPositions[sIdx % stickerPositions.length]}`}
+                              >
+                                <StickerIcon id={sid} className="h-9 w-9 drop-shadow" />
                               </div>
                             ))}
+
+                            {pg.photos.length > 0 && (
+                              <div
+                                className={
+                                  pg.photos.length > 1
+                                    ? "grid grid-cols-1 gap-3 sm:grid-cols-2"
+                                    : "mx-auto max-w-lg"
+                                }
+                              >
+                                {pg.photos.map((ph) => (
+                                  <figure key={ph.id} className="rounded bg-white p-1.5 shadow-md">
+                                    <img
+                                      src={ph.dataUrl}
+                                      alt={ph.caption}
+                                      className="max-h-72 w-full rounded object-cover"
+                                    />
+                                    {ph.caption && (
+                                      <figcaption className="font-display mt-1.5 text-sm italic text-[#334155]">
+                                        {ph.caption}
+                                      </figcaption>
+                                    )}
+                                  </figure>
+                                ))}
+                              </div>
+                            )}
+
+                            {pg.doodle && (
+                              <img
+                                src={pg.doodle}
+                                alt="Doodle"
+                                className="mx-auto mt-3 max-h-24 rounded bg-white/80 p-1 shadow-sm"
+                              />
+                            )}
+
+                            {pg.memory && (
+                              <p className="font-display mt-4 whitespace-pre-line text-xl italic text-[#1e293b]">
+                                {pg.memory}
+                              </p>
+                            )}
                           </div>
-                          {firstPg && !firstPg.memory && firstPg.photos.length === 0 && (
-                            <p className="font-display mt-2 text-base italic text-[#64748b]">
-                              {currentItem.body}
-                            </p>
-                          )}
+
+                          {/* Scrapbook Pagination */}
+                          <div className="mt-5 flex items-center justify-center gap-4 text-sm text-[#334155]">
+                            <button
+                              type="button"
+                              disabled={safeP === 0}
+                              onClick={() => setSbPageIdx((i) => Math.max(0, i - 1))}
+                              aria-label="Previous scrapbook page"
+                              className="grid h-8 w-8 place-items-center rounded-full border border-[#0c4a6e]/20 bg-white disabled:opacity-35"
+                            >
+                              <ChevronLeft className="h-4 w-4" />
+                            </button>
+                            <span className="font-display italic">
+                              page {safeP + 1} of {sb.pages.length}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={safeP >= sb.pages.length - 1}
+                              onClick={() => setSbPageIdx((i) => Math.min(sb.pages.length - 1, i + 1))}
+                              aria-label="Next scrapbook page"
+                              className="grid h-8 w-8 place-items-center rounded-full border border-[#0c4a6e]/20 bg-white disabled:opacity-35"
+                            >
+                              <ChevronRight className="h-4 w-4" />
+                            </button>
+                          </div>
                         </div>
                       );
                     })()
                   ) : (
-                    <p className="mx-auto mt-4 max-w-md font-display text-xl italic leading-relaxed text-frost/90">
-                      &ldquo;{currentItem.body}&rdquo;
-                    </p>
+                    <>
+                      <div className="mx-auto my-5 grid h-16 w-16 place-items-center rounded-full border border-[#0369a1]/25 bg-white text-3xl shadow-sm">
+                        {currentItem.type === "letter" && "✉️"}
+                        {currentItem.type === "flowers" && "💐"}
+                        {currentItem.type === "music" && "🎵"}
+                        {currentItem.type === "teddy" && "🧸"}
+                        {currentItem.type === "coupon" && "🎟️"}
+                        {currentItem.type === "mystery" && "🔮"}
+                      </div>
+                      <p className="mx-auto max-w-md whitespace-pre-line font-display text-xl italic leading-relaxed text-[#1e293b]">
+                        &ldquo;{currentItem.body}&rdquo;
+                      </p>
+                    </>
                   )}
 
                   {currentItem.type === "music" && (
@@ -373,7 +602,7 @@ function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: bo
                           setPlayingCarol(false);
                         }, 7000);
                       }}
-                      className="caps mt-6 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-brass bg-brass px-5 text-[0.62rem] text-glacier"
+                      className="caps mt-6 inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0369a1] px-5 text-[0.62rem] text-white"
                     >
                       <Play className="h-3.5 w-3.5" />
                       {playingCarol ? "Playing Carol..." : "Play Music Box"}

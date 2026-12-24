@@ -106,7 +106,7 @@ export function readScrapbookData(variant?: string): ScrapbookData {
   }
 }
 
-function StickerIcon({ id, className = "h-6 w-6" }: { id: ScrapbookStickerId; className?: string }) {
+export function StickerIcon({ id, className = "h-6 w-6" }: { id: ScrapbookStickerId; className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
       {id === "star" && (
