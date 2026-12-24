@@ -59,6 +59,34 @@ export interface GiftItem {
   mediaUrl?: string;
 }
 
+export interface GiftWrapConfig {
+  paper:
+    | "trees"
+    | "gingerbread"
+    | "pinkstars"
+    | "hollybow"
+    | "golddiamond"
+    | "candystripe"
+    | "pineflakes"
+    | "doodle"
+    | "plaid"
+    | "starrynight"
+    | "teal"
+    | "berry";
+  shape: "square" | "hatbox" | "heart" | "star" | "flat" | "stocking" | "tall";
+  trimmings: (
+    | "bow"
+    | "ribbon"
+    | "candycane"
+    | "bells"
+    | "holly"
+    | "snowflake"
+    | "seal"
+    | "tag"
+  )[];
+  tagWords: string;
+}
+
 export interface VirtualGift {
   id: string;
   recipient: string;
@@ -67,6 +95,7 @@ export interface VirtualGift {
   wrapTheme: "midnight" | "cranberry" | "pine" | "champagne" | "nordic";
   ribbonColor: "gold" | "snow" | "cranberry" | "ice";
   sealText: string;
+  wrapConfig?: GiftWrapConfig;
   items: GiftItem[];
   status: "draft" | "sent";
   reactions?: string[];

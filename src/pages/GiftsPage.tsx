@@ -35,6 +35,7 @@ import {
 } from "../components/ScrapbookWorkbench";
 import {
   DEFAULT_WRAP_CONFIG,
+  PresentPreviewSvg,
   type WrapConfig,
   WrapTableWorkbench,
 } from "../components/WrapTableWorkbench";
@@ -52,24 +53,6 @@ import {
   type GiftItemType,
   type VirtualGift,
 } from "../lib/storage";
-
-const WRAP_THEMES: Record<
-  VirtualGift["wrapTheme"],
-  { label: string; bg: string; pattern: string }
-> = {
-  midnight: { label: "Midnight Velvet", bg: "#0b1d35", pattern: "border-aurora/40" },
-  cranberry: { label: "Cranberry Tartan", bg: "#881337", pattern: "border-brass/50" },
-  pine: { label: "Nordic Pine", bg: "#0f3d2e", pattern: "border-brass/40" },
-  champagne: { label: "Champagne Gold", bg: "#78350f", pattern: "border-amber-200/50" },
-  nordic: { label: "Frost Knit", bg: "#164e63", pattern: "border-snow/40" },
-};
-
-const RIBBON_COLORS: Record<VirtualGift["ribbonColor"], { label: string; hex: string }> = {
-  gold: { label: "Brass Gold", hex: "#e8b86d" },
-  snow: { label: "Frost White", hex: "#f8fbff" },
-  cranberry: { label: "Cranberry", hex: "#be123c" },
-  ice: { label: "Glacier Blue", hex: "#7dd3fc" },
-};
 
 const GIFT_IDEAS: Omit<VirtualGift, "id" | "createdAt" | "updatedAt" | "status">[] = [
   {
@@ -175,6 +158,19 @@ const ITEM_TYPES: { type: GiftItemType; label: string; Icon: React.ElementType; 
   { type: "mystery", label: "Mystery", Icon: Sparkles, defaultTitle: "Christmas Fortune", defaultBody: "Something wonderful is waiting for you this winter!" },
 ];
 
+function readSavedWrapConfig(gift: VirtualGift): WrapConfig {
+  if (gift.wrapConfig) return gift.wrapConfig;
+  try {
+    const saved = localStorage.getItem(`frost:wrap:${gift.id}`);
+    if (saved) {
+      return { ...DEFAULT_WRAP_CONFIG, ...(JSON.parse(saved) as Partial<WrapConfig>) };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_WRAP_CONFIG;
+}
+
 /* =========================== UNWRAP VIEW (/g/:id & /gifts/preview/:id) =========================== */
 function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: boolean }) {
   const [opened, setOpened] = useState(false);
@@ -182,8 +178,7 @@ function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: bo
   const [reacted, setReacted] = useState<string | null>(null);
   const [playingCarol, setPlayingCarol] = useState(false);
 
-  const wrap = WRAP_THEMES[gift.wrapTheme] || WRAP_THEMES.cranberry;
-  const ribbon = RIBBON_COLORS[gift.ribbonColor] || RIBBON_COLORS.gold;
+  const resolvedWrap = readSavedWrapConfig(gift);
 
   useEffect(() => {
     document.title = `Gift for ${gift.recipient || "You"} · FROST`;
@@ -220,43 +215,23 @@ function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: bo
               <p className="mt-2 font-script text-2xl text-frost/80">from {gift.sender}</p>
             )}
 
-            {/* Wrapped Gift Box */}
+            {/* Wrapped Gift Box matching exact chosen design */}
             <motion.button
               type="button"
               onClick={handleOpen}
               whileHover={{ scale: 1.04, rotate: -1 }}
               whileTap={{ scale: 0.96 }}
               aria-label="Untie the ribbon and open your gift"
-              className="relative mt-10 h-52 w-56 cursor-pointer"
+              className="mt-8 cursor-pointer"
             >
-              <div
-                className={`absolute bottom-0 left-1/2 h-36 w-48 -translate-x-1/2 rounded-b-xl border shadow-2xl ${wrap.pattern}`}
-                style={{ backgroundColor: wrap.bg }}
-              >
-                <div
-                  className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2"
-                  style={{ backgroundColor: ribbon.hex }}
-                />
-                <div className="absolute bottom-3 right-3 -rotate-6 rounded bg-parchment px-2.5 py-1 text-glacier shadow">
-                  <span className="font-script text-xl">{gift.sealText || "❄"}</span>
-                </div>
-              </div>
-              <div
-                className={`absolute top-8 left-1/2 h-10 w-52 -translate-x-1/2 rounded-lg border shadow-lg ${wrap.pattern}`}
-                style={{ backgroundColor: wrap.bg }}
-              >
-                <div
-                  className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2"
-                  style={{ backgroundColor: ribbon.hex }}
-                />
-                <div
-                  className="absolute -top-6 left-1/2 h-8 w-8 -translate-x-1/2 rounded-full border-4"
-                  style={{ borderColor: ribbon.hex }}
-                />
-              </div>
+              <PresentPreviewSvg
+                config={resolvedWrap}
+                prefix="unwrap-present"
+                className="h-64 w-64 drop-shadow-2xl sm:h-72 sm:w-72"
+              />
             </motion.button>
 
-            <FrostButton variant="brass" className="mt-8" icon={Gift} onClick={handleOpen}>
+            <FrostButton variant="brass" className="mt-6" icon={Gift} onClick={handleOpen}>
               Untie ribbon &amp; open
             </FrostButton>
           </motion.div>
@@ -320,9 +295,71 @@ function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: bo
 
                   <p className="caps mt-4 text-[0.6rem] text-aurora">{currentItem.type}</p>
                   <h3 className="font-display mt-2 text-3xl text-snow">{currentItem.title}</h3>
-                  <p className="mx-auto mt-4 max-w-md font-display text-xl italic leading-relaxed text-frost/90">
-                    &ldquo;{currentItem.body}&rdquo;
-                  </p>
+                  {isScrapbookVariant(currentItem.variant) ? (
+                    (() => {
+                      const sb = readScrapbookData(currentItem.variant);
+                      const firstPg = sb.pages[0];
+                      return (
+                        <div className="mt-5 rounded-2xl bg-[#f8fbff] p-4 text-center text-[#0a1d36] shadow-inner">
+                          {sb.scrapbookTitle && (
+                            <p className="font-display mb-3 text-2xl italic text-[#0369a1]">
+                              {sb.scrapbookTitle}
+                            </p>
+                          )}
+                          <div className="space-y-4">
+                            {sb.pages.map((pg, pIdx) => (
+                              <div key={pg.id} className="rounded-xl border-4 border-[#0c4a6e] bg-white p-3">
+                                {sb.pages.length > 1 && (
+                                  <p className="caps mb-2 text-[0.5rem] text-[#0369a1]">
+                                    Page {pIdx + 1}
+                                  </p>
+                                )}
+                                {pg.photos.length > 0 && (
+                                  <div className={pg.photos.length > 1 ? "grid grid-cols-2 gap-2" : "mx-auto max-w-sm"}>
+                                    {pg.photos.map((ph) => (
+                                      <figure key={ph.id} className="rounded bg-white p-1 shadow">
+                                        <img
+                                          src={ph.dataUrl}
+                                          alt={ph.caption}
+                                          className="max-h-56 w-full rounded object-cover"
+                                        />
+                                        {ph.caption && (
+                                          <figcaption className="font-display mt-1 text-xs italic text-[#334155]">
+                                            {ph.caption}
+                                          </figcaption>
+                                        )}
+                                      </figure>
+                                    ))}
+                                  </div>
+                                )}
+                                {pg.doodle && (
+                                  <img
+                                    src={pg.doodle}
+                                    alt="Doodle"
+                                    className="mx-auto mt-3 max-h-24 rounded bg-[#f8fbff] p-1"
+                                  />
+                                )}
+                                {pg.memory && (
+                                  <p className="font-display mt-3 whitespace-pre-line text-lg italic text-[#1e293b]">
+                                    {pg.memory}
+                                  </p>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                          {firstPg && !firstPg.memory && firstPg.photos.length === 0 && (
+                            <p className="font-display mt-2 text-base italic text-[#64748b]">
+                              {currentItem.body}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()
+                  ) : (
+                    <p className="mx-auto mt-4 max-w-md font-display text-xl italic leading-relaxed text-frost/90">
+                      &ldquo;{currentItem.body}&rdquo;
+                    </p>
+                  )}
 
                   {currentItem.type === "music" && (
                     <button
@@ -752,14 +789,7 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
   const [gift, setGift] = useState<VirtualGift>(initial);
   const [activeItemIdx, setActiveItemIdx] = useState(0);
   const [forceMode, setForceMode] = useState<"auto" | "letter" | "scrapbook">("auto");
-  const [wrapConfig, setWrapConfig] = useState<WrapConfig>(() => {
-    try {
-      const saved = localStorage.getItem(`frost:wrap:${initial.id}`);
-      return saved ? { ...DEFAULT_WRAP_CONFIG, ...(JSON.parse(saved) as Partial<WrapConfig>) } : DEFAULT_WRAP_CONFIG;
-    } catch {
-      return DEFAULT_WRAP_CONFIG;
-    }
-  });
+  const [wrapConfig, setWrapConfig] = useState<WrapConfig>(() => readSavedWrapConfig(initial));
   const [recipientTouched, setRecipientTouched] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -812,7 +842,11 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
   };
 
   const handleSaveDraft = () => {
-    const updated: VirtualGift = { ...gift, updatedAt: new Date().toISOString() };
+    const updated: VirtualGift = {
+      ...gift,
+      wrapConfig,
+      updatedAt: new Date().toISOString(),
+    };
     saveLocalGift(updated);
     setGift(updated);
     frostAudio.playTone("pop");
@@ -834,6 +868,7 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
     }
     const sealed: VirtualGift = {
       ...gift,
+      wrapConfig,
       status: "sent",
       updatedAt: new Date().toISOString(),
     };
@@ -855,8 +890,6 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
       // ignore
     }
   };
-
-  const wrap = WRAP_THEMES[gift.wrapTheme];
 
   const renderShelfRow = (rowItems: ShopShelfItem[], centered = false) => (
     <div className="mb-10">
@@ -1516,6 +1549,13 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
             config={wrapConfig}
             onChange={(next) => {
               setWrapConfig(next);
+              const updatedGift: VirtualGift = {
+                ...gift,
+                wrapConfig: next,
+                updatedAt: new Date().toISOString(),
+              };
+              setGift(updatedGift);
+              saveLocalGift(updatedGift);
               try {
                 localStorage.setItem(`frost:wrap:${gift.id}`, JSON.stringify(next));
               } catch {
@@ -1530,7 +1570,7 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
             onRecipientChange={(v) => setGift((p) => ({ ...p, recipient: v }))}
             onSenderChange={(v) => setGift((p) => ({ ...p, sender: v }))}
             onPreviewOpening={() => {
-              saveLocalGift(gift);
+              saveLocalGift({ ...gift, wrapConfig });
               navigate(`/gifts/preview/${gift.id}`, { curtain: true, label: "previewing gift" });
             }}
           />
@@ -1567,12 +1607,17 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
           </div>
 
           <form onSubmit={handleSealAndSend} noValidate className="frost-glass flex flex-col items-center rounded-3xl p-8 text-center">
+            <PresentPreviewSvg
+              config={wrapConfig}
+              prefix="send-present"
+              className="mb-3 h-52 w-52 drop-shadow-2xl"
+            />
             <p className="font-display text-3xl text-snow">
               For {gift.recipient.trim() || "Someone Special"}
             </p>
             <p className="mt-2 text-sm text-frost/75">
               {gift.heading} · {gift.items.length} {gift.items.length === 1 ? "keepsake" : "keepsakes"} ·{" "}
-              {wrap.label} wrap
+              {wrapConfig.paper} wrap ({wrapConfig.shape})
             </p>
 
             {shareUrl && (
@@ -1606,7 +1651,17 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
                   </a>
                   <button
                     type="button"
-                    onClick={() => navigate(`/g/${gift.id}`, { curtain: true, label: "opening gift" })}
+                    onClick={() => {
+                      const dest = (() => {
+                        try {
+                          const u = new URL(shareUrl);
+                          return `${u.pathname}${u.search}`;
+                        } catch {
+                          return `/g/${gift.id}`;
+                        }
+                      })();
+                      navigate(dest, { curtain: true, label: "opening gift" });
+                    }}
                     className="caps inline-flex min-h-[34px] items-center rounded-lg border border-brass/40 bg-midnight px-3 text-[0.55rem] text-brass"
                   >
                     Open Gift Link
