@@ -1235,7 +1235,15 @@ export function ColouringStudio({ id }: { id?: string }) {
 
   const handleDownload = () => {
     if (!canvasRef.current) return;
-    triggerDownload(canvasRef.current.toDataURL("image/png"), `${title || "frost-art"}.png`);
+    const out = document.createElement("canvas");
+    out.width = W * 2;
+    out.height = H * 2;
+    const oCtx = out.getContext("2d");
+    if (!oCtx) return;
+    oCtx.imageSmoothingEnabled = true;
+    oCtx.imageSmoothingQuality = "high";
+    oCtx.drawImage(canvasRef.current, 0, 0, out.width, out.height);
+    triggerDownload(out.toDataURL("image/png"), `${title || "frost-art"}.png`);
     frostAudio.playTone("chime");
   };
 

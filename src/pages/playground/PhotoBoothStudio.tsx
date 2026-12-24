@@ -96,7 +96,11 @@ const FRAME_CLASSES: Record<string, string> = {
   none: "border-2 border-aurora/30",
 };
 
-function renderElementToImage(el: SVGSVGElement | null): Promise<HTMLImageElement | null> {
+function renderElementToImage(
+  el: SVGSVGElement | null,
+  targetW = 800,
+  targetH = 800
+): Promise<HTMLImageElement | null> {
   if (!el) return Promise.resolve(null);
   return new Promise((resolve) => {
     try {
@@ -104,6 +108,9 @@ function renderElementToImage(el: SVGSVGElement | null): Promise<HTMLImageElemen
       if (!cloned.getAttribute("xmlns")) {
         cloned.setAttribute("xmlns", "http://www.w3.org/2000/svg");
       }
+      cloned.setAttribute("width", String(Math.max(400, Math.round(targetW))));
+      cloned.setAttribute("height", String(Math.max(400, Math.round(targetH))));
+      cloned.setAttribute("shape-rendering", "geometricPrecision");
       const xml = new XMLSerializer().serializeToString(cloned);
       const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -413,14 +420,16 @@ export function PhotoBoothStudio() {
       for (const node of nodes) {
         const svgEl = node.querySelector("svg");
         const rect = node.getBoundingClientRect();
-        const img = await renderElementToImage(svgEl);
+        const dw = (rect.width / layerRect.width) * width;
+        const dh = (rect.height / layerRect.height) * height;
+        const img = await renderElementToImage(svgEl, dw * 2, dh * 2);
         if (img && layerRect.width > 0 && layerRect.height > 0) {
           const cx = ((rect.left + rect.width / 2 - layerRect.left) / layerRect.width) * width;
           const cy = ((rect.top + rect.height / 2 - layerRect.top) / layerRect.height) * height;
-          const dw = (rect.width / layerRect.width) * width;
-          const dh = (rect.height / layerRect.height) * height;
           const tilt = Number(node.dataset.tilt || "0");
           ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.translate(cx, cy);
           ctx.rotate((tilt * Math.PI) / 180);
           ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
@@ -453,38 +462,55 @@ export function PhotoBoothStudio() {
     window.setTimeout(() => setFlash(false), 180);
     frostAudio.playTone("sparkle");
 
+    // Ensure website fonts (Cormorant Garamond / Great Vibes) are loaded before drawing caption
+    try {
+      if (document.fonts?.load) {
+        await Promise.all([
+          document.fonts.load('italic 64px "Cormorant Garamond"'),
+          document.fonts.ready,
+        ]);
+      }
+    } catch {
+      // continue with fallback font
+    }
+
     let finalCanvas: HTMLCanvasElement;
     if (stripMode) {
-      // Classic 3-frame vertical photo strip
-      const fW = 540;
-      const fH = 340;
+      // Crisp 2x HiDPI 3-frame vertical photo strip
+      const fW = 1080;
+      const fH = 680;
       finalCanvas = document.createElement("canvas");
-      finalCanvas.width = 600;
-      finalCanvas.height = 1160;
+      finalCanvas.width = 1200;
+      finalCanvas.height = 2320;
       const ctx = finalCanvas.getContext("2d")!;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.fillStyle = "#f8fbff";
-      ctx.fillRect(0, 0, 600, 1160);
+      ctx.fillRect(0, 0, 1200, 2320);
       for (let i = 0; i < 3; i++) {
         const frame = await captureSingleFrame(fW, fH);
-        ctx.drawImage(frame, 30, 30 + i * (fH + 22));
+        ctx.drawImage(frame, 60, 60 + i * (fH + 44));
       }
       ctx.fillStyle = "#0a1d36";
-      ctx.font = "italic 34px Georgia, serif";
+      ctx.font = 'italic 68px "Cormorant Garamond", Georgia, serif';
       ctx.textAlign = "center";
-      ctx.fillText("FROST · Photo Booth", 300, 1134);
+      ctx.fillText("FROST · Photo Booth", 600, 2266);
     } else {
-      const frame = await captureSingleFrame(960, 600);
+      // Crisp 2x HiDPI single frame snapshot
+      const frame = await captureSingleFrame(1920, 1200);
       finalCanvas = document.createElement("canvas");
-      finalCanvas.width = 1020;
-      finalCanvas.height = 700;
+      finalCanvas.width = 2040;
+      finalCanvas.height = 1400;
       const ctx = finalCanvas.getContext("2d")!;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.fillStyle = "#f8fbff";
-      ctx.fillRect(0, 0, 1020, 700);
-      ctx.drawImage(frame, 30, 30);
+      ctx.fillRect(0, 0, 2040, 1400);
+      ctx.drawImage(frame, 60, 60);
       ctx.fillStyle = "#0a1d36";
-      ctx.font = "italic 32px Georgia, serif";
+      ctx.font = 'italic 64px "Cormorant Garamond", Georgia, serif';
       ctx.textAlign = "center";
-      ctx.fillText("FROST · Santa's Photo Booth", 510, 668);
+      ctx.fillText("FROST · Santa's Photo Booth", 1020, 1336);
     }
 
     // High-res PNG for download
