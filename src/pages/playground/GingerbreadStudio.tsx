@@ -776,39 +776,49 @@ export function GingerbreadStudio({ id }: { id?: string }) {
       <StudioHeader back="/playground" backLabel="The village" title="Decorate a Gingerbread House" />
 
       <main className="mx-auto max-w-[1380px] px-4 pb-16 pt-6 sm:px-8">
-        {/* Top Action Toolbar */}
-        <div className="mb-6 text-center">
-          <p className="caps text-[0.58rem] text-aurora">The Gingerbread Bakery</p>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            {[
-              { label: "Undo", Icon: Undo2, onClick: undo, disabled: history.length <= 1 },
-              { label: "Redo", Icon: Redo2, onClick: redo, disabled: redoStack.length === 0 },
-              { label: "Reset", Icon: RotateCcw, onClick: reset },
-              { label: "Surprise", Icon: Dices, onClick: surprise },
-              { label: "Show Off", Icon: Eye, onClick: () => setShowOff(true) },
-              { label: "Download", Icon: Download, onClick: handleDownload },
-              { label: "Share", Icon: Share2, onClick: handleShare },
-              { label: "Save", Icon: Save, onClick: handleSave, primary: true },
-            ].map((btn) => (
-              <button
-                key={btn.label}
-                type="button"
-                disabled={btn.disabled}
-                onClick={btn.onClick}
-                className="group flex w-14 flex-col items-center gap-1 disabled:opacity-35"
-              >
-                <span
-                  className={`grid h-11 w-11 place-items-center rounded-full border-2 shadow-md transition-transform group-enabled:group-hover:-translate-y-0.5 ${
-                    btn.primary
-                      ? "border-brass bg-brass text-glacier"
-                      : "border-aurora/35 bg-midnight/80 text-snow hover:border-brass"
-                  }`}
+        {/* Upper Row: Pip the Elf + Action Toolbar */}
+        <div className="mb-6 flex flex-col-reverse items-center justify-between gap-4 lg:flex-row">
+          <div className="flex justify-center lg:justify-start">
+            <FrostElf
+              size={72}
+              message={TIPS[tipIndex % TIPS.length]}
+              onClick={() => setTipIndex((i) => i + 1)}
+            />
+          </div>
+
+          <div className="flex-1 text-center">
+            <p className="caps text-[0.58rem] text-aurora">The Gingerbread Bakery</p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+              {[
+                { label: "Undo", Icon: Undo2, onClick: undo, disabled: history.length <= 1 },
+                { label: "Redo", Icon: Redo2, onClick: redo, disabled: redoStack.length === 0 },
+                { label: "Reset", Icon: RotateCcw, onClick: reset },
+                { label: "Surprise", Icon: Dices, onClick: surprise },
+                { label: "Show Off", Icon: Eye, onClick: () => setShowOff(true) },
+                { label: "Download", Icon: Download, onClick: handleDownload },
+                { label: "Share", Icon: Share2, onClick: handleShare },
+                { label: "Save", Icon: Save, onClick: handleSave, primary: true },
+              ].map((btn) => (
+                <button
+                  key={btn.label}
+                  type="button"
+                  disabled={btn.disabled}
+                  onClick={btn.onClick}
+                  className="group flex w-14 flex-col items-center gap-1 disabled:opacity-35"
                 >
-                  <btn.Icon className="h-4 w-4" strokeWidth={1.8} />
-                </span>
-                <span className="caps text-[0.5rem] text-frost/80">{btn.label}</span>
-              </button>
-            ))}
+                  <span
+                    className={`grid h-11 w-11 place-items-center rounded-full border-2 shadow-md transition-transform group-enabled:group-hover:-translate-y-0.5 ${
+                      btn.primary
+                        ? "border-brass bg-brass text-glacier"
+                        : "border-aurora/35 bg-midnight/80 text-snow hover:border-brass"
+                    }`}
+                  >
+                    <btn.Icon className="h-4 w-4" strokeWidth={1.8} />
+                  </span>
+                  <span className="caps text-[0.5rem] text-frost/80">{btn.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -898,14 +908,6 @@ export function GingerbreadStudio({ id }: { id?: string }) {
                 </button>
               </div>
             )}
-
-            <div className="mt-5 w-full max-w-[540px]">
-              <FrostElf
-                size={76}
-                message={TIPS[tipIndex % TIPS.length]}
-                onClick={() => setTipIndex((i) => i + 1)}
-              />
-            </div>
           </section>
 
           {/* Right Frosted Ice Customizer Panel */}

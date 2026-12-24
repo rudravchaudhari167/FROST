@@ -19,7 +19,7 @@ export function FrostElf({
 }: FrostElfProps) {
   return (
     <div
-      className={`relative flex items-end ${bubbleSide === "left" ? "flex-row-reverse" : ""} ${className}`}
+      className={`relative inline-flex items-center ${bubbleSide === "left" ? "flex-row-reverse" : ""} ${className}`}
     >
       <motion.button
         type="button"
@@ -95,7 +95,7 @@ export function FrostElf({
             initial={{ opacity: 0, scale: 0.92, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92 }}
-            className={`relative mb-[38%] max-w-[15rem] rounded-2xl border border-[#d8c3a8] bg-[#fffbf7] px-4 py-3 text-[#1d1411] shadow-[0_12px_24px_-12px_rgba(8,28,6,0.6)] ${
+            className={`relative mb-3 max-w-[14.5rem] rounded-2xl border border-[#d8c3a8] bg-[#fffbf7] px-4 py-2.5 text-[#1d1411] shadow-[0_12px_24px_-12px_rgba(8,28,6,0.6)] ${
               bubbleSide === "left" ? "mr-2 rounded-br-sm" : "ml-2 rounded-bl-sm"
             }`}
           >
