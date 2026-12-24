@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowLeft,
   ArrowRight,
   BookmarkPlus,
   Check,
@@ -147,14 +148,7 @@ function createEmptyGift(): VirtualGift {
     wrapTheme: "cranberry",
     ribbonColor: "gold",
     sealText: "❄",
-    items: [
-      {
-        id: uid("item"),
-        type: "letter",
-        title: "Holiday Note",
-        body: "Wishing you warmth, laughter, and magic this winter.",
-      },
-    ],
+    items: [],
     status: "draft",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -376,8 +370,280 @@ function GiftUnwrapView({ gift, isPreview }: { gift: VirtualGift; isPreview?: bo
   );
 }
 
+/* =========================== GIFT SHOP CATALOG (STEP 1) =========================== */
+interface ShopShelfItem {
+  key: string;
+  type: GiftItemType;
+  variant?: string;
+  title: string;
+  subtitle: string;
+  defaultTitle: string;
+  defaultBody: string;
+}
+
+const SHOP_SHELF_ITEMS: ShopShelfItem[] = [
+  {
+    key: "mystery-box",
+    type: "mystery",
+    title: "Mystery gift box",
+    subtitle: "A wrapped box with a surprise inside.",
+    defaultTitle: "Mystery Gift Box",
+    defaultBody: "Tap to reveal a secret winter surprise chosen just for you!",
+  },
+  {
+    key: "letters",
+    type: "letter",
+    title: "Letters from the heart",
+    subtitle: "Paper, handwriting, a stamp and a wax seal.",
+    defaultTitle: "A Letter from the Heart",
+    defaultBody: "Wishing you warmth, laughter, and soft winter magic this Christmas.",
+  },
+  {
+    key: "bouquet",
+    type: "flowers",
+    title: "Virtual bouquet",
+    subtitle: "Pick the flowers, colours and wrap.",
+    defaultTitle: "Winter Bouquet",
+    defaultBody: "Snowy white blossoms, pine sprigs, and crimson holly berries tied with a bow.",
+  },
+  {
+    key: "teddy",
+    type: "teddy",
+    title: "Little teddy",
+    subtitle: "A bear dressed up, with a hug to give.",
+    defaultTitle: "Cosy Winter Teddy",
+    defaultBody: "A soft little bear wearing a scarf to keep you company on chilly nights.",
+  },
+  {
+    key: "tickets",
+    type: "coupon",
+    title: "Experience tickets",
+    subtitle: "Coffee dates, film nights, little adventures.",
+    defaultTitle: "Admit Two · Cosy Movie Night",
+    defaultBody: "Redeemable for hot cocoa, blankets, and a holiday film of your choice.",
+  },
+  {
+    key: "scrapbook",
+    type: "letter",
+    variant: "scrapbook",
+    title: "Memory scrapbook",
+    subtitle: "Photos, captions, doodles and stickers.",
+    defaultTitle: "Us, Last Winter",
+    defaultBody: "Our favourite memories from this year, tucked safely in one keepsake page.",
+  },
+  {
+    key: "playlist",
+    type: "music",
+    variant: "silent",
+    title: "Playlist gift",
+    subtitle: "A Spotify or YouTube playlist, with notes.",
+    defaultTitle: "For You · Winter Playlist",
+    defaultBody: "Press play for a gentle music box carol and songs that remind me of you.",
+  },
+  {
+    key: "fortunes",
+    type: "mystery",
+    variant: "fortunes",
+    title: "Fortunes & wishes",
+    subtitle: "Hidden compliments, wishes and predictions.",
+    defaultTitle: "Fortunes & Wishes",
+    defaultBody: "Three little ornaments hiding wishes for bright days ahead.",
+  },
+  {
+    key: "characters",
+    type: "teddy",
+    variant: "character",
+    title: "Personalised Christmas Characters",
+    subtitle: "Their real face on a felt elf, bauble, Rudolph and more.",
+    defaultTitle: "Felt Elf Keepsake",
+    defaultBody: "A cheerful festive character made to bring a smile every December.",
+  },
+  {
+    key: "custom",
+    type: "mystery",
+    variant: "custom",
+    title: "Something custom",
+    subtitle: "Memory photos, video, voice note, hug, certificate, wallpaper or card.",
+    defaultTitle: "A Special Keepsake",
+    defaultBody: "Add your own note, photo URL, song, or heartfelt holiday surprise.",
+  },
+];
+
+function ShopItemArt({ itemKey }: { itemKey: string }) {
+  switch (itemKey) {
+    case "mystery-box":
+      return (
+        <svg viewBox="0 0 110 90" className="h-24 w-28 drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)]" aria-hidden="true">
+          <rect x="24" y="24" width="62" height="58" rx="4" fill="#0e3c28" />
+          <rect x="21" y="18" width="68" height="14" rx="3" fill="#145338" />
+          <rect x="51" y="18" width="8" height="64" fill="#dc2626" />
+          <rect x="24" y="48" width="62" height="7" fill="#dc2626" />
+          <circle cx="48" cy="14" r="6" fill="none" stroke="#dc2626" strokeWidth="4" />
+          <circle cx="62" cy="14" r="6" fill="none" stroke="#dc2626" strokeWidth="4" />
+          <circle cx="37" cy="39" r="2.2" fill="#e2e8f0" />
+          <circle cx="72" cy="64" r="2.2" fill="#e2e8f0" />
+          <circle cx="74" cy="67" r="11" fill="#f8fbff" stroke="#1e293b" strokeWidth="2" />
+          <text x="74" y="72" textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="700">?</text>
+        </svg>
+      );
+    case "letters":
+      return (
+        <svg viewBox="0 0 120 90" className="h-24 w-28 drop-shadow-[0_10px_12px_rgba(0,0,0,0.4)]" aria-hidden="true">
+          <rect x="20" y="14" width="76" height="54" rx="2" fill="#ffffff" transform="rotate(-4 58 41)" />
+          <line x1="30" y1="26" x2="72" y2="23" stroke="#cbd5e1" strokeWidth="2.5" />
+          <line x1="31" y1="34" x2="66" y2="31" stroke="#cbd5e1" strokeWidth="2.5" />
+          <rect x="14" y="34" width="92" height="48" rx="3" fill="#f4efe6" />
+          <path d="M14 34 L60 62 L106 34" fill="none" stroke="#d5c6b0" strokeWidth="2.5" />
+          <rect x="78" y="39" width="20" height="20" rx="2" fill="#14532d" stroke="#f8fbff" strokeWidth="2" strokeDasharray="3 2" />
+          <circle cx="60" cy="60" r="8" fill="#b91c1c" />
+        </svg>
+      );
+    case "bouquet":
+      return (
+        <svg viewBox="0 0 110 92" className="h-24 w-28 drop-shadow-[0_10px_12px_rgba(0,0,0,0.4)]" aria-hidden="true">
+          <line x1="55" y1="68" x2="36" y2="26" stroke="#166534" strokeWidth="3" />
+          <line x1="55" y1="68" x2="55" y2="22" stroke="#166534" strokeWidth="3" />
+          <line x1="55" y1="68" x2="74" y2="28" stroke="#166534" strokeWidth="3" />
+          <circle cx="36" cy="24" r="9" fill="#f8fbff" />
+          <circle cx="36" cy="24" r="3.5" fill="#eab308" />
+          <circle cx="55" cy="24" r="10" fill="#e11d48" />
+          <circle cx="74" cy="26" r="9" fill="#f8fbff" />
+          <circle cx="74" cy="26" r="3.5" fill="#0f172a" />
+          <circle cx="46" cy="36" r="6" fill="#dc2626" />
+          <circle cx="65" cy="38" r="6" fill="#dc2626" />
+          <polygon points="34,42 76,42 66,84 44,84" fill="#d4b48c" />
+          <path d="M46 66 L55 72 L64 66" stroke="#b91c1c" strokeWidth="4" strokeLinecap="round" fill="none" />
+          <circle cx="55" cy="70" r="3.5" fill="#991b1b" />
+        </svg>
+      );
+    case "teddy":
+      return (
+        <svg viewBox="0 0 110 92" className="h-24 w-28 drop-shadow-[0_10px_12px_rgba(0,0,0,0.4)]" aria-hidden="true">
+          <circle cx="40" cy="18" r="9" fill="#b48352" />
+          <circle cx="70" cy="18" r="9" fill="#b48352" />
+          <circle cx="40" cy="18" r="4.5" fill="#d9b38c" />
+          <circle cx="70" cy="18" r="4.5" fill="#d9b38c" />
+          <ellipse cx="34" cy="54" rx="8" ry="13" fill="#a17142" transform="rotate(24 34 54)" />
+          <ellipse cx="76" cy="54" rx="8" ry="13" fill="#a17142" transform="rotate(-24 76 54)" />
+          <ellipse cx="42" cy="78" rx="9" ry="11" fill="#a17142" />
+          <ellipse cx="68" cy="78" rx="9" ry="11" fill="#a17142" />
+          <ellipse cx="55" cy="61" rx="22" ry="23" fill="#b48352" />
+          <ellipse cx="55" cy="63" rx="14" ry="15" fill="#e5c8a6" />
+          <path d="M55 71 C46 65 46 57 52 57 C54 57 55 60 55 60 C55 60 56 57 58 57 C64 57 64 65 55 71Z" fill="#dc2626" />
+          <circle cx="55" cy="30" r="19" fill="#b48352" />
+          <ellipse cx="55" cy="35" rx="9" ry="6.5" fill="#e5c8a6" />
+          <circle cx="48" cy="27" r="2.5" fill="#1e293b" />
+          <circle cx="62" cy="27" r="2.5" fill="#1e293b" />
+          <circle cx="55" cy="33" r="3" fill="#1e293b" />
+          <rect x="38" y="44" width="34" height="7" rx="3" fill="#b91c1c" />
+          <path d="M60 50 L64 62 L58 63 L55 50Z" fill="#b91c1c" />
+        </svg>
+      );
+    case "tickets":
+      return (
+        <svg viewBox="0 0 120 90" className="h-24 w-28 drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)]" aria-hidden="true">
+          <g transform="rotate(-10 60 46)">
+            <rect x="10" y="24" width="100" height="44" rx="5" fill="#b91c1c" />
+            <line x1="80" y1="24" x2="80" y2="68" stroke="#f8fbff" strokeWidth="2" strokeDasharray="4 4" />
+            <text x="45" y="46" textAnchor="middle" fill="#fef08a" fontSize="10" fontWeight="700" letterSpacing="1.2">
+              ADMIT TWO
+            </text>
+            <text x="45" y="58" textAnchor="middle" fill="#fde68a" fontSize="6.5" fontStyle="italic">
+              a cosy movie night
+            </text>
+            <text x="95" y="48" textAnchor="middle" fill="#fef08a" fontSize="9" fontWeight="600">
+              No. 24
+            </text>
+          </g>
+        </svg>
+      );
+    case "scrapbook":
+      return (
+        <svg viewBox="0 0 120 90" className="h-24 w-28 drop-shadow-[0_10px_12px_rgba(0,0,0,0.4)]" aria-hidden="true">
+          <g transform="rotate(-10 42 48)">
+            <rect x="18" y="16" width="48" height="58" rx="2" fill="#f8fbff" />
+            <rect x="23" y="21" width="38" height="38" fill="#8fa8a2" />
+          </g>
+          <g transform="rotate(6 74 50)">
+            <rect x="52" y="18" width="52" height="62" rx="2" fill="#f8fbff" />
+            <rect x="57" y="23" width="42" height="40" fill="#dfb3a1" />
+            <text x="78" y="73" textAnchor="middle" fill="#64748b" fontSize="6.5" fontStyle="italic">
+              us, last winter
+            </text>
+          </g>
+        </svg>
+      );
+    case "playlist":
+      return (
+        <svg viewBox="0 0 120 90" className="h-24 w-28 drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)]" aria-hidden="true">
+          <circle cx="72" cy="46" r="28" fill="#111827" />
+          <circle cx="72" cy="46" r="20" fill="none" stroke="#374151" strokeWidth="1.2" />
+          <circle cx="72" cy="46" r="13" fill="none" stroke="#374151" strokeWidth="1.2" />
+          <circle cx="72" cy="46" r="9" fill="#b91c1c" />
+          <circle cx="72" cy="46" r="2.5" fill="#111827" />
+          <rect x="18" y="18" width="54" height="56" rx="2" fill="#0f3d2e" />
+          <line x1="28" y1="54" x2="62" y2="54" stroke="#d8c3a8" strokeWidth="1" />
+          <text x="45" y="45" textAnchor="middle" fill="#e8b86d" fontSize="11" fontStyle="italic" fontFamily="Cormorant Garamond, serif">
+            for you
+          </text>
+        </svg>
+      );
+    case "fortunes":
+      return (
+        <svg viewBox="0 0 110 92" className="h-24 w-28 drop-shadow-[0_10px_12px_rgba(0,0,0,0.4)]" aria-hidden="true">
+          <line x1="32" y1="10" x2="32" y2="42" stroke="#cbd5e1" strokeWidth="1.5" />
+          <line x1="56" y1="10" x2="56" y2="30" stroke="#cbd5e1" strokeWidth="1.5" />
+          <line x1="80" y1="10" x2="80" y2="48" stroke="#cbd5e1" strokeWidth="1.5" />
+          <circle cx="32" cy="54" r="13" fill="#b91c1c" />
+          <circle cx="56" cy="42" r="13" fill="#14532d" />
+          <circle cx="80" cy="60" r="13" fill="#d6cbbd" />
+          <rect x="29" y="38" width="6" height="4" rx="1" fill="#e8b86d" />
+          <rect x="53" y="26" width="6" height="4" rx="1" fill="#e8b86d" />
+          <rect x="77" y="44" width="6" height="4" rx="1" fill="#e8b86d" />
+        </svg>
+      );
+    case "characters":
+      return (
+        <svg viewBox="0 0 120 92" className="h-24 w-28 drop-shadow-[0_10px_12px_rgba(0,0,0,0.4)]" aria-hidden="true">
+          {/* Felt Elf */}
+          <path d="M24 30 Q36 8 48 30 Z" fill="#15803d" />
+          <circle cx="36" cy="10" r="4" fill="#fbbf24" />
+          <circle cx="36" cy="38" r="13" fill="#f3cfb2" />
+          <rect x="23" y="26" width="26" height="6" rx="3" fill="#dc2626" />
+          <circle cx="32" cy="37" r="1.8" fill="#0f172a" />
+          <circle cx="40" cy="37" r="1.8" fill="#0f172a" />
+          <path d="M25 51 h22 l4 24 h-30 z" fill="#15803d" />
+          <rect x="23" y="61" width="26" height="4" fill="#1e293b" />
+          <rect x="33" y="60" width="6" height="6" fill="#eab308" />
+          <rect x="29" y="75" width="5" height="9" fill="#dc2626" />
+          <rect x="38" y="75" width="5" height="9" fill="#f8fbff" />
+          {/* Character Bauble */}
+          <circle cx="78" cy="54" r="24" fill="#b91c1c" />
+          <circle cx="78" cy="54" r="16" fill="#f3cfb2" stroke="#f8fbff" strokeWidth="3" />
+          <circle cx="73" cy="52" r="1.8" fill="#0f172a" />
+          <circle cx="83" cy="52" r="1.8" fill="#0f172a" />
+          <path d="M74 58 q4 3 8 0" stroke="#991b1b" strokeWidth="1.8" fill="none" />
+          <rect x="73" y="24" width="10" height="7" rx="1" fill="#e8b86d" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 120 90" className="h-24 w-28 drop-shadow-[0_10px_12px_rgba(0,0,0,0.45)]" aria-hidden="true">
+          <rect x="22" y="16" width="44" height="58" rx="3" fill="#991b1b" transform="rotate(-7 44 45)" />
+          <text x="41" y="50" textAnchor="middle" fill="#e8b86d" fontSize="14" fontStyle="italic" fontFamily="Cormorant Garamond, serif">
+            Joy
+          </text>
+          <rect x="56" y="28" width="44" height="34" rx="5" fill="#111827" />
+          <polygon points="73,37 73,53 87,45" fill="#f8fbff" />
+          <path d="M62 72 Q70 64 78 72 T94 72" stroke="#e8b86d" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        </svg>
+      );
+  }
+}
+
 /* =========================== GIFT BUILDER (/gifts/new & /gifts/edit/:id) =========================== */
 function GiftBuilder({ initial }: { initial: VirtualGift }) {
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
   const [gift, setGift] = useState<VirtualGift>(initial);
   const [recipientTouched, setRecipientTouched] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
@@ -385,10 +651,24 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
   const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = `Wrap Gift · Winter Post Office · FROST`;
+    document.title = `Create a Gift · Winter Post Office · FROST`;
   }, []);
 
   const recipientInvalid = recipientTouched && !gift.recipient.trim();
+
+  const addShopItem = (preset: ShopShelfItem) => {
+    const newItem: GiftItem = {
+      id: uid("gi"),
+      type: preset.type,
+      title: preset.defaultTitle,
+      body: preset.defaultBody,
+      variant: preset.variant,
+    };
+    const updated = { ...gift, items: [...gift.items, newItem], updatedAt: new Date().toISOString() };
+    setGift(updated);
+    saveLocalGift(updated);
+    frostAudio.playTone("pop");
+  };
 
   const addItem = (preset: (typeof ITEM_TYPES)[number]) => {
     const newItem: GiftItem = {
@@ -429,11 +709,12 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
     e.preventDefault();
     setRecipientTouched(true);
     if (!gift.recipient.trim()) {
-      document.getElementById("gift-recipient")?.focus();
+      setStep(2);
       return;
     }
     if (gift.items.length === 0) {
-      setStatus("Pack at least one item inside the gift box!");
+      setStatus("Pick at least one item from the shelves first!");
+      setStep(0);
       return;
     }
     const sealed: VirtualGift = {
@@ -463,21 +744,88 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
   const wrap = WRAP_THEMES[gift.wrapTheme];
   const ribbon = RIBBON_COLORS[gift.ribbonColor];
 
+  const renderShelfRow = (rowItems: ShopShelfItem[], centered = false) => (
+    <div className="mb-10">
+      <div
+        className={`grid gap-6 px-4 sm:px-8 ${
+          centered ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-3"
+        }`}
+      >
+        {rowItems.map((item) => {
+          const countInBag = gift.items.filter((g) => g.title === item.defaultTitle).length;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => addShopItem(item)}
+              className="group relative flex flex-col items-center text-center transition-transform hover:-translate-y-1.5"
+            >
+              <div className="relative flex h-24 items-end justify-center">
+                <ShopItemArt itemKey={item.key} />
+                <span className="absolute -right-2 top-1 grid h-7 w-7 place-items-center rounded-full bg-snow text-glacier opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                  <Plus className="h-4 w-4" />
+                </span>
+                {countInBag > 0 && (
+                  <span className="absolute -left-2 top-1 grid h-6 min-w-[24px] place-items-center rounded-full bg-brass px-1.5 text-[0.65rem] font-bold text-glacier shadow">
+                    {countInBag}
+                  </span>
+                )}
+              </div>
+              <div className="h-2.5 w-full rounded-sm bg-[#5a3b28] shadow-[0_6px_12px_rgba(0,0,0,0.45)]" />
+              <div className="relative -mt-0.5 flex flex-col items-center">
+                <div className="h-3 w-0.5 bg-[#cbd5e1]/60" />
+                <div
+                  className="w-40 rounded-sm bg-[#f4efe6] px-3 py-2.5 text-[#0a1d36] shadow-lg transition-colors group-hover:bg-white"
+                  style={{
+                    clipPath: "polygon(12% 0, 88% 0, 100% 18%, 100% 100%, 0 100%, 0 18%)",
+                  }}
+                >
+                  <p className="font-display text-base font-semibold leading-tight text-[#0369a1]">
+                    {item.title}
+                  </p>
+                  <p className="font-display mt-1 text-xs italic leading-snug text-[#334155]">
+                    {item.subtitle}
+                  </p>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const STEPS = [
+    { idx: 0 as const, label: "Shop" },
+    { idx: 1 as const, label: "Fill it" },
+    { idx: 2 as const, label: "Wrap it" },
+    { idx: 3 as const, label: "Send it" },
+  ];
+
+  const elfBagMessage =
+    gift.items.length === 0
+      ? "Welcome to the shop! Pick anything off the shelves and I'll carry the bag."
+      : `Lovely picks! You have ${gift.items.length} ${gift.items.length === 1 ? "gift" : "gifts"} in the bag.`;
+
   return (
-    <div className="min-h-[100dvh] bg-glacier text-snow">
+    <div className="frost-stripes-fjord frost-grain min-h-[100dvh] text-snow">
       <StudioHeader
         back="/gifts"
-        backLabel="Post Office"
-        title="Wrap a Virtual Gift"
+        backLabel="The workshop"
+        title={gift.heading || "A new gift"}
         right={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <span className="caps hidden items-center gap-1 text-[0.55rem] text-aurora sm:inline-flex">
+              <Check className="h-3.5 w-3.5" />
+              Saved
+            </span>
             <button
               type="button"
               onClick={() => {
                 saveLocalGift(gift);
                 navigate(`/gifts/preview/${gift.id}`, { curtain: true, label: "previewing gift" });
               }}
-              className="caps inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-aurora/40 bg-midnight px-3.5 text-[0.58rem] text-aurora"
+              className="caps inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-aurora/40 bg-midnight px-3 text-[0.55rem] text-aurora"
             >
               <Eye className="h-3.5 w-3.5" />
               Preview
@@ -486,284 +834,529 @@ function GiftBuilder({ initial }: { initial: VirtualGift }) {
         }
       />
 
-      <main className="mx-auto grid max-w-[1340px] gap-6 px-4 py-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:px-8">
-        {/* Live Box Preview */}
-        <section className="frost-glass flex min-h-[420px] flex-col items-center justify-center rounded-3xl p-6 text-center lg:sticky lg:top-20">
-          <p className="caps text-[0.6rem] text-brass">Live Parcel Preview</p>
-          <h2 className="font-display mt-2 text-3xl text-snow">
-            For {gift.recipient.trim() || "Someone Special"}
-          </h2>
-          {gift.sender.trim() && (
-            <p className="font-script mt-1 text-2xl text-frost/75">from {gift.sender}</p>
-          )}
-
-          <div className="relative my-10 h-52 w-56">
-            <div
-              className={`absolute bottom-0 left-1/2 h-36 w-48 -translate-x-1/2 rounded-b-xl border shadow-2xl transition-colors ${wrap.pattern}`}
-              style={{ backgroundColor: wrap.bg }}
-            >
-              <div
-                className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2 transition-colors"
-                style={{ backgroundColor: ribbon.hex }}
-              />
-              <div className="absolute bottom-3 right-3 -rotate-6 rounded bg-parchment px-2.5 py-1 text-glacier shadow">
-                <span className="font-script text-xl">{gift.sealText || "❄"}</span>
-              </div>
-            </div>
-            <div
-              className={`absolute top-8 left-1/2 h-10 w-52 -translate-x-1/2 rounded-lg border shadow-lg transition-colors ${wrap.pattern}`}
-              style={{ backgroundColor: wrap.bg }}
-            >
-              <div
-                className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2 transition-colors"
-                style={{ backgroundColor: ribbon.hex }}
-              />
-              <div
-                className="absolute -top-6 left-1/2 h-8 w-8 -translate-x-1/2 rounded-full border-4"
-                style={{ borderColor: ribbon.hex }}
-              />
-            </div>
-          </div>
-
-          <p className="text-sm text-frost/75">
-            Contains <strong className="text-brass">{gift.items.length}</strong>{" "}
-            {gift.items.length === 1 ? "keepsake" : "keepsakes"}
-          </p>
-
-          {shareUrl && (
-            <div className="mt-6 w-full rounded-2xl border border-brass/50 bg-brass/10 p-4 text-left">
-              <p className="caps text-[0.58rem] text-brass">Shareable Gift Link Ready</p>
-              <div className="mt-2 flex items-center gap-2">
-                <input
-                  type="text"
-                  readOnly
-                  value={shareUrl}
-                  aria-label="Shareable gift link"
-                  className="w-full rounded-lg border border-aurora/25 bg-glacier px-3 py-2 text-xs text-snow"
-                />
+      {/* 4-Step Progress Strip */}
+      <div className="border-b border-aurora/15 bg-[#051221]/95 px-4 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
+          <div className="relative flex flex-1 items-center justify-between">
+            <div className="pointer-events-none absolute left-4 right-4 top-4 h-px bg-aurora/25" />
+            {STEPS.map((st) => {
+              const active = step === st.idx;
+              const done = step > st.idx;
+              return (
                 <button
+                  key={st.idx}
                   type="button"
-                  onClick={copyShareUrl}
-                  className="caps inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg bg-brass px-3 text-[0.58rem] text-glacier"
+                  onClick={() => setStep(st.idx)}
+                  className="relative z-10 flex flex-col items-center gap-1"
                 >
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? "Copied" : "Copy"}
-                </button>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`I wrapped a winter gift for you on FROST: ${shareUrl}`)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="caps inline-flex min-h-[34px] items-center rounded-lg border border-aurora/30 bg-midnight px-3 text-[0.55rem] text-aurora hover:border-aurora"
-                >
-                  Share on WhatsApp
-                </a>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/g/${gift.id}`, { curtain: true, label: "opening gift" })}
-                  className="caps inline-flex min-h-[34px] items-center rounded-lg border border-brass/40 bg-midnight px-3 text-[0.55rem] text-brass"
-                >
-                  Open Gift Link
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Form */}
-        <form onSubmit={handleSealAndSend} noValidate className="frost-glass flex flex-col gap-5 rounded-3xl p-5 sm:p-6">
-          {status && (
-            <div role="status" className="flex items-center gap-2 rounded-xl border border-brass/50 bg-brass/20 px-4 py-2.5 text-xs font-medium text-brass">
-              <Check className="h-4 w-4" />
-              {status}
-            </div>
-          )}
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="gift-recipient" className="caps block text-[0.6rem] text-aurora">
-                Recipient Name *
-              </label>
-              <input
-                id="gift-recipient"
-                name="recipient"
-                type="text"
-                required
-                value={gift.recipient}
-                aria-invalid={recipientInvalid}
-                aria-describedby="gift-recipient-err"
-                onBlur={() => setRecipientTouched(true)}
-                onChange={(e) => setGift((p) => ({ ...p, recipient: e.target.value }))}
-                placeholder="e.g. Clara"
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
-              />
-              {recipientInvalid && (
-                <p id="gift-recipient-err" className="mt-1 text-xs text-rose-400">
-                  Please add who this gift is for.
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="gift-sender" className="caps block text-[0.6rem] text-aurora">
-                From (Your Name)
-              </label>
-              <input
-                id="gift-sender"
-                name="sender"
-                type="text"
-                value={gift.sender}
-                onChange={(e) => setGift((p) => ({ ...p, sender: e.target.value }))}
-                placeholder="e.g. Alex"
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="gift-heading" className="caps block text-[0.6rem] text-aurora">
-                Gift Box Title
-              </label>
-              <input
-                id="gift-heading"
-                type="text"
-                value={gift.heading}
-                onChange={(e) => setGift((p) => ({ ...p, heading: e.target.value }))}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
-              />
-            </div>
-            <div>
-              <label htmlFor="gift-seal" className="caps block text-[0.6rem] text-aurora">
-                Gift Tag Stamp
-              </label>
-              <input
-                id="gift-seal"
-                type="text"
-                maxLength={6}
-                value={gift.sealText}
-                onChange={(e) => setGift((p) => ({ ...p, sealText: e.target.value }))}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
-              />
-            </div>
-          </div>
-
-          {/* Wrapping & Ribbon */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="caps text-[0.6rem] text-aurora">Wrapping Paper</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {(Object.keys(WRAP_THEMES) as VirtualGift["wrapTheme"][]).map((w) => (
-                  <button
-                    key={w}
-                    type="button"
-                    aria-pressed={gift.wrapTheme === w}
-                    onClick={() => setGift((p) => ({ ...p, wrapTheme: w }))}
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs ${
-                      gift.wrapTheme === w
-                        ? "border-brass bg-brass/20 text-brass"
-                        : "border-aurora/20 bg-glacier/70 text-frost/80"
+                  <span
+                    className={`grid h-8 w-8 place-items-center rounded-full border text-xs font-semibold transition-colors ${
+                      active
+                        ? "border-snow bg-snow text-glacier shadow"
+                        : done
+                        ? "border-brass bg-brass text-glacier"
+                        : "border-aurora/40 bg-[#07192b] text-frost/75"
                     }`}
                   >
-                    {WRAP_THEMES[w].label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <p className="caps text-[0.6rem] text-aurora">Ribbon</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {(Object.keys(RIBBON_COLORS) as VirtualGift["ribbonColor"][]).map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    aria-pressed={gift.ribbonColor === r}
-                    onClick={() => setGift((p) => ({ ...p, ribbonColor: r }))}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs ${
-                      gift.ribbonColor === r
-                        ? "border-brass bg-brass/20 text-brass"
-                        : "border-aurora/20 bg-glacier/70 text-frost/80"
-                    }`}
-                  >
-                    <span
-                      className="h-3 w-3 rounded-full border border-white/30"
-                      style={{ backgroundColor: RIBBON_COLORS[r].hex }}
-                    />
-                    {RIBBON_COLORS[r].label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Pack Keepsakes */}
-          <div>
-            <p className="caps text-[0.6rem] text-aurora">Add Keepsakes Inside</p>
-            <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
-              {ITEM_TYPES.map((t) => (
-                <button
-                  key={t.type}
-                  type="button"
-                  onClick={() => addItem(t)}
-                  className="flex flex-col items-center gap-1 rounded-xl border border-aurora/25 bg-glacier/70 p-2 text-xs text-snow hover:border-brass"
-                >
-                  <t.Icon className="h-4 w-4 text-brass" />
-                  <span>{t.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {gift.items.map((item, idx) => (
-              <div key={item.id} className="rounded-xl border border-aurora/20 bg-glacier/60 p-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="caps text-[0.58rem] text-brass">
-                    #{idx + 1} · {item.type}
+                    {done ? <Check className="h-4 w-4" /> : st.idx + 1}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(item.id)}
-                    aria-label={`Remove ${item.title}`}
-                    className="rounded p-1 text-cranberry hover:bg-cranberry/15"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  aria-label="Item title"
-                  value={item.title}
-                  onChange={(e) => updateItem(item.id, { title: e.target.value })}
-                  className="mt-2 w-full rounded-lg border border-aurora/20 bg-midnight/80 px-3 py-1.5 text-sm font-semibold text-snow"
-                />
-                <textarea
-                  rows={2}
-                  aria-label="Item message"
-                  value={item.body}
-                  onChange={(e) => updateItem(item.id, { body: e.target.value })}
-                  className="mt-2 w-full rounded-lg border border-aurora/20 bg-midnight/80 px-3 py-1.5 text-sm text-frost/90"
-                />
-              </div>
-            ))}
+                  <span className={`caps text-[0.5rem] ${active ? "text-snow" : "text-frost/60"}`}>
+                    {st.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <span className="caps hidden shrink-0 rounded-full border border-aurora/25 bg-[#0a2138] px-3 py-1.5 text-[0.54rem] text-brass sm:inline-block">
+            🎀 2 · 1 bow
+          </span>
+        </div>
+      </div>
+
+      {status && (
+        <div
+          role="status"
+          className="mx-auto mt-4 flex max-w-md items-center justify-center gap-2 rounded-full border border-brass/50 bg-brass/20 px-5 py-2 text-xs font-medium text-brass"
+        >
+          <Check className="h-4 w-4" />
+          {status}
+        </div>
+      )}
+
+      {/* ==================== STEP 1: SHOP FLOOR ==================== */}
+      {step === 0 && (
+        <main className="mx-auto max-w-[1320px] px-4 pb-16 pt-8 sm:px-8">
+          <div className="mb-8 text-center">
+            <p className="caps text-[0.58rem] text-aurora">Step one · The shop floor</p>
+            <h1 className="font-display mt-2 text-4xl font-normal uppercase tracking-wide text-snow sm:text-6xl">
+              Pick Some Gifts
+            </h1>
+            <p className="font-display mt-2 text-lg italic text-frost/80">
+              Wander the shelves and pop anything you like into the bag. Pip will carry it for you.
+            </p>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="grid gap-6 lg:grid-cols-[1fr_290px] lg:items-start">
+            {/* Shelf Display Cabinet */}
+            <section
+              className="overflow-hidden rounded-2xl border-[6px] border-[#0e2d4a] pb-8 shadow-2xl"
+              style={{
+                backgroundColor: "#0a2238",
+                backgroundImage:
+                  "repeating-linear-gradient(90deg, rgba(56,189,248,0.04) 0 32px, transparent 32px 64px)",
+              }}
+            >
+              {/* Fairy lights along top inside cabinet */}
+              <svg viewBox="0 0 800 32" className="block h-8 w-full" preserveAspectRatio="none" aria-hidden="true">
+                {Array.from({ length: 14 }, (_, i) => {
+                  const x = 35 + i * 56;
+                  const y = 14 + (i % 2 === 0 ? 4 : -2);
+                  const col = ["#fbbf24", "#7dd3fc", "#f87171", "#2dd4bf"][i % 4];
+                  return (
+                    <g key={i}>
+                      <circle cx={x} cy={y} r="8" fill={col} opacity="0.24" />
+                      <circle cx={x} cy={y} r="3.2" fill={col} />
+                    </g>
+                  );
+                })}
+              </svg>
+
+              {/* Hanging Signboard */}
+              <div className="mx-auto mb-10 w-fit rounded border border-brass/50 bg-[#0d2d4a] px-7 py-2.5 text-center shadow-xl">
+                <p className="font-display text-2xl italic text-snow">The Little Gift Shop</p>
+                <p className="caps text-[0.46rem] text-brass">Everything wrapped with love</p>
+              </div>
+
+              {renderShelfRow(SHOP_SHELF_ITEMS.slice(0, 3))}
+              {renderShelfRow(SHOP_SHELF_ITEMS.slice(3, 6))}
+              {renderShelfRow(SHOP_SHELF_ITEMS.slice(6, 9))}
+              {renderShelfRow(SHOP_SHELF_ITEMS.slice(9, 10), true)}
+            </section>
+
+            {/* Right Sticky Shopping Bag Card */}
+            <aside className="flex flex-col gap-4 lg:sticky lg:top-20">
+              <div className="rounded-xl bg-[#f4efe6] p-5 text-center text-[#0a1d36] shadow-2xl">
+                <div className="rounded-xl bg-white px-4 py-3 shadow-sm">
+                  <p className="font-display text-sm italic leading-snug text-[#1e293b]">
+                    {elfBagMessage}
+                  </p>
+                </div>
+
+                {/* Pip holding Shopping Bag */}
+                <div className="my-4 flex items-end justify-center gap-2">
+                  <FrostElf size={72} />
+                  <svg viewBox="0 0 64 76" className="h-20 w-16" aria-hidden="true">
+                    <path d="M20 22 Q20 6 32 6 Q44 6 44 22" fill="none" stroke="#855a34" strokeWidth="3.5" />
+                    <path d="M10 22 H54 L58 72 H6 Z" fill="#c9a87c" />
+                    <circle cx="32" cy="48" r="11" fill="#0369a1" stroke="#e8b86d" strokeWidth="2" />
+                    <text x="32" y="53" textAnchor="middle" fill="#f8fbff" fontSize="11" fontStyle="italic" fontFamily="Cormorant Garamond, serif">
+                      F
+                    </text>
+                  </svg>
+                </div>
+
+                <p className="caps text-[0.58rem] text-[#0369a1]">
+                  In your bag · {gift.items.length}
+                </p>
+
+                {gift.items.length === 0 ? (
+                  <p className="font-display mt-3 text-base italic text-[#64748b]">
+                    The bag is empty. Pick something off the shelves!
+                  </p>
+                ) : (
+                  <ul className="mt-3 max-h-44 space-y-1.5 overflow-y-auto text-left">
+                    {gift.items.map((it) => (
+                      <li
+                        key={it.id}
+                        className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 text-xs shadow-sm"
+                      >
+                        <span className="truncate font-medium text-[#0f172a]">{it.title}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeItem(it.id)}
+                          aria-label={`Remove ${it.title}`}
+                          className="text-rose-600 hover:text-rose-800"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="caps inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#0369a1] px-5 text-[0.6rem] font-semibold text-white shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#0284c7]"
+              >
+                Next: Fill your gifts
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </aside>
+          </div>
+        </main>
+      )}
+
+      {/* ==================== STEP 2: FILL YOUR GIFTS ==================== */}
+      {step === 1 && (
+        <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-8">
+          <div className="mb-8 text-center">
+            <p className="caps text-[0.58rem] text-aurora">Step two · Personalise</p>
+            <h1 className="font-display mt-2 text-4xl font-normal uppercase tracking-wide text-snow sm:text-5xl">
+              Fill Your Gifts
+            </h1>
+            <p className="font-display mt-2 text-lg italic text-frost/80">
+              Write your notes and add personal details inside each gift in your bag.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {gift.items.length === 0 ? (
+              <div className="frost-glass rounded-2xl p-8 text-center">
+                <p className="font-display text-xl italic text-frost/80">
+                  Your bag is empty! Add a keepsake below or go back to the shop shelves.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {ITEM_TYPES.map((t) => (
+                    <button
+                      key={t.type}
+                      type="button"
+                      onClick={() => addItem(t)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-aurora/30 bg-midnight px-3 py-2 text-xs text-snow hover:border-brass"
+                    >
+                      <t.Icon className="h-3.5 w-3.5 text-brass" />
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              gift.items.map((item, idx) => (
+                <div key={item.id} className="frost-glass rounded-2xl p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="caps text-[0.58rem] text-brass">
+                      #{idx + 1} · {item.type}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id)}
+                      aria-label={`Remove ${item.title}`}
+                      className="rounded p-1 text-rose-300 hover:bg-cranberry/20"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    aria-label="Item title"
+                    value={item.title}
+                    onChange={(e) => updateItem(item.id, { title: e.target.value })}
+                    className="mt-2.5 w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 py-2 text-sm font-semibold text-snow"
+                  />
+                  <textarea
+                    rows={3}
+                    aria-label="Item message"
+                    value={item.body}
+                    onChange={(e) => updateItem(item.id, { body: e.target.value })}
+                    className="mt-2.5 w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 py-2 text-sm text-frost/90"
+                  />
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              onClick={handleSaveDraft}
-              className="caps inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-aurora/35 bg-midnight px-5 text-[0.62rem] text-snow hover:border-brass"
+              onClick={() => setStep(0)}
+              className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-aurora/35 bg-midnight px-5 text-[0.6rem] text-snow hover:border-brass"
             >
-              <BookmarkPlus className="h-4 w-4" />
-              Save Draft
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to shop
             </button>
-            <FrostButton type="submit" variant="brass" icon={Send} className="flex-1">
-              Seal &amp; Create Share Link
-            </FrostButton>
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0369a1] px-6 text-[0.6rem] font-semibold text-white hover:bg-[#0284c7]"
+            >
+              Next: Wrap it
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           </div>
-        </form>
-      </main>
+        </main>
+      )}
+
+      {/* ==================== STEP 3: WRAP IT ==================== */}
+      {step === 2 && (
+        <main className="mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-8">
+          <div className="mb-8 text-center">
+            <p className="caps text-[0.58rem] text-aurora">Step three · Wrapping bench</p>
+            <h1 className="font-display mt-2 text-4xl font-normal uppercase tracking-wide text-snow sm:text-5xl">
+              Wrap It Up
+            </h1>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+            <section className="frost-glass flex flex-col items-center justify-center rounded-3xl p-6 text-center">
+              <p className="caps text-[0.58rem] text-brass">Live Parcel Preview</p>
+              <h2 className="font-display mt-2 text-3xl text-snow">
+                For {gift.recipient.trim() || "Someone Special"}
+              </h2>
+              {gift.sender.trim() && (
+                <p className="font-script mt-1 text-2xl text-frost/75">from {gift.sender}</p>
+              )}
+
+              <div className="relative my-10 h-52 w-56">
+                <div
+                  className={`absolute bottom-0 left-1/2 h-36 w-48 -translate-x-1/2 rounded-b-xl border shadow-2xl transition-colors ${wrap.pattern}`}
+                  style={{ backgroundColor: wrap.bg }}
+                >
+                  <div
+                    className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2 transition-colors"
+                    style={{ backgroundColor: ribbon.hex }}
+                  />
+                  <div className="absolute bottom-3 right-3 -rotate-6 rounded bg-parchment px-2.5 py-1 text-glacier shadow">
+                    <span className="font-script text-xl">{gift.sealText || "❄"}</span>
+                  </div>
+                </div>
+                <div
+                  className={`absolute top-8 left-1/2 h-10 w-52 -translate-x-1/2 rounded-lg border shadow-lg transition-colors ${wrap.pattern}`}
+                  style={{ backgroundColor: wrap.bg }}
+                >
+                  <div
+                    className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2 transition-colors"
+                    style={{ backgroundColor: ribbon.hex }}
+                  />
+                  <div
+                    className="absolute -top-6 left-1/2 h-8 w-8 -translate-x-1/2 rounded-full border-4"
+                    style={{ borderColor: ribbon.hex }}
+                  />
+                </div>
+              </div>
+              <p className="text-sm text-frost/75">
+                Contains <strong className="text-brass">{gift.items.length}</strong>{" "}
+                {gift.items.length === 1 ? "keepsake" : "keepsakes"}
+              </p>
+            </section>
+
+            <section className="frost-glass flex flex-col gap-5 rounded-3xl p-6">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="gift-recipient" className="caps block text-[0.6rem] text-aurora">
+                    Recipient Name *
+                  </label>
+                  <input
+                    id="gift-recipient"
+                    type="text"
+                    required
+                    value={gift.recipient}
+                    aria-invalid={recipientInvalid}
+                    onBlur={() => setRecipientTouched(true)}
+                    onChange={(e) => setGift((p) => ({ ...p, recipient: e.target.value }))}
+                    placeholder="e.g. Clara"
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
+                  />
+                  {recipientInvalid && (
+                    <p className="mt-1 text-xs text-rose-400">Please add who this gift is for.</p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="gift-sender" className="caps block text-[0.6rem] text-aurora">
+                    From (Your Name)
+                  </label>
+                  <input
+                    id="gift-sender"
+                    type="text"
+                    value={gift.sender}
+                    onChange={(e) => setGift((p) => ({ ...p, sender: e.target.value }))}
+                    placeholder="e.g. Alex"
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="gift-heading" className="caps block text-[0.6rem] text-aurora">
+                    Gift Box Title
+                  </label>
+                  <input
+                    id="gift-heading"
+                    type="text"
+                    value={gift.heading}
+                    onChange={(e) => setGift((p) => ({ ...p, heading: e.target.value }))}
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="gift-seal" className="caps block text-[0.6rem] text-aurora">
+                    Gift Tag Stamp
+                  </label>
+                  <input
+                    id="gift-seal"
+                    type="text"
+                    maxLength={6}
+                    value={gift.sealText}
+                    onChange={(e) => setGift((p) => ({ ...p, sealText: e.target.value }))}
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-aurora/25 bg-glacier/80 px-3.5 text-sm text-snow"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <p className="caps text-[0.6rem] text-aurora">Wrapping Paper</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {(Object.keys(WRAP_THEMES) as VirtualGift["wrapTheme"][]).map((w) => (
+                    <button
+                      key={w}
+                      type="button"
+                      aria-pressed={gift.wrapTheme === w}
+                      onClick={() => setGift((p) => ({ ...p, wrapTheme: w }))}
+                      className={`rounded-lg border px-2.5 py-1.5 text-xs ${
+                        gift.wrapTheme === w
+                          ? "border-brass bg-brass/20 text-brass"
+                          : "border-aurora/20 bg-glacier/70 text-frost/80"
+                      }`}
+                    >
+                      {WRAP_THEMES[w].label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="caps text-[0.6rem] text-aurora">Ribbon</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {(Object.keys(RIBBON_COLORS) as VirtualGift["ribbonColor"][]).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      aria-pressed={gift.ribbonColor === r}
+                      onClick={() => setGift((p) => ({ ...p, ribbonColor: r }))}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs ${
+                        gift.ribbonColor === r
+                          ? "border-brass bg-brass/20 text-brass"
+                          : "border-aurora/20 bg-glacier/70 text-frost/80"
+                      }`}
+                    >
+                      <span
+                        className="h-3 w-3 rounded-full border border-white/30"
+                        style={{ backgroundColor: RIBBON_COLORS[r].hex }}
+                      />
+                      {RIBBON_COLORS[r].label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-aurora/35 bg-midnight px-5 text-[0.6rem] text-snow"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep(3)}
+                  className="caps inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0369a1] px-6 text-[0.6rem] font-semibold text-white hover:bg-[#0284c7]"
+                >
+                  Next: Send it
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </section>
+          </div>
+        </main>
+      )}
+
+      {/* ==================== STEP 4: SEND IT ==================== */}
+      {step === 3 && (
+        <main className="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-8">
+          <div className="mb-8 text-center">
+            <p className="caps text-[0.58rem] text-aurora">Step four · Seal &amp; deliver</p>
+            <h1 className="font-display mt-2 text-4xl font-normal uppercase tracking-wide text-snow sm:text-5xl">
+              Send Your Gift
+            </h1>
+          </div>
+
+          <form onSubmit={handleSealAndSend} noValidate className="frost-glass flex flex-col items-center rounded-3xl p-8 text-center">
+            <p className="font-display text-3xl text-snow">
+              For {gift.recipient.trim() || "Someone Special"}
+            </p>
+            <p className="mt-2 text-sm text-frost/75">
+              {gift.heading} · {gift.items.length} {gift.items.length === 1 ? "keepsake" : "keepsakes"} ·{" "}
+              {wrap.label} wrap
+            </p>
+
+            {shareUrl && (
+              <div className="mt-6 w-full rounded-2xl border border-brass/50 bg-brass/10 p-4 text-left">
+                <p className="caps text-[0.58rem] text-brass">Shareable Gift Link Ready</p>
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={shareUrl}
+                    aria-label="Shareable gift link"
+                    className="w-full rounded-lg border border-aurora/25 bg-glacier px-3 py-2 text-xs text-snow"
+                  />
+                  <button
+                    type="button"
+                    onClick={copyShareUrl}
+                    className="caps inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg bg-brass px-3 text-[0.58rem] text-glacier"
+                  >
+                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? "Copied" : "Copy"}
+                  </button>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`I wrapped a winter gift for you on FROST: ${shareUrl}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="caps inline-flex min-h-[34px] items-center rounded-lg border border-aurora/30 bg-midnight px-3 text-[0.55rem] text-aurora"
+                  >
+                    Share on WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/g/${gift.id}`, { curtain: true, label: "opening gift" })}
+                    className="caps inline-flex min-h-[34px] items-center rounded-lg border border-brass/40 bg-midnight px-3 text-[0.55rem] text-brass"
+                  >
+                    Open Gift Link
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-7 flex w-full flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="caps inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-aurora/35 bg-midnight px-5 text-[0.6rem] text-snow"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveDraft}
+                className="caps inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-aurora/35 bg-midnight px-5 text-[0.6rem] text-snow hover:border-brass"
+              >
+                <BookmarkPlus className="h-4 w-4" />
+                Save Draft
+              </button>
+              <FrostButton type="submit" variant="brass" icon={Send}>
+                Seal &amp; Create Share Link
+              </FrostButton>
+            </div>
+          </form>
+        </main>
+      )}
     </div>
   );
 }
