@@ -583,42 +583,61 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                 <line x1="98" y1="350" x2="342" y2="350" stroke={activeBase.trim} strokeWidth="3.5" opacity="0.9" />
                 <line x1="80" y1="412" x2="360" y2="412" stroke={activeBase.trim} strokeWidth="3.5" opacity="0.85" />
 
-                {/* Engraved Name Plaque */}
-                <rect
-                  x="136"
-                  y="362"
-                  width="168"
-                  height={config.engravedMessage?.trim() ? "42" : "34"}
-                  rx="4"
-                  fill="rgba(0,0,0,0.28)"
-                  stroke={activeBase.trim}
-                  strokeWidth="1.5"
-                />
-                <text
-                  x="220"
-                  y={config.engravedMessage?.trim() ? "380" : "384"}
-                  textAnchor="middle"
-                  fill={config.base === "marble" ? "#1e293b" : "#fffbf4"}
-                  fontSize="14"
-                  letterSpacing="2.2"
-                  fontFamily="Cormorant Garamond, Georgia, serif"
-                >
-                  {(config.plaque?.trim() || config.initials?.trim() || "HELLO").toUpperCase().slice(0, 18)}
-                </text>
-                {config.engravedMessage?.trim() && (
-                  <text
-                    x="220"
-                    y="396"
-                    textAnchor="middle"
-                    fill={config.base === "marble" ? "#334155" : "#fde68a"}
-                    fontSize="9.5"
-                    fontStyle="italic"
-                    letterSpacing="0.8"
-                    fontFamily="Cormorant Garamond, Georgia, serif"
-                  >
-                    {config.engravedMessage.trim().slice(0, 28)}
-                  </text>
-                )}
+                {/* Engraved Name Plaque (auto-scales font & tracking so text always fits cleanly) */}
+                {(() => {
+                  const plaqueText = (config.plaque?.trim() || config.initials?.trim() || "HELLO").toUpperCase();
+                  const len = plaqueText.length;
+                  const fontSize = len > 22 ? 9.2 : len > 17 ? 10.6 : len > 13 ? 11.8 : 13.5;
+                  const tracking = len > 22 ? 0.6 : len > 17 ? 1.0 : len > 13 ? 1.4 : 2.0;
+                  const msg = config.engravedMessage?.trim() || "";
+                  const msgSize = msg.length > 28 ? 7.8 : msg.length > 20 ? 8.8 : 9.6;
+                  return (
+                    <g>
+                      <defs>
+                        <clipPath id="plaqueTextClip">
+                          <rect x="122" y="362" width="196" height="44" rx="3" />
+                        </clipPath>
+                      </defs>
+                      <rect
+                        x="114"
+                        y="362"
+                        width="212"
+                        height={msg ? "42" : "34"}
+                        rx="4"
+                        fill="rgba(0,0,0,0.28)"
+                        stroke={activeBase.trim}
+                        strokeWidth="1.5"
+                      />
+                      <g clipPath="url(#plaqueTextClip)">
+                        <text
+                          x="220"
+                          y={msg ? "380" : "384"}
+                          textAnchor="middle"
+                          fill={config.base === "marble" ? "#1e293b" : "#fffbf4"}
+                          fontSize={fontSize}
+                          letterSpacing={tracking}
+                          fontFamily="Cormorant Garamond, Georgia, serif"
+                        >
+                          {plaqueText}
+                        </text>
+                        {msg && (
+                          <text
+                            x="220"
+                            y="396"
+                            textAnchor="middle"
+                            fill={config.base === "marble" ? "#334155" : "#fde68a"}
+                            fontSize={msgSize}
+                            fontStyle="italic"
+                            letterSpacing="0.5"
+                            fontFamily="Cormorant Garamond, Georgia, serif"
+                          >
+                            {msg}
+                          </text>
+                        )}
+                      </g>
+                    </g>
+                  );
+                })()}
 
                 {/* Glass Interior */}
                 <g clipPath="url(#edDomeClip)">
@@ -982,7 +1001,7 @@ export function GlobeEditor({ initial }: { initial: SnowGlobeConfig }) {
                   <input
                     type="text"
                     value={config.plaque}
-                    maxLength={18}
+                    maxLength={28}
                     onChange={(e) => {
                       setConfig((p) => ({ ...p, plaque: e.target.value }));
                       setSavedNotice(null);

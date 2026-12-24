@@ -280,9 +280,13 @@ export function GlobeDecorationGlyph({ kind }: { kind: string }): React.ReactEle
     case "snowman":
       return (
         <g>
-          <circle cx="0" cy="16" r="12" fill="#f8fbff" />
-          <circle cx="0" cy="1" r="9" fill="#f8fbff" />
-          <circle cx="0" cy="-11" r="7" fill="#f8fbff" />
+          <circle cx="0" cy="16" r="12" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <circle cx="0" cy="1" r="9" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <circle cx="0" cy="-11" r="7" fill="#f8fbff" stroke="#cbd5e1" strokeWidth="1" />
+          <circle cx="-2.4" cy="-12.5" r="1.1" fill="#0f172a" />
+          <circle cx="2.4" cy="-12.5" r="1.1" fill="#0f172a" />
+          <circle cx="0" cy="1" r="1.2" fill="#0f172a" />
+          <circle cx="0" cy="6" r="1.2" fill="#0f172a" />
           <rect x="-7" y="-5" width="14" height="3.5" rx="1.5" fill="#dc2626" />
           <polygon points="0,-11 8,-9.5 0,-8" fill="#f97316" />
           <rect x="-9" y="-18" width="18" height="3" rx="1" fill="#0f172a" />
