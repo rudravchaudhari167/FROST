@@ -230,7 +230,7 @@ export function GlobePage({ pathname, query }: { pathname: string; query: URLSea
             "radial-gradient(ellipse 60% 70% at 72% 48%, rgba(56,189,248,0.14), transparent 70%), radial-gradient(ellipse 50% 60% at 24% 38%, rgba(232,184,109,0.08), transparent 70%), repeating-linear-gradient(180deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 48px), linear-gradient(180deg, #0d2038 0%, #09172a 55%, #071222 100%)",
         }}
       >
-        <div className="relative mx-auto grid min-h-[calc(100dvh-76px)] max-w-[1440px] items-center gap-10 px-4 pb-24 pt-10 sm:px-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6 lg:pb-16 lg:pl-36 lg:pr-12">
+        <div className="relative mx-auto grid min-h-[calc(100dvh-76px)] max-w-[1440px] items-center gap-10 px-4 pb-24 pt-10 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-8 lg:pb-16 lg:pl-36 lg:pr-10">
           {/* Tall Arched Winter Window (Left Wall) */}
           <svg
             viewBox="0 0 96 240"
@@ -293,60 +293,8 @@ export function GlobePage({ pathname, query }: { pathname: string; query: URLSea
             </div>
           </div>
 
-          {/* Right Workshop Showcase: Large Empty Globe + Floating Shelves */}
-          <div className="relative z-10 flex items-center justify-center lg:justify-end">
-            {/* Floating Miniature Shelves */}
-            <div className="pointer-events-none hidden flex-col gap-10 lg:absolute lg:right-0 lg:top-2 lg:flex" aria-hidden="true">
-              {/* Top Shelf: Red cottage, Pine tree, Snowman */}
-              <div className="relative flex items-end justify-around gap-4 border-b-[6px] border-[#06101f] px-4 pb-0.5 shadow-[0_6px_12px_rgba(0,0,0,0.45)]" style={{ width: 220 }}>
-                <svg viewBox="0 0 48 44" className="h-10 w-10">
-                  <rect x="8" y="18" width="32" height="26" fill="#9b1c1c" />
-                  <polygon points="4,18 24,2 44,18" fill="#1e293b" />
-                  <path d="M3 18 L24 1 L45 18" fill="none" stroke="#f8fbff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                  <rect x="13" y="25" width="7" height="7" fill="#fde08d" />
-                  <rect x="28" y="25" width="7" height="7" fill="#fde08d" />
-                  <rect x="20" y="30" width="8" height="14" fill="#3b1d14" />
-                </svg>
-                <svg viewBox="0 0 44 50" className="h-12 w-10">
-                  <rect x="19" y="38" width="6" height="12" fill="#5c3a21" />
-                  <polygon points="22,4 8,24 36,24" fill="#14532d" />
-                  <polygon points="22,16 5,36 39,36" fill="#166534" />
-                  <polygon points="22,26 3,42 41,42" fill="#124228" />
-                  <path d="M12 24 H32 M9 35 H35" stroke="#f8fbff" strokeWidth="2.5" strokeLinecap="round" />
-                </svg>
-                <svg viewBox="0 0 40 50" className="h-12 w-9">
-                  <circle cx="20" cy="36" r="12" fill="#f8fbff" />
-                  <circle cx="20" cy="21" r="8.5" fill="#f8fbff" />
-                  <circle cx="20" cy="11" r="6" fill="#f8fbff" />
-                  <rect x="14" y="1" width="12" height="7" fill="#0f172a" />
-                  <rect x="11" y="7" width="18" height="2.5" fill="#0f172a" />
-                  <rect x="13" y="15" width="14" height="3" fill="#dc2626" />
-                </svg>
-              </div>
-
-              {/* Bottom Shelf: Reindeer, Signpost, Gift */}
-              <div className="relative flex items-end justify-around gap-4 border-b-[6px] border-[#06101f] px-4 pb-0.5 shadow-[0_6px_12px_rgba(0,0,0,0.45)]" style={{ width: 220 }}>
-                <svg viewBox="0 0 48 44" className="h-10 w-11">
-                  <ellipse cx="22" cy="28" rx="12" ry="7" fill="#7c4a28" />
-                  <rect x="13" y="32" width="3" height="11" fill="#5c341d" />
-                  <rect x="28" y="32" width="3" height="11" fill="#5c341d" />
-                  <circle cx="34" cy="20" r="6" fill="#7c4a28" />
-                  <path d="M32 14 L29 5 M36 14 L40 5" stroke="#4a2e1a" strokeWidth="2" strokeLinecap="round" />
-                  <circle cx="40" cy="20" r="2.2" fill="#dc2626" />
-                </svg>
-                <svg viewBox="0 0 36 52" className="h-12 w-8">
-                  <rect x="16" y="8" width="4" height="44" fill="#1e293b" />
-                  <rect x="12" y="48" width="12" height="4" rx="1" fill="#1e293b" />
-                  <polygon points="16,12 28,16 16,20" fill="#dc2626" />
-                </svg>
-                <svg viewBox="0 0 42 42" className="h-9 w-9">
-                  <rect x="6" y="12" width="30" height="30" rx="2" fill="#b91c1c" />
-                  <rect x="18" y="12" width="6" height="30" fill="#f8fbff" />
-                  <path d="M21 12 Q12 4 12 10 Q12 12 21 12 Z M21 12 Q30 4 30 10 Q30 12 21 12 Z" fill="#f8fbff" />
-                </svg>
-              </div>
-            </div>
-
+          {/* Right Workshop Showcase: Large Empty Globe + Unobstructed Floating Shelves */}
+          <div className="relative z-10 flex flex-col items-center justify-center gap-6 lg:flex-row lg:items-start lg:justify-end lg:gap-6">
             {/* Large Glistening Empty Snow Globe SVG */}
             <div
               onClick={() => navigate("/globe/new", { curtain: true, label: "shaping crystal" })}
@@ -358,7 +306,7 @@ export function GlobePage({ pathname, query }: { pathname: string; query: URLSea
                 }
               }}
               aria-label="Open the snow globe builder"
-              className="group relative mt-4 w-full max-w-[390px] cursor-pointer transition-transform duration-500 hover:scale-[1.02] lg:mr-14 lg:mt-20"
+              className="group relative w-full max-w-[350px] shrink-0 cursor-pointer transition-transform duration-500 hover:scale-[1.02] lg:mt-10 lg:w-[320px] xl:w-[370px]"
             >
               <svg viewBox="0 0 420 470" className="block h-auto w-full drop-shadow-[0_32px_48px_rgba(0,0,0,0.55)]">
                 <defs>
@@ -427,6 +375,58 @@ export function GlobePage({ pathname, query }: { pathname: string; query: URLSea
                 />
                 <circle cx="84" cy="156" r="6.5" fill="#ffffff" opacity="0.52" />
               </svg>
+            </div>
+
+            {/* Floating Miniature Shelves (positioned cleanly beside the globe with zero overlap) */}
+            <div className="pointer-events-none hidden shrink-0 flex-col gap-10 lg:mt-6 lg:flex" aria-hidden="true">
+              {/* Top Shelf: Red cottage, Pine tree, Snowman */}
+              <div className="relative flex w-[204px] items-end justify-around gap-3 border-b-[6px] border-[#06101f] px-3 pb-0.5 shadow-[0_6px_12px_rgba(0,0,0,0.45)]">
+                <svg viewBox="0 0 48 44" className="h-10 w-10">
+                  <rect x="8" y="18" width="32" height="26" fill="#9b1c1c" />
+                  <polygon points="4,18 24,2 44,18" fill="#1e293b" />
+                  <path d="M3 18 L24 1 L45 18" fill="none" stroke="#f8fbff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                  <rect x="13" y="25" width="7" height="7" fill="#fde08d" />
+                  <rect x="28" y="25" width="7" height="7" fill="#fde08d" />
+                  <rect x="20" y="30" width="8" height="14" fill="#3b1d14" />
+                </svg>
+                <svg viewBox="0 0 44 50" className="h-12 w-10">
+                  <rect x="19" y="38" width="6" height="12" fill="#5c3a21" />
+                  <polygon points="22,4 8,24 36,24" fill="#14532d" />
+                  <polygon points="22,16 5,36 39,36" fill="#166534" />
+                  <polygon points="22,26 3,42 41,42" fill="#124228" />
+                  <path d="M12 24 H32 M9 35 H35" stroke="#f8fbff" strokeWidth="2.5" strokeLinecap="round" />
+                </svg>
+                <svg viewBox="0 0 40 50" className="h-12 w-9">
+                  <circle cx="20" cy="36" r="12" fill="#f8fbff" />
+                  <circle cx="20" cy="21" r="8.5" fill="#f8fbff" />
+                  <circle cx="20" cy="11" r="6" fill="#f8fbff" />
+                  <rect x="14" y="1" width="12" height="7" fill="#0f172a" />
+                  <rect x="11" y="7" width="18" height="2.5" fill="#0f172a" />
+                  <rect x="13" y="15" width="14" height="3" fill="#dc2626" />
+                </svg>
+              </div>
+
+              {/* Bottom Shelf: Reindeer, Signpost, Gift */}
+              <div className="relative flex w-[204px] items-end justify-around gap-3 border-b-[6px] border-[#06101f] px-3 pb-0.5 shadow-[0_6px_12px_rgba(0,0,0,0.45)]">
+                <svg viewBox="0 0 48 44" className="h-10 w-11">
+                  <ellipse cx="22" cy="28" rx="12" ry="7" fill="#7c4a28" />
+                  <rect x="13" y="32" width="3" height="11" fill="#5c341d" />
+                  <rect x="28" y="32" width="3" height="11" fill="#5c341d" />
+                  <circle cx="34" cy="20" r="6" fill="#7c4a28" />
+                  <path d="M32 14 L29 5 M36 14 L40 5" stroke="#4a2e1a" strokeWidth="2" strokeLinecap="round" />
+                  <circle cx="40" cy="20" r="2.2" fill="#dc2626" />
+                </svg>
+                <svg viewBox="0 0 36 52" className="h-12 w-8">
+                  <rect x="16" y="8" width="4" height="44" fill="#1e293b" />
+                  <rect x="12" y="48" width="12" height="4" rx="1" fill="#1e293b" />
+                  <polygon points="16,12 28,16 16,20" fill="#dc2626" />
+                </svg>
+                <svg viewBox="0 0 42 42" className="h-9 w-9">
+                  <rect x="6" y="12" width="30" height="30" rx="2" fill="#b91c1c" />
+                  <rect x="18" y="12" width="6" height="30" fill="#f8fbff" />
+                  <path d="M21 12 Q12 4 12 10 Q12 12 21 12 Z M21 12 Q30 4 30 10 Q30 12 21 12 Z" fill="#f8fbff" />
+                </svg>
+              </div>
             </div>
           </div>
 
